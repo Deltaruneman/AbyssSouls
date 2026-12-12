@@ -37,7 +37,15 @@ Tiến trình được lưu lâu dài trong trình duyệt trên thiết bị n�
 | Điều hướng các menu | Mũi tên hoặc `W A S D`, xác nhận bằng `Enter`/`Space` |
 | QTE trong trận | Bấm hướng mũi tên hiện trên màn hình, dùng `W A S D` hoặc chạm các nút mũi tên |
 
-Các nút hành động trên giao diện cũng có thể bấm trực tiếp. Trên điện thoại, menu chiến đấu được xếp lại ở cạnh dưới để dễ chạm; chạm vào biểu tượng trạng thái trên thẻ nhân vật để xem tên và số lượt còn lại. Di chuyển nhân vật bên trong tòa nhà vẫn cần bàn phím.
+Trên điện thoại và máy tính bảng, game hỗ trợ đầy đủ cảm ứng ở cả chiều dọc và ngang, không cần bàn phím ngoài:
+
+- Giữ và kéo cần tròn bên trái để di chuyển, kể cả đi chéo; thả tay để dừng. Chạm **Tương tác** khi đến gần NPC, cửa, đồ nhặt, sự cố, quầy hoặc bàn chế tạo; nhãn cạnh nút cho biết hành động hiện tại.
+- Thanh điều khiển có **Bản đồ, Túi đồ, Tài năng, Nhật ký, Tạm dừng**; hai nút nhỏ mở sơ đồ và nhật ký ca trực. Hướng dẫn, chỉ số và âm thanh nằm trên HUD.
+- Chạm khung thoại để hiện chữ/tiếp tục, dùng **Tua đến lựa chọn** để tua an toàn và chạm đáp án. Mọi minigame có nút cảm ứng; chuỗi đuổi Wibu và QTE có nút hướng riêng.
+- Chiến đấu, chọn mục tiêu, dùng đồ, Ultimate, hội thoại trong trận và bỏ QTE đều dùng nút. Mô tả kỹ năng và tài năng hiện trực tiếp; chạm biểu tượng trạng thái để đọc chi tiết.
+- Menu **Tạm dừng** cho phép lưu thủ công; **Cài đặt** có xuất/nhập tệp lưu, âm lượng và tùy chọn hiệu ứng. Mở menu, đổi màn hình hoặc rời ứng dụng sẽ ngắt cần di chuyển để tránh kẹt hướng.
+
+Các nút hành động trên giao diện máy tính cũng có thể bấm trực tiếp; điều khiển bàn phím vẫn hoạt động song song với cảm ứng.
 
 ## Vòng chơi
 
@@ -125,8 +133,9 @@ Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh nh�
 Cần Node.js 22 trở lên (không phải cài gói npm):
 
 ```powershell
-node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs
+node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs tools/mobile.test.cjs
 node tools/browser_smoke.cjs
+node tools/browser_smoke.cjs --mobile-only
 ```
 
 Bộ kiểm tra lõi bao gồm lưu/tải, bản dự phòng, dữ liệu hỏng, hết dung lượng, di chuyển bản lưu cũ và 120 mô phỏng chiến đấu thường/The TIU cho năm Class ở cấp 1/3/5/8, 15 mô phỏng The Escaped One và kiểm tra điều kiện mở khóa, hệ số sát thương, phần thưởng một lần, dữ liệu lưu của nhánh bí mật. Kiểm tra trình duyệt mặc định dùng Microsoft Edge trên Windows với hồ sơ tạm riêng; có thể đặt biến môi trường BROWSER_PATH trỏ đến Chromium khác. Ảnh kiểm tra giao diện được lưu trong thư mục tạm và đường dẫn in ra khi chạy. Kiểm tra trình duyệt còn đi qua hai kết quả thắng/thua trên sân thượng, trang bị lại vũ khí và tải lại mốc an toàn. Các kiểm tra này không thay thế việc chơi thử toàn bộ nhánh cốt truyện hoặc cân bằng độ khó.

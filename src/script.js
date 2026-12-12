@@ -610,7 +610,9 @@ function addLog(msg, cls){
 }
 function renderLog(){
   const el = document.getElementById('logPane');
+  const mobileClose=el.querySelector('.mobilePanelClose');
   el.innerHTML = '<div class="logHead">NHẬT KÝ CA TRỰC</div>';
+  if(mobileClose)el.prepend(mobileClose);
   S.log.forEach(l=>{const row=document.createElement('div');row.className='entry '+(['good','warn','bad'].includes(l.cls)?l.cls:'');row.textContent='['+l.t+'] '+l.msg;el.appendChild(row);});
 }
 
@@ -1327,7 +1329,7 @@ function openTalentModal(){
   const node = (id)=>{
     const tl = RPG.TALENTS[id], on = RPG.hasTalent(me, id), can = RPG.canTakeTalent(me, id);
     const st = on ? 'on' : (can ? 'can' : 'lock');
-    return `<button class="talentNode ${st}" data-talent="${id}" ${can?'':'disabled'} title="${tl.desc}"><span class="tnIcon">${tl.icon}</span><span class="tnName">${tl.name}${on?' ✓':''}</span><span class="tnShort">${tl.short}</span></button>`;
+    return `<button class="talentNode ${st}" data-talent="${id}" ${can?'':'disabled'} title="${tl.desc}"><span class="tnIcon">${tl.icon}</span><span class="tnName">${tl.name}${on?' ✓':''}</span><span class="tnShort">${tl.short}</span><span class="tnDesc">${tl.desc}</span></button>`;
   };
   const cols = Object.keys(RPG.TALENT_BRANCHES).map(bk=>{
     const br = RPG.TALENT_BRANCHES[bk];
@@ -2370,7 +2372,7 @@ function pkMenuSet(mode, items){
     const b = document.createElement('button');
     b.className = 'pkBtn'+(it.cls?' '+it.cls:'');
     b.style.setProperty('--i', i); b.style.setProperty('--n', nCmd);
-    b.innerHTML = (it.icon ? `<span class="pkBtnIco">${it.icon}</span>` : '')+`<span class="pkBtnContent"><span class="pkBtnLbl">${it.label}</span></span>`+(it.sub ? `<span class="pkBtnSub">${it.sub}</span>` : '');
+    b.innerHTML = (it.icon ? `<span class="pkBtnIco">${it.icon}</span>` : '')+`<span class="pkBtnContent"><span class="pkBtnLbl">${it.label}</span>${it.hint?`<span class="pkTouchHint">${it.hint}</span>`:''}</span>`+(it.sub ? `<span class="pkBtnSub">${it.sub}</span>` : '');
     if(it.disabled) b.disabled = true;
     b.onclick = it.onClick;
     if(it.hint) b.dataset.hint = it.hint;
@@ -2397,6 +2399,7 @@ function pkMenuSet(mode, items){
   };
   m.appendChild(detail);
   kbReset('menu');
+  m.scrollTop=0;
 }
 function clearTargeted(){
   Object.keys(BATTLE.sprites).forEach(k=>{
@@ -3301,6 +3304,8 @@ function closePauseMenu(){
   S.lastTick = performance.now();
 }
 $('pauseResumeBtn').onclick = closePauseMenu;
+$('pauseBtn').onclick = ()=>{ if(window.TiuGame.canExplore()) openPauseMenu(); };
+$('vnSkipBtn').onclick = e=>{ e.stopPropagation(); if(VN_ACTIVE && isVNOpen()) VN_ACTIVE.skip(); };
 $('pauseSettingsBtn').onclick = ()=>{
   $('pauseMenu').classList.add('hidden');
   settingsOrigin = 'pause';
@@ -3816,9 +3821,10 @@ function startMinigame(room){
     const pattern = Array.from({length:patternLen}, ()=>pick(ARROWS));
     let idx = 0;
 
-    body.innerHTML = `<p style="font-size:12px;color:var(--text-dim);">Wibu Việt Nhật đang chạy trốn qua các tầng — gõ đúng các phím mũi tên theo thứ tự để đuổi kịp!</p>
+    body.innerHTML = `<p style="font-size:12px;color:var(--text-dim);">Wibu Việt Nhật đang chạy trốn qua các tầng — bấm đúng hướng theo thứ tự để đuổi kịp!</p>
       <div id="arrowSeq" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0;"></div>
-      <div style="text-align:center;font-size:12px;color:var(--text-dim);">Mũi tên hoặc WASD · Esc: bỏ cuộc</div>`;
+      <div class="puzzleDirectionPad" role="group" aria-label="Hướng đuổi Wibu">${ARROWS.map(a=>`<button type="button" data-direction="${a.key}" aria-label="${{ArrowUp:'Lên',ArrowDown:'Xuống',ArrowLeft:'Trái',ArrowRight:'Phải'}[a.key]}">${a.sym}</button>`).join('')}</div>
+      <div style="text-align:center;font-size:12px;color:var(--text-dim);">Chạm nút hướng, dùng mũi tên hoặc WASD · Bỏ cuộc bằng nút bên dưới</div>`;
     const seqEl = body.querySelector('#arrowSeq');
     const boxes = pattern.map(a=>{
       const d=document.createElement('div');
@@ -3836,11 +3842,8 @@ function startMinigame(room){
       });
     }
     markCurrent();
-    function onKey(e){
-      if(e.repeat || e.ctrlKey || e.metaKey || e.altKey)return;
-      const direction=QTE_KEYMAP[e.key]||e.key;
-      if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(direction)) return;
-      e.preventDefault(); e.stopImmediatePropagation();
+    function inputDirection(direction){
+      if(finished || idx>=pattern.length) return;
       if(direction === pattern[idx].key){
         idx++;
         if(idx>=pattern.length){
@@ -3857,6 +3860,13 @@ function startMinigame(room){
         finish(false);
       }
     }
+    function onKey(e){
+      if(e.repeat || e.ctrlKey || e.metaKey || e.altKey)return;
+      const direction=QTE_KEYMAP[e.key]||e.key;
+      if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(direction)) return;
+      e.preventDefault(); e.stopImmediatePropagation(); inputDirection(direction);
+    }
+    body.querySelectorAll('[data-direction]').forEach(button=>{button.onclick=()=>inputDirection(button.dataset.direction);});
     document.addEventListener('keydown', onKey);
     cleanups.push(()=>document.removeEventListener('keydown',onKey));
     startTimer(patternLen*2.6, ()=>{ document.removeEventListener('keydown', onKey); finish(false); });
@@ -3990,8 +4000,8 @@ function runArrowQte(opts){
   };
 
   host.innerHTML = `
-    <div style="font-size:13px;letter-spacing:2px;color:#ffd27a;font-weight:700;">${opts.title||''}</div>
-    <div style="font-size:12px;color:#c9c9d6;max-width:86%;">${opts.subtitle||''}</div>
+    <div class="qteTitle" style="font-size:13px;letter-spacing:2px;color:#ffd27a;font-weight:700;">${opts.title||''}</div>
+    <div class="qteSubtitle" style="font-size:12px;color:#c9c9d6;max-width:86%;">${opts.subtitle||''}</div>
     <div id="qteProgress" style="display:flex;gap:6px;"></div>
     <div id="qteArrow" style="font-size:84px;line-height:1;font-weight:800;min-height:96px;transition:transform .08s;">·</div>
     <div id="qteTrack" style="position:relative;width:min(70%,360px);height:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:7px;overflow:hidden;">
@@ -3999,7 +4009,7 @@ function runArrowQte(opts){
       <div id="qteCursor" style="position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 6px #fff;left:0;"></div>
     </div>
     <div id="qteFeedback" style="font-size:18px;font-weight:800;min-height:24px;letter-spacing:2px;"></div>
-    <div style="font-size:11px;color:#aaa;">Phím mũi tên (hoặc W A S D) — bấm khi con trỏ nằm trong vùng sáng để ${opts.mode==='attack'?'tăng hiệu quả':'PARRY (đỡ 100%) — ngoài vùng sáng chỉ đỡ 50%'}</div>
+    <div class="qteInstructions" style="font-size:11px;color:#aaa;">Chạm nút hướng hoặc dùng mũi tên / WASD khi con trỏ nằm trong vùng sáng để ${opts.mode==='attack'?'tăng hiệu quả':'PARRY (đỡ 100%) — ngoài vùng sáng chỉ đỡ 50%'}</div>
     <div id="qtePad" role="group" aria-label="Nút điều khiển hướng QTE">
       <button type="button" class="qteArrowBtn up" data-dir="ArrowUp" aria-label="Lên">↑</button>
       <button type="button" class="qteArrowBtn left" data-dir="ArrowLeft" aria-label="Trái">←</button>
@@ -4308,7 +4318,7 @@ function tdEnterRoom(room, from, restore){
     }
   }
   if(!sp) sp = [m._ix.spawn[0]+0.5, m._ix.spawn[1]+0.5];
-  TD.x = sp[0]; TD.y = sp[1]; TD.keys = {}; TD.near = null;
+  TD.x = sp[0]; TD.y = sp[1]; TD.keys = {}; TD.touch = {x:0,y:0}; TD.near = null;
   S.tdRoom = room; S.tdX = TD.x; S.tdY = TD.y;
 }
 function tdSync(){
@@ -4326,10 +4336,11 @@ function tdUpdate(m, dt){
   if(k.d || k.arrowright) dx += 1;
   if(k.w || k.arrowup)    dy -= 1;
   if(k.s || k.arrowdown)  dy += 1;
+  dx += TD.touch ? TD.touch.x : 0; dy += TD.touch ? TD.touch.y : 0;
   TD.moving = !!(dx || dy);
   if(!TD.moving) return;
-  const len = Math.hypot(dx,dy); dx/=len; dy/=len;
-  TD.face = {x:dx, y:dy};
+  const len = Math.hypot(dx,dy); TD.face = {x:dx/len, y:dy/len};
+  dx/=Math.max(1,len); dy/=Math.max(1,len);
   const step = TD_SPEED*dt;
   const nx = TD.x + dx*step; if(!tdCollides(m,nx,TD.y)) TD.x = nx;
   const ny = TD.y + dy*step; if(!tdCollides(m,TD.x,ny)) TD.y = ny;
@@ -4487,7 +4498,7 @@ function tdDraw(m, ts){
   if(near){
     const [cx,cy] = C(near.pos);
     ctx.strokeStyle = '#c9962f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx,cy,tp*0.62,0,Math.PI*2); ctx.stroke();
-    const txt = '[E] '+near.label;
+    const txt = (document.body.classList.contains('touch-ui')?'Chạm Tương tác · ':'[E] ')+near.label;
     ctx.font = 'bold 13px Roboto, sans-serif';
     const w = ctx.measureText(txt).width+20, h = 26;
     let bx = Math.max(4, Math.min(W-w-4, cx-w/2)), by = cy-tp*0.95-h;
@@ -4497,7 +4508,7 @@ function tdDraw(m, ts){
     ctx.fillStyle = '#f2e2a0'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt, bx+w/2, by+h/2+1);
   }
   ctx.fillStyle = 'rgba(217,210,196,0.5)'; ctx.font = '11px "Share Tech Mono", monospace'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-  ctx.fillText('WASD / ← ↑ ↓ → : di chuyển   ·   E : tương tác'+(TD.debug?'   ·   [F3] lưới: BẬT':''), W/2, H-8);
+  ctx.fillText(document.body.classList.contains('touch-ui')?'Kéo cần trái để đi · chạm Tương tác để sử dụng':'WASD / ← ↑ ↓ → : di chuyển   ·   E : tương tác'+(TD.debug?'   ·   [F3] lưới: BẬT':''), W/2, H-8);
 }
 function tdLoop(ts){
   requestAnimationFrame(tdLoop);
@@ -4510,11 +4521,12 @@ function tdLoop(ts){
   const active = tdActive();
   document.getElementById('roomBanner').classList.toggle('td-on', active);
   document.body.classList.toggle('td-mode', active);
+  if(window.MobileControls) window.MobileControls.sync();
   if(!active) return;
   tdSync();
   const m = tdMap(S.playerRoom);
   TD.npcMetas = getRoomNPCs(S.playerRoom); TD.npcMeta = TD.npcMetas[0] || null;
-  if(tdCanControl()) tdUpdate(m, dt); else { TD.keys = {}; TD.moving = false; }
+  if(tdCanControl()) tdUpdate(m, dt); else { TD.keys = {}; TD.touch = {x:0,y:0}; TD.moving = false; }
   S.tdX = Math.round(TD.x*100)/100; S.tdY = Math.round(TD.y*100)/100; S.tdRoom = S.playerRoom;
   tdResize();
   tdDraw(m, ts);
@@ -4631,6 +4643,11 @@ window.isBattleActive = isBattleActive;
 Object.defineProperty(window, 'S', { configurable: true, get: ()=>S });
 window.TiuGame = {
   nextDialogue:()=>VN_ACTIVE && VN_ACTIVE.next(),
+  touchState:()=>({active:window.TiuGame.canExplore(),canMove:tdCanControl(),interaction:TD.near&&TD.near.act?TD.near.label:''}),
+  touchMove:(x,y)=>{TD.touch=tdCanControl()?{x:clamp(Number(x)||0,-1,1),y:clamp(Number(y)||0,-1,1)}:{x:0,y:0};},
+  interact:tdInteract,
+  openMap:openMapModal,
+  pause:openPauseMenu,
   canExplore:()=>!!(S && S.running && !S.paused && !isBlockingOverlayOpen() && !isPauseMenuOpen() && !TRAVEL.busy),
   roomNPCs:()=>S ? getRoomNPCs(S.playerRoom) : []
 };

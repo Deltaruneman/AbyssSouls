@@ -1132,6 +1132,109 @@ button.toggle{padding:0;flex-shrink:0;cursor:pointer;}
 #pkField.escapedArena { background:linear-gradient(180deg,#0b1025 0%,#302443 58%,#15101e 59%,#292330 100%); }
 #pkField.escapedArena::before { content:"SÂN THƯỢNG TÒA E"; position:absolute; top:12px; left:50%; transform:translateX(-50%); color:#dcc5ee; font-size:11px; letter-spacing:.16em; pointer-events:none; }
 
+/* Full touch controls, including tablets and landscape phones. */
+.pkTouchHint,.tnDesc{display:none;}
+#pauseBtn{min-width:44px;min-height:38px;border:1px solid var(--line);background:#201c16;color:var(--amber);cursor:pointer;}
+#mobileControls{--stick-size:116px;position:fixed;z-index:60;left:0;right:0;bottom:0;box-sizing:border-box;
+  height:calc(var(--mobile-controls-height) + env(safe-area-inset-bottom));padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  display:grid;grid-template-columns:126px minmax(0,1fr);grid-template-rows:128px 44px;gap:6px 10px;
+  background:linear-gradient(180deg,#181b20,#0b0e12);border-top:1px solid #716145;user-select:none;-webkit-user-select:none;}
+#mobileStick{position:relative;align-self:center;justify-self:center;width:var(--stick-size);height:var(--stick-size);border:2px solid #716145;border-radius:50%;
+  background:radial-gradient(circle,#323a42,#13181d 72%);touch-action:none;cursor:grab;-webkit-touch-callout:none;}
+#mobileStick.held{border-color:var(--scan);cursor:grabbing;}
+#mobileStick[aria-disabled="true"]{opacity:.45;}
+.stickGuide{position:absolute;inset:6px;text-align:center;line-height:32px;font-size:17px;color:#adbaa9;pointer-events:none;}
+#mobileStickKnob{position:absolute;left:calc(50% - 22px);top:calc(50% - 22px);width:44px;height:44px;border-radius:50%;background:#d6b86e;border:2px solid #f5dfa3;box-shadow:0 3px 12px #0009;pointer-events:none;}
+#mobileActions{display:grid;grid-template-rows:44px 32px 44px;gap:4px;min-width:0;}
+#mobileInteract{border:1px solid #d6b86e;background:#44351b;color:#fff0c7;font-size:16px;font-weight:700;border-radius:6px;}
+#mobileInteractHint{font-size:11px;line-height:16px;color:#e0d5bc;text-align:center;overflow:hidden;overflow-wrap:anywhere;}
+#mobilePanelButtons{display:flex;justify-content:center;gap:12px;}
+#mobilePanelButtons .panelToggleBtn{display:flex;position:static;width:52px;height:44px;margin:0;border-radius:6px;flex-shrink:0;}
+#mobileShortcuts{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+#mobileShortcuts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:3px 1px;border:1px solid #575047;border-radius:5px;background:#24272c;color:#f1e5cc;font-size:17px;line-height:1;}
+#mobileShortcuts span{font-size:11px;line-height:1.3;}
+.mobilePanelClose{display:none;}
+.puzzleDirectionPad{display:flex;justify-content:center;gap:8px;margin:12px 0;}
+.puzzleDirectionPad button{min-width:48px;min-height:48px;border:1px solid var(--amber);border-radius:6px;background:#29251e;color:#ffe1a2;font-size:25px;}
+body.touch-ui{--mobile-controls-height:198px;}
+.touch-ui button{min-height:44px;}
+.touch-ui input[type="text"]{font-size:16px!important;}
+.touch-ui #app{border-width:4px;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+.touch-ui.mobile-exploring #app{padding-bottom:calc(var(--mobile-controls-height) + env(safe-area-inset-bottom));}
+.touch-ui #hud{flex-shrink:0;max-height:24dvh;overflow-y:auto;gap:6px 10px;padding:6px 8px;}
+.touch-ui #main{min-height:0;overscroll-behavior:contain;}
+.touch-ui #sidePane{min-width:0;}
+.touch-ui #roomBanner.td-on{min-height:200px;height:clamp(200px,34dvh,360px);flex:0 0 clamp(200px,34dvh,360px);}
+.touch-ui #controlHints{display:none;}
+.touch-ui #miniMapWrap,.touch-ui #logPane{right:max(8px,env(safe-area-inset-right));bottom:calc(var(--mobile-controls-height) + env(safe-area-inset-bottom) + 8px);max-height:40dvh;overflow-y:auto;
+  transform:translateY(20px);opacity:0;pointer-events:none;}
+.touch-ui #miniMapWrap.panel-open,.touch-ui #logPane.panel-open{transform:none;opacity:1;pointer-events:auto;}
+.touch-ui .mobilePanelClose{display:block;position:sticky;top:0;z-index:2;margin:0 0 6px auto;background:#28241d;color:var(--text);border:1px solid var(--line);padding:4px 12px;}
+.touch-ui #hiddenStatsPopover{position:fixed;left:8px;right:8px;top:calc(24dvh + env(safe-area-inset-top));width:auto;max-height:50dvh;overflow-y:auto;z-index:61;}
+.touch-ui #mgModal{padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));}
+.touch-ui #mgBox{width:100%;max-width:760px;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:14px;}
+.touch-ui #mgTitle{font-size:20px;flex-shrink:0;overflow-wrap:anywhere;}
+.touch-ui #mgTimer,.touch-ui #mgFooter{flex-shrink:0;}
+.touch-ui #mgBody{min-height:0;max-height:none;flex:1 1 auto;overscroll-behavior:contain;}
+.touch-ui #mgFooter{max-height:34dvh;overflow-y:auto;}
+.touch-ui #vnOverlay{padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));}
+.touch-ui #vnBox{width:100%;max-height:90dvh;padding:12px;margin:0;overflow-y:auto;}
+.touch-ui #vnSpeaker{font-size:18px;margin-bottom:6px;}
+.touch-ui #vnText{font-size:16px;line-height:1.5;min-height:0;max-height:38dvh;overflow-y:auto;}
+.touch-ui #vnChoices{position:static;max-width:none;max-height:38dvh;overflow-y:auto;margin-bottom:10px;align-items:stretch;}
+.touch-ui .vnChoice{flex-shrink:0;font-size:15px;}
+.touch-ui #vnFooter{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px;}
+.touch-ui #vnFooter button{font-size:12px;padding:8px;margin:0;}
+.touch-ui #vnHint{display:none;}
+.touch-ui .pkTouchHint,.touch-ui .tnDesc{display:block;font-size:11px;font-weight:400;line-height:1.4;color:#d0c8b8;white-space:normal;text-transform:none;letter-spacing:0;}
+.touch-ui .pkDetail{display:none;}
+.touch-ui #pkMenu>.pkBtn,.touch-ui #pkMenu::after{flex-shrink:0;}
+.touch-ui .tnDesc{margin-top:5px;}
+.touch-ui #pkMenu:not(:empty)::after{content:'Chạm lệnh để chọn · Chạm Quay lại để đổi lựa chọn';}
+.touch-ui #qtePad{display:grid;flex-shrink:0;}
+.touch-ui #dodgeBox{height:min(76dvh,600px);max-height:calc(100dvh - 64px);width:min(96vw,640px);}
+.touch-ui #qteHost{overflow-y:auto;overscroll-behavior:contain;gap:6px!important;padding:8px;}
+.touch-ui #qteHost>div,.touch-ui #qteSkipBtn{flex-shrink:0;}
+.touch-ui #qteHost #qteArrow{font-size:56px!important;min-height:60px!important;}
+.touch-ui #pauseMenuBox{max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));}
+.touch-ui #mapModalWrap{max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));overflow-y:auto;}
+.touch-ui #titleScreen,.touch-ui #settingsScreen,.touch-ui #winScreen,.touch-ui #gameOverScreen{overflow-y:auto;padding-bottom:max(20px,env(safe-area-inset-bottom));}
+.touch-ui #titleScreen{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;}
+.touch-ui #titleLeft{width:100%;flex-shrink:0;min-height:100dvh;padding:24px;}
+.touch-ui #titleCarousel{display:none;}
+.touch-ui .floorRow{display:grid;grid-template-columns:48px minmax(0,1fr) 16px minmax(0,1fr) 16px 52px;gap:4px;}
+.touch-ui .floorRow>span{width:auto!important;margin-left:0!important;font-size:11px;}
+.touch-ui .floorRow .floorLamp{width:14px!important;}
+.touch-ui #titleScreen .titleNote span{font-size:0;}
+.touch-ui #titleScreen .titleNote span::after{content:'Chạm nút để bắt đầu';font-size:11px;}
+.touch-ui #tutCard{max-height:calc(100dvh - 24px);overflow-y:auto;}
+@media(max-width:600px){
+  .touch-ui .talentGrid{grid-template-columns:1fr;}
+  .touch-ui .shopItem{flex-wrap:wrap;gap:6px;}
+  .touch-ui .shopItem>span{min-width:0;overflow-wrap:anywhere;}
+  .touch-ui #bagArea{gap:3px;}
+  .touch-ui #bagArea button{padding:4px 8px;}
+}
+@media(max-height:560px){
+  body.touch-ui{--mobile-controls-height:136px;}
+  .touch-ui #mobileControls{grid-template-columns:126px minmax(0,1fr) minmax(150px,32%);grid-template-rows:120px;gap:8px;}
+  .touch-ui #mobileStick{grid-column:1;grid-row:1;}
+  .touch-ui #mobileActions{grid-column:3;grid-row:1;grid-template-rows:44px 24px 44px;}
+  .touch-ui #mobileShortcuts{grid-column:2;grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);}
+  .touch-ui #hud{max-height:24dvh;}
+}
+@media(max-height:650px){
+  .touch-ui #qteHost{display:grid!important;grid-template-columns:minmax(0,1fr) 158px;grid-template-rows:auto auto 1fr auto auto auto;align-items:center;justify-items:center;}
+  .touch-ui .qteTitle,.touch-ui .qteSubtitle{grid-column:1/-1;}
+  .touch-ui #qteProgress{grid-column:1;grid-row:3;align-self:start;}
+  .touch-ui #qteArrow{grid-column:1;grid-row:3;}
+  .touch-ui #qteTrack{grid-column:1;grid-row:4;}
+  .touch-ui #qteFeedback{grid-column:1;grid-row:5;}
+  .touch-ui .qteInstructions{grid-column:1/-1;grid-row:6;}
+  .touch-ui #qtePad{grid-column:2;grid-row:3/5;}
+  .touch-ui #qteSkipBtn{grid-column:2;grid-row:5;margin-top:0!important;font-size:10px;}
+}
+
 /* Hội thoại giữa trận: giữ điều kiện và hậu quả dễ đọc trên màn hình hẹp. */
 #pkMenu[data-mode="dialogue"] .pkBtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:normal;}
 #pkMenu[data-mode="dialogue"] .pkBtnSub{text-align:left;line-height:1.4;overflow-wrap:anywhere;}

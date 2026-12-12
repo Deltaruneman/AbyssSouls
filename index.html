@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>THE TIU</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,6 +38,7 @@
       </div>
     </div>
     <button id="soundToggleBtn" title="Bật/Tắt âm thanh" aria-pressed="false"><span id="soundIcon">🔊</span></button>
+    <button id="pauseBtn" type="button" title="Tạm dừng [Esc]" aria-label="Tạm dừng">⏸</button>
     <div id="nightBadge">ĐÊM 1</div>
   </div>
 
@@ -96,6 +97,24 @@
 <button id="mapToggleBtn" class="panelToggleBtn" title="Bật/tắt sơ đồ">🗺️</button>
 <button id="logToggleBtn" class="panelToggleBtn" title="Bật/tắt nhật ký">📜</button>
 
+<nav id="mobileControls" class="hidden" aria-label="Điều khiển cảm ứng">
+  <div id="mobileStick" role="group" aria-label="Giữ và kéo để di chuyển">
+    <span class="stickGuide" aria-hidden="true">↑<br>←&nbsp;&nbsp;&nbsp;&nbsp;→<br>↓</span>
+    <span id="mobileStickKnob" aria-hidden="true"></span>
+  </div>
+  <div id="mobileActions">
+    <button id="mobileInteract" type="button">Tương tác</button>
+    <span id="mobileInteractHint">Đến gần vật thể để tương tác</span>
+    <div id="mobilePanelButtons"></div>
+  </div>
+  <div id="mobileShortcuts">
+    <button type="button" data-mobile-action="map">🗺 <span>Bản đồ</span></button>
+    <button type="button" data-mobile-action="bag">🎒 <span>Túi đồ</span></button>
+    <button type="button" data-mobile-action="talent">⭐ <span>Tài năng</span></button>
+    <button type="button" data-mobile-action="journal">📖 <span>Nhật ký</span></button>
+    <button type="button" data-mobile-action="pause">⏸ <span>Tạm dừng</span></button>
+  </div>
+</nav>
 
 <div class="overlay" id="titleScreen">
   <div id="titleLeft">
@@ -147,6 +166,7 @@
     <div id="vnText"></div>
     <div id="vnFooter">
       <span id="vnHint">Enter / Space / J: tiếp tục · Ctrl: tua đến lựa chọn</span>
+      <button class="btn" id="vnSkipBtn" type="button">TUA ĐẾN LỰA CHỌN</button>
       <button class="btn primary" id="vnNextBtn">TIẾP TỤC ▶</button>
     </div>
   </div>
@@ -235,5 +255,6 @@
 <script src="src/script.js"></script>
 <script src="src/kbnav.js"></script>
 <script src="src/tutorial.js"></script>
+<script src="src/mobile_controls.js"></script>
 </body>
 </html>
