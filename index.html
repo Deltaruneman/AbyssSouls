@@ -8,62 +8,69 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Condensed:wght@400;700;900&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles/style.css">
+<link rel="stylesheet" href="styles/exploration.css">
 <link rel="stylesheet" href="styles/battle.css">
 </head>
 <body>
 <div id="app">
   <div id="hud">
-    <div class="hud-block"><span class="hud-label">GIỜ</span><span id="clockVal">00:00</span></div>
-    <div class="hud-block"><span class="hud-label">HP</span><div id="hpWrap"></div></div>
+    <div class="hud-block" id="clockBlock"><span id="nightBadge">ĐÊM 1</span><span id="clockVal">00:00</span></div>
+    <div class="hud-block" id="scoreBlock"><span class="hud-label">ĐRL</span><div id="hpWrap"></div></div>
     <div id="meterOuter" class="hud-block">
       <span class="hud-label" id="meterLabel">MỨC ĐỘ HOẠT ĐỘNG — THE TIU</span>
       <div id="meterBar"><div id="meterFill"></div></div>
     </div>
     <div id="staminaOuter" class="hud-block">
       <span class="hud-label">HP</span>
+      <span id="exploreHealthAlert" class="hidden" role="status">NGUY CẤP</span>
       <div id="staminaBar"><div id="staminaFill"></div></div>
     </div>
     <div id="energyOuter" class="hud-block">
       <span class="hud-label">THỂ LỰC</span>
       <div id="energyBar"><div id="energyFill"></div></div>
     </div>
-    <div class="hud-block"><span class="hud-label" id="tiuLastSeenLabel">TIU LẦN CUỐI THẤY TẠI</span><span class="hud-value" id="tiuLastSeen" style="color:var(--blood-bright);">—</span></div>
+    <div class="hud-block" id="tiuTrace"><span class="hud-label" id="tiuLastSeenLabel">DẤU VẾT THE TIU</span><span class="hud-value" id="tiuLastSeen">—</span></div>
     <div id="bagArea">
-      <button id="journalBtn" title="Nhật ký hành trình [Q]" aria-label="Nhật ký hành trình [Q]">📖 <kbd>Q</kbd></button>
-      <button id="helpBtn" title="Hướng dẫn [H]">❓</button>
-      <button id="talentBtn" title="Tài năng [T]">⭐ <span id="talentBadge"></span></button>
-      <button id="bagBtn" title="Túi đồ [B]" aria-label="Túi đồ [B]">🎒 <span id="bagCountBadge">0</span></button>
+      <button id="journalBtn" title="Nhật ký hành trình [Q]" aria-label="Nhật ký hành trình [Q]">Nhật ký <kbd>Q</kbd></button>
+      <button id="talentBtn" title="Tài năng [T]">Tài năng <span id="talentBadge"></span></button>
+      <button id="bagBtn" title="Túi đồ [B]" aria-label="Túi đồ [B]">Túi <span id="bagCountBadge">0</span></button>
+    </div>
+    <button id="hudMenuBtn" type="button" aria-expanded="false" aria-controls="hudToolsMenu" aria-label="Menu nhân vật, hướng dẫn và âm thanh">⋯</button>
+    <div id="hudToolsMenu" class="hidden" role="group" aria-label="Tiện ích">
+      <button id="profileBtn" type="button">Nhân vật <span>Class · Lv · EXP</span></button>
+      <button id="helpBtn" title="Hướng dẫn [H]">Hướng dẫn <kbd>H</kbd></button>
       <div id="hiddenStatsWrap">
-        <button id="hiddenStatsBtn" title="Chỉ số ẩn">⋮</button>
+        <button id="hiddenStatsBtn" title="Quan hệ và La Peace">Quan hệ &amp; La Peace</button>
         <div id="hiddenStatsPopover" class="hidden"></div>
       </div>
+    <button id="soundToggleBtn" title="Bật/Tắt âm thanh" aria-pressed="false">Âm thanh <span id="soundIcon">🔊</span></button>
     </div>
-    <button id="soundToggleBtn" title="Bật/Tắt âm thanh" aria-pressed="false"><span id="soundIcon">🔊</span></button>
-    <button id="pauseBtn" type="button" title="Tạm dừng [Esc]" aria-label="Tạm dừng">⏸</button>
-    <div id="nightBadge">ĐÊM 1</div>
+    <button id="pauseBtn" type="button" title="Tạm dừng [Esc]" aria-label="Tạm dừng">Ⅱ</button>
   </div>
 
   <div id="main">
     <div id="sidePane">
       <div id="actionPane">
+        <div id="explorationBar">
+          <div id="roomBannerInner"><div><div id="roomTitle">—</div><div id="roomSafeTag"></div></div></div>
+          <div id="nightBrief"></div>
+          <div id="explorePanelButtons">
+            <button id="mapToggleBtn" class="panelToggleBtn" title="Bật/tắt sơ đồ">Sơ đồ</button>
+            <button id="logToggleBtn" class="panelToggleBtn" title="Bật/tắt ca trực">Ca trực</button>
+          </div>
+        </div>
         <div id="roomBanner">
           <canvas id="tdCanvas"></canvas>
+          <button id="exploreInteraction" class="hidden" type="button"><kbd>E</kbd><span id="exploreInteractionText"></span></button>
 
           <div id="npcSprite" class="hidden">
             <div id="npcAvatar"></div>
             <div id="npcName"></div>
           </div>
-          <div id="roomBannerInner">
-            <div>
-              <div id="roomTitle">—</div>
-              <div id="roomSafeTag"></div>
-            </div>
-          </div>
           <button id="resolveBtn">⚠ XỬ LÝ SỰ CỐ</button>
         </div>
         <div id="actionInner">
-          <div id="nightBrief"></div>
-          <nav id="controlHints" aria-label="Điều khiển"><span><kbd>WASD</kbd> Di chuyển</span><span><kbd>E</kbd> Tương tác</span><span><kbd>M</kbd> Bản đồ</span><span><kbd>B</kbd> Túi</span><span><kbd>T</kbd> Tài năng</span><span><kbd>Esc</kbd> Tạm dừng</span></nav>
+          <nav id="controlHints" aria-label="Điều khiển"><span><kbd>WASD</kbd> Di chuyển</span><span><kbd>E</kbd> Tương tác</span><span><kbd>M</kbd> Bản đồ</span><span><kbd>Q</kbd> Nhật ký</span></nav>
           <div id="roomDesc"></div>
           <div id="actionButtons"></div>
           <div id="invRow"></div>
@@ -79,6 +86,7 @@
     <button id="miniMapExpand">⤢ Phóng to</button>
   </div>
   <div id="miniMapSvgWrap"></div>
+  <div id="miniMapLocation"></div><div class="miniMapLegend"><span>● Bạn</span><span>! Sự cố</span><span>M · bản đồ đầy đủ</span></div>
 </div>
 
 <div id="logPane"><div class="logHead">NHẬT KÝ CA TRỰC</div></div>
@@ -95,8 +103,7 @@
 </div>
 
 
-<button id="mapToggleBtn" class="panelToggleBtn" title="Bật/tắt sơ đồ">🗺️</button>
-<button id="logToggleBtn" class="panelToggleBtn" title="Bật/tắt nhật ký">📜</button>
+<div id="exploreToast" class="hidden" role="status" aria-live="polite"></div>
 
 <nav id="mobileControls" class="hidden" aria-label="Điều khiển cảm ứng">
   <div id="mobileStick" role="group" aria-label="Giữ và kéo để di chuyển">
@@ -106,7 +113,7 @@
   <div id="mobileActions">
     <button id="mobileInteract" type="button">Tương tác</button>
     <span id="mobileInteractHint">Đến gần vật thể để tương tác</span>
-    <div id="mobilePanelButtons"></div>
+    <div id="mobilePanelButtons"><span id="mobileTiuTrace"></span></div>
   </div>
   <div id="mobileShortcuts">
     <button type="button" data-mobile-action="map">🗺 <span>Bản đồ</span></button>
@@ -251,6 +258,7 @@
 <script src="src/rpg_core.js"></script>
 <script src="src/rpg_combat.js"></script>
 <script src="src/battle_auto.js"></script>
+<script src="src/battle_fx.js"></script>
 <script src="src/save_store.js"></script>
 <script src="src/healthbar.js"></script>
 <script src="src/combat_audio.js"></script>
@@ -260,5 +268,6 @@
 <script src="src/kbnav.js"></script>
 <script src="src/tutorial.js"></script>
 <script src="src/mobile_controls.js"></script>
+<script src="src/exploration_ui.js"></script>
 </body>
 </html>

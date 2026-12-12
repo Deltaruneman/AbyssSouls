@@ -19,10 +19,22 @@ test('combat renderer selects burn/poison FX and forwards actual event to audio'
   const ctx={BATTLE:{disp:{target:100},sprites:{}},window:{CombatAudio:{play:ev=>sounds.push(ev)}},
     shakeFxAllowed:()=>false,playBattleVfx:(uid,key)=>calls.push([uid,key]),pkPop(){},renderBattle(){}};
   vm.createContext(ctx);
-  vm.runInContext(source.slice(source.indexOf('function applyEventFx(ev){'),source.indexOf('/* ---- Menu phía dưới')),ctx);
+  vm.runInContext(source.slice(source.indexOf('function applyEventFx('),source.indexOf('/* ---- Menu phía dưới')),ctx);
   for(const element of ['fire','poison'])ctx.applyEventFx({type:'damage',dst:'target',amount:5,element,dot:true});
   assert.deepEqual(calls,[['target','status/burn'],['target','status/poison']]);
   assert.equal(sounds.length,2);assert.equal(ctx.BATTLE.disp.target,90);
+});
+
+test('damage numbers, HP and audio wait for projectile impact, and stale battles cannot apply delayed effects',()=>{
+ let impact,done=0,sounds=0,renders=0;
+ const ctx={BATTLE:{disp:{target:100},sprites:{}},window:{CombatAudio:{play:()=>sounds++},BattleFX:{travel:(ev,cb)=>{impact=cb;return true;},impact(){}}},
+  shakeFxAllowed:()=>false,playBattleVfx(){},pkPop(){},renderBattle:()=>renders++};
+ vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function applyEventFx('),source.indexOf('/* ---- Menu phía dưới')),ctx);
+ ctx.applyEventFx({type:'damage',dst:'target',amount:7,element:'fire'},()=>done++);
+ assert.equal(ctx.BATTLE.disp.target,100);assert.equal(sounds,0);assert.equal(done,0);
+ impact();assert.equal(ctx.BATTLE.disp.target,93);assert.equal(sounds,1);assert.equal(renders,1);assert.equal(done,1);
+ ctx.applyEventFx({type:'damage',dst:'target',amount:5,element:'ice'},()=>done++);
+ ctx.BATTLE={disp:{target:200},sprites:{}};impact();assert.equal(ctx.BATTLE.disp.target,200);assert.equal(done,1);
 });
 
 test('puzzle pressure independently respects shake, flash and reduced motion; cleanup cancels timers',()=>{

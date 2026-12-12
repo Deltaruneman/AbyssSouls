@@ -1,4 +1,31 @@
 /* Combat layout: one source of fighter information, diagonal teams, fixed commands. */
+.duelCard.tiu .dcArt{background:radial-gradient(ellipse at 50% 55%,#46305e,#141021 78%);}
+.duelCard.tiu .dcArt .pkImg{object-fit:cover;object-position:50% 45%;image-rendering:auto;}
+#battleFxLayer{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;contain:layout style;}
+.pkFxSprite{position:absolute;pointer-events:none;background-repeat:no-repeat;will-change:background-position,opacity;filter:drop-shadow(0 0 3px #0008);}
+.pkFxAccent{position:absolute;pointer-events:none;transform-origin:center;will-change:transform,opacity;color:var(--fx-color);}
+.pkFxAccent::before,.pkFxAccent::after{content:'';position:absolute;inset:15%;border:2px solid currentColor;border-radius:50%;box-shadow:0 0 12px color-mix(in srgb,currentColor 45%,transparent),inset 0 0 8px color-mix(in srgb,currentColor 25%,transparent);}
+.pkFxAccent::after{inset:26%;border-width:1px;opacity:.7;}
+.pkFx-charge::before{border-style:dashed;border-width:2px;}.pkFx-charge::after{inset:8%;border-width:1px;}
+.pkFx-shield::before{inset:12% 22%;border-radius:38% 38% 48% 48%;border-width:3px;}.pkFx-shield::after{inset:24% 30%;border-radius:40%;}
+.pkFx-frost::before{border-radius:12%;transform:rotate(45deg);}.pkFx-frost::after{border-radius:12%;transform:rotate(15deg);}
+.pkFx-critical::before{inset:8%;border-radius:2px;transform:rotate(45deg);border-width:3px;}.pkFx-critical::after{inset:24%;border-radius:0;transform:rotate(45deg);}
+.pkFx-heal::before{inset:8% 24%;border-top-color:transparent;border-bottom-color:transparent;border-radius:50%;}.pkFx-heal::after{inset:30%;border-radius:2px;box-shadow:0 0 18px currentColor;}
+.pkFxAccent.fx-soft::before,.pkFxAccent.fx-soft::after{box-shadow:none;border-width:1px;}
+.pkFxProjectile{position:absolute;pointer-events:none;transform-origin:center;background:var(--fx-color);border-radius:50%;box-shadow:0 0 12px var(--fx-color),0 0 24px color-mix(in srgb,var(--fx-color) 40%,transparent);will-change:left,top;}
+.pkFxProjectile::after{content:'';position:absolute;right:65%;top:35%;width:52px;height:30%;background:linear-gradient(90deg,transparent,var(--fx-color));border-radius:50%;opacity:.7;}
+.pkFxProjectile.fx-orb{background:radial-gradient(circle at 35% 35%,#fffbe8,var(--fx-color) 48%,transparent 75%);}
+.pkFxProjectile.fx-slash{height:4px!important;border-radius:0;background:#fff0cf;}.pkFxProjectile.fx-slash::after{height:2px;top:1px;width:65px;}
+.pkFxProjectile.fx-lightning{border-radius:0;clip-path:polygon(0 20%,75% 0,50% 40%,100% 25%,25% 100%,40% 55%,0 75%);}
+.pkFxProjectile.fx-soft{box-shadow:none;}
+.pkFxProjectile.fx-ice{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);}
+.pkFxProjectile.fx-void{background:radial-gradient(circle,#241336 22%,#a18aff 55%,transparent 76%);}
+.pkFxProjectile.fx-heavy{height:7px!important;}
+.pkFxProjectile.fx-sheet{background-color:transparent;background-repeat:no-repeat;border-radius:0;box-shadow:none;}
+.pkFxProjectile.fx-sheet::after{display:none;}
+.pkFxCastTitle{position:absolute;box-sizing:border-box;width:280px;max-width:calc(100vw - 24px);padding:7px 12px;border:1px solid var(--fx-color);border-left:3px solid var(--fx-color);border-radius:5px;background:#111724ed;color:var(--fx-color);font-size:12px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 16px #0006;}
+@keyframes battleLunge{0%,100%{transform:none}45%{transform:translate(var(--strike-x,16px),var(--strike-y,-12px))}}
+.duelCard.lungeA,.duelCard.lungeE{animation:battleLunge .3s ease-in-out;}
 #battleOverlay{--menu-width:340px;--battle-edge:max(28px,calc((100vw - 1440px)/2));--dim:#b2bacb;--line:rgba(183,196,218,.24);--panel:rgba(13,18,28,.96);}
 #pkField{background:radial-gradient(ellipse at 45% 40%,#222c3b,#0c111c 75%);}
 #battleBg{opacity:.23;filter:grayscale(.65) brightness(.75);}

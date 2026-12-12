@@ -607,6 +607,7 @@ function addLog(msg, cls){
   S.log.unshift({msg, cls, t: formatClock(S.gameMinutes)});
   if(S.log.length>60) S.log.pop();
   renderLog();
+  if(window.ExplorationUI) window.ExplorationUI.notify(msg,cls);
 }
 function renderLog(){
   const el = document.getElementById('logPane');
@@ -752,6 +753,8 @@ function closeModal(keepPaused){
 function isBattleActive(){ return !!(BATTLE && !BATTLE.closed); }
 
 /* ============== MAP RENDER ============== */
+const MINI_MAP_POS={CANTEEN:[24,10],D:[70,10],FIELD:[90,32],B:[36,32],C:[68,47],A:[36,66],E:[68,78],LIB:[12,60],PARK:[12,88]};
+const MINI_MAP_NAMES={A:'A',B:'B',C:'C',D:'D',E:'E',LIB:'TV',CANTEEN:'CT',PARK:'XE',FIELD:'SB'};
 function buildMapInto(wrapId, prefix){
   const wrap = document.getElementById(wrapId);
   if(!wrap) return;
@@ -762,7 +765,9 @@ function buildMapInto(wrapId, prefix){
   img.src = MAP_IMG.src;
   img.alt = '';
   img.draggable = false;
-  wrap.appendChild(img);
+  if(prefix!=='mini') wrap.appendChild(img);
+  wrap.classList.toggle('schematic',prefix==='mini');
+  const position=k=>prefix==='mini'?{x:MINI_MAP_POS[k][0],y:MINI_MAP_POS[k][1]}:ROOM_DEF[k];
   // Đường nối: vẽ bằng SVG theo toạ độ %, không phụ thuộc kích thước thực của khung
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS,'svg');
@@ -775,11 +780,12 @@ function buildMapInto(wrapId, prefix){
       const key = [k,c].sort().join('-');
       if(drawn.has(key)) return;
       drawn.add(key);
-      const a = ROOM_DEF[k], b = ROOM_DEF[c];
+      const a = position(k), b = position(c);
       const line = document.createElementNS(NS,'line');
       line.setAttribute('x1',a.x); line.setAttribute('y1',a.y);
       line.setAttribute('x2',b.x); line.setAttribute('y2',b.y);
       line.setAttribute('class','edge-line');
+      line.dataset.from=k;line.dataset.to=c;
       svg.appendChild(line);
     });
   });
@@ -789,9 +795,11 @@ function buildMapInto(wrapId, prefix){
     const node = document.createElement('div');
     node.className='room-node'+(def.safe?' savezone':'');
     node.id=prefix+'-node-'+k;
-    node.style.left = def.x+'%';
-    node.style.top = def.y+'%';
-    node.innerHTML = `<div class="room-box">${def.name}</div>`;
+    const pos=position(k);
+    node.style.left = pos.x+'%';
+    node.style.top = pos.y+'%';
+    node.innerHTML = `<div class="room-box">${prefix==='mini'?MINI_MAP_NAMES[k]:def.name}</div>`;
+    node.title=def.name;node.dataset.room=k;
     node.setAttribute('role','button');node.setAttribute('aria-label',def.name);
     node.addEventListener('click', ()=>onRoomClick(k));
     node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)onRoomClick(k);}});
@@ -836,10 +844,20 @@ function refreshMapInto(prefix){
 function refreshMap(){
   refreshMapInto('modal');
   refreshMapInto('mini');
+  const location=$('miniMapLocation');
+  if(location) location.textContent='Bạn ở '+(S.escapedRooftop?'sân thượng E':ROOM_DEF[S.playerRoom].name);
+  document.querySelectorAll('#miniMapSvgWrap .edge-line').forEach(line=>line.classList.toggle('near-edge',line.dataset.from===S.playerRoom||line.dataset.to===S.playerRoom));
 }
 
 
 /* ============== HUD ============== */
+function tiuTraceText(){
+  if(!S.tiuOn)return 'Chưa tuần tra';
+  if(S.mod==='fog')return 'Vị trí bị che bởi sương mù';
+  if(!S.lastSeenRoom)return 'Chưa có dấu vết';
+  const age=Number.isFinite(S.lastSeenAt)?Math.max(0,Math.floor(S.gameMinutes-S.lastSeenAt)):null;
+  return ROOM_DEF[S.lastSeenRoom].name+' · '+(age===null?'thời điểm chưa rõ':age===0?'vừa thấy':age+' phút trước');
+}
 function refreshHud(){
   updateTalentBadge();
   ['blackout','midterm','fog','bloodmoon'].forEach(m=>document.body.classList.toggle('mod-'+m, !!S && S.mod===m && S.running));
@@ -847,10 +865,11 @@ function refreshHud(){
   const me = RPG.player();
   $('clockVal').textContent = formatClock(S.gameMinutes);
   $('nightBadge').textContent = (S.chapter===2 ? 'CH.2 · ' : 'CH.1 · ') + nightName(S.chapter, S.night) + (S.mod ? ' · '+NIGHT_MODS[S.mod].icon+' '+NIGHT_MODS[S.mod].name : '') + (S.ng ? ' · NG+'+S.ng : '');
+  $('nightBadge').title=$('nightBadge').textContent;
 
   // Khối "HP" cũ -> ĐRL của người chơi
   const hpWrap = $('hpWrap');
-  hpWrap.innerHTML = `<span class="hud-value" style="color:var(--amber);">${me.drl}</span>`;
+  hpWrap.innerHTML = `<span class="hud-value">${me.drl}</span>`;
   const hpLabel = hpWrap.parentElement && hpWrap.parentElement.querySelector('.hud-label');
   if(hpLabel) hpLabel.textContent = 'ĐRL';
 
@@ -870,6 +889,9 @@ function refreshHud(){
     const lab = st.querySelector('.hud-label');
     const fill = $('staminaFill');
     HealthBars.update(fill, me.hp, me.maxHp, { label:lab, format:(hp,max)=>'HP '+hp+'/'+max, shakeTarget:st, shake:SETTINGS.shake });
+    const critical=me.hp>0&&me.hp/me.maxHp<=.25;
+    st.classList.toggle('hp-critical',critical);
+    $('exploreHealthAlert').classList.toggle('hidden',!critical);
   }
 
   const en = $('energyOuter');
@@ -886,14 +908,9 @@ function refreshHud(){
 
   const tiuEl = $('tiuLastSeen');
   const tiuLabelEl = $('tiuLastSeenLabel');
-  if(tiuLabelEl) tiuLabelEl.textContent = 'THE TIU LẦN CUỐI THẤY TẠI';
-  if(!S.tiuOn){
-    tiuEl.textContent = 'Đang nghỉ';
-    tiuEl.style.color = 'var(--text-dim)';
-  } else {
-    tiuEl.textContent = S.mod==='fog' ? '??? (sương mù)' : (S.lastSeenRoom ? ROOM_DEF[S.lastSeenRoom].name : '—');
-    tiuEl.style.color = 'var(--blood-bright)';
-  }
+  if(tiuLabelEl) tiuLabelEl.textContent = 'DẤU VẾT THE TIU';
+  tiuEl.textContent=tiuTraceText();tiuEl.title='Thấy lần cuối · '+tiuEl.textContent;
+  tiuEl.style.color='var(--text-dim)';
 }
 
 /* ============== ACTION PANE ============== */
@@ -1014,8 +1031,19 @@ function refreshActionPane(){
 }
 
 function refreshNightBrief(){
-  const el = $('nightBrief');
-  if(!el || !S) return;
+  const el=$('nightBrief');if(!el||!S)return;
+  const me=RPG.player(),alive=RPG.aliveFighters().slice().sort((a,b)=>b.drl-a.drl);
+  const rank=Math.max(1,alive.findIndex(f=>f.isPlayer)+1);
+  const events=Object.keys(S.activeEvents||{}).map(room=>({room,distance:roomDistance(S.playerRoom,room),left:Math.max(0,Math.ceil(S.activeEvents[room].deadline-S.gameMinutes))})).sort((a,b)=>a.distance-b.distance||a.left-b.left);
+  const next=events[0];
+  const goal=next?'Xử lý sự cố · '+ROOM_DEF[next.room].name:S.chapter===1?'Sống sót đến hết đêm':S.night===1?'Chuẩn bị cho trận quyết định':'Thắng trận cuối để tốt nghiệp';
+  const detail=next?'Còn '+next.left+' phút · '+(next.distance===0?'Ngay tại khu vực này':'Cách '+next.distance+' chặng'):'Hạng '+rank+'/'+alive.length+' · Q để mở Nhật ký';
+  el.classList.toggle('urgent',!!next&&next.left<=10);
+  const html='<div class="briefCopy"><strong>'+escapeTutorialHtml(goal)+'</strong><span>'+escapeTutorialHtml(detail)+'</span></div><button type="button" title="Nhật ký [Q]" aria-label="Mở nhật ký">Q</button>';
+  if(el.innerHTML!==html)el.innerHTML=html;
+}
+function nightBriefDetails(){
+  if(!S) return '';
   const me = RPG.player();
   const alive = RPG.aliveFighters().slice().sort((a,b)=>b.drl-a.drl);
   const rank = Math.max(1, alive.findIndex(f=>f.isPlayer)+1);
@@ -1037,12 +1065,11 @@ function refreshNightBrief(){
   const nextEvent = events[0];
   const eventTip = nextEvent ? `Sự cố gần nhất: <b>${ROOM_DEF[nextEvent.room].name}</b> · còn ${nextEvent.left} phút · cách ${nextEvent.distance} chặng` : '';
   const peaceTip = (S.chapter===1 && unclaimed>0) ? `La Peace chưa nhặt: <b>${unclaimed}</b> · mảnh trên bản đồ chuyển cho đối thủ lúc 03:00` : '';
-  const tiuTip = S.tiuOn ? `The TIU lần cuối thấy tại: <b>${S.mod==='fog' ? '??? (sương mù)' : (S.lastSeenRoom?ROOM_DEF[S.lastSeenRoom].name:'chưa rõ')}</b>` : 'The TIU không tuần tra';
+  const tiuTip = 'Dấu vết The TIU: '+tiuTraceText();
   const modTip = S.mod ? `${NIGHT_MODS[S.mod].icon} <b>${NIGHT_MODS[S.mod].name}</b> — ${NIGHT_MODS[S.mod].desc}` : '';
   const gRooms = Object.keys(S.guardians||{}).filter(r=>!S.guardians[r].defeated);
   const guardTip = gRooms.length ? `Mini-boss canh giữ: ${gRooms.map(r=>'<b>'+ROOM_DEF[r].name+'</b> ('+RPG.MOB_KINDS[S.guardians[r].kind].name+')').join(', ')}` : '';
-  el.style.cssText = 'margin:0 0 10px;padding:9px 11px;border:1px solid rgba(201,150,47,.38);background:rgba(24,20,14,.72);border-radius:6px;font-size:11px;line-height:1.55;color:var(--text-dim);';
-  el.innerHTML = `<div style="color:var(--amber);font-weight:800;letter-spacing:.08em;margin-bottom:2px;">MỤC TIÊU · ${goal}</div><div>${detail}</div>${eventTip?`<div>⚠ ${eventTip}</div>`:''}${peaceTip?`<div>💠 ${peaceTip}</div>`:''}${modTip?`<div>${modTip}</div>`:''}${guardTip?`<div>⚔ ${guardTip}</div>`:''}<div>${tiuTip}</div>${secretTip?`<div class="darkDetermination">✦ ${secretTip}</div>`:''}`;
+  return `<section class="journalNight"><h3>Mục tiêu · ${goal}</h3><div>${detail}</div>${eventTip?`<div>⚠ ${eventTip}</div>`:''}${peaceTip?`<div>💠 ${peaceTip}</div>`:''}${modTip?`<div>${modTip}</div>`:''}${guardTip?`<div>⚔ ${guardTip}</div>`:''}<div>${tiuTip}</div>${secretTip?`<div class="darkDetermination">✦ ${secretTip}</div>`:''}</section>`;
 }
 
 /* ---- Chỉ số ẩn (nút ⋮): Tin tưởng + thông tin đã dò được của NPC ---- */
@@ -1311,8 +1338,7 @@ function openQuestLog(){
     return `<div class="shopItem"><span>📜 <b>${f.name}</b> — ${q.title} (${st.step+1}/${q.steps.length})<br><span style="font-size:11px;color:var(--text-dim);">${step.text}<br>${questProgressText(step)}</span></span></div>`;
   }).join('');
   const history=(STORY.history||[]).slice().reverse().map(l=>'<article class="journalLine"><small>CHƯƠNG '+l.chapter+' · ĐÊM '+l.night+' · '+escapeTutorialHtml(l.speaker)+'</small><p>'+escapeTutorialHtml(l.text)+'</p></article>').join('');
-  const secret='<div class="darkDetermination">'+escapedJourneyText(me)+'</div>';
-  const overview=secret+'<div class="journalOverview"><span class="storyEyebrow">CHƯƠNG '+S.chapter+' · '+nightName(S.chapter,S.night)+'</span><h3>'+(S.chapter===1?'Sống sót. Tìm đồng minh. Tìm sự thật.':'Quyết định cách đối đầu với The TIU.')+'</h3><p>Nói chuyện với những người còn ở lại, hoàn thành nhiệm vụ riêng và khám phá La Peace. Các mối quan hệ và lựa chọn của bạn sẽ mở những hướng kết thúc khác nhau.</p></div>';
+  const overview=nightBriefDetails()+'<div class="journalOverview"><span class="storyEyebrow">CHƯƠNG '+S.chapter+' · '+nightName(S.chapter,S.night)+'</span><h3>'+(S.chapter===1?'Sống sót. Tìm đồng minh. Tìm sự thật.':'Quyết định cách đối đầu với The TIU.')+'</h3><p>Nói chuyện với những người còn ở lại, hoàn thành nhiệm vụ riêng và khám phá La Peace. Các mối quan hệ và lựa chọn của bạn sẽ mở những hướng kết thúc khác nhau.</p></div>';
   showModal('📖 NHẬT KÝ HÀNH TRÌNH', overview+rows+'<h3>Lời thoại đã nghe</h3>'+(history||'<p>Chưa ghi nhận lời thoại.</p>')+`<p style="font-size:11px;color:var(--text-dim);margin-top:8px;">Nói chuyện với NPC để nhận / nộp nhiệm vụ. Mini-boss xuất hiện ở các phòng được báo trong Mục tiêu đêm.</p>`, [{label:'Đóng', onClick:()=>closeModal()}]);
 }
 
@@ -1979,7 +2005,7 @@ const TARGET_LABEL = { self:'Bản thân', single:'1 mục tiêu', aoe:'Toàn b�
 
 function unitLook(u){
   if(!u.isSummon && u.f && u.f.mob) return { glyph:u.f.mobIcon||'👤', bg:'#241a33', meta:{ icon:'' } };
-  if(!u.isSummon && u.f && u.f.tiu) return { glyph:'◎', bg:'#3a0a0a', meta:{ icon:TIU_IMAGE } };
+  if(!u.isSummon && u.f && u.f.tiu) return { glyph:'', bg:'#302043', meta:{ icon:TIU_IMAGE } };
   if(u.isSummon) return { glyph:SUMMON_GLYPH[u.kind] || '✦', bg:'#4a3a8a' };
   if(u.f.isPlayer) return { glyph:'', bg:'#2a5a8a', meta:{icon:'assets/images/icons/player.png'} };
   const m = NPC_META[u.f.id];
@@ -2043,6 +2069,7 @@ function startBattle(opts){
     if(pu) pu.st.stun = { turns:1, fresh:false };
   }
   if(BATTLE) clearTimeout(BATTLE.autoTimer);
+  if(window.BattleFX) window.BattleFX.clear();
   BATTLE = { B, opts, gen:null, pending:[], closed:false, disp:{}, sprites:{}, boxes:{}, fast:false, auto:false, autoTimer:null, say:null, sayTimer:null };
   B.units.forEach(u=>{ BATTLE.disp[u.uid] = u.hp; });
   S.paused = true;
@@ -2190,11 +2217,11 @@ function ensureUnitView(u){
   const look = unitLook(u);
   const cdef = u.isSummon ? null : RPG.CLASSES[u.f.classId];
   const card = document.createElement('div');
-  card.className = 'duelCard '+(enemy?'enemy':'ally')+(u.isSummon?' summon':'')+(!u.isSummon&&u.f.isPlayer?' player':'')+' enter';
+  card.className = 'duelCard '+(enemy?'enemy':'ally')+(u.isSummon?' summon':'')+(!u.isSummon&&u.f.isPlayer?' player':'')+(!u.isSummon&&u.f.tiu?' tiu':'')+' enter';
   card.style.setProperty('--c', look.bg);
   card.setAttribute('aria-label',(enemy?'Địch: ':u.f&&u.f.isPlayer?'Bạn: ':'Đồng đội: ')+u.name);
   card.innerHTML = `<div class="dcName"><span class="pkName">${escapeTutorialHtml(u.name)}</span><span class="dcSide">${enemy?'ĐỊCH':u.isSummon?'TRIỆU HỒI':u.f.isPlayer?'BẠN':'ĐỒNG ĐỘI'}</span></div>
-    <div class="dcArt"><span class="glyph">${look.glyph}</span>${iconTag(look.meta, 'pkImg')}<button type="button" class="pkSt" aria-label="Xem trạng thái"></button><span class="pkThreat"></span></div>
+    <div class="dcArt">${look.glyph?'<span class="glyph">'+look.glyph+'</span>':''}${iconTag(look.meta, 'pkImg')}<button type="button" class="pkSt" aria-label="Xem trạng thái"></button><span class="pkThreat"></span></div>
     <div class="dcText"><span class="dcClass">${cdef ? cdef.name : 'Triệu hồi'}</span><span class="pkLv"></span></div>
     <div class="dcBars">
       <div class="pkHpRow"><span class="pkHpLbl">HP</span><div class="pkTrack"><div class="pkHpFill"></div></div><span class="pkNum"></span></div>
@@ -2256,7 +2283,7 @@ function updateUnitView(u){
   threat.textContent=ultReady?'ULT SẴN SÀNG':'';
   threat.title=ultReady?'Địch đã tích đủ Nộ để dùng Ultimate. Hãy cân nhắc Phòng thủ.':'';
   const gone = !u.alive;
-  if(u.isSummon && gone){
+  if(u.isSummon && gone && hp<=0){
     spr.classList.add('faint');
     setTimeout(()=>{ spr.remove(); box.remove(); }, 500);
     delete bt.sprites[u.uid]; delete bt.boxes[u.uid];
@@ -2285,18 +2312,23 @@ function snapDisp(){ BATTLE.B.units.forEach(u=>{ BATTLE.disp[u.uid] = u.hp; }); 
 function sprFx(uid, cls, ms){
   const s = BATTLE && BATTLE.sprites[uid];
   if(!s) return;
+  s._fxTimers=s._fxTimers||{};clearTimeout(s._fxTimers[cls]);
   s.classList.remove(cls); void s.offsetWidth; s.classList.add(cls);
-  setTimeout(()=>{ s && s.classList.remove(cls); }, ms || 520);
+  s._fxTimers[cls]=setTimeout(()=>{ s.classList.remove(cls);delete s._fxTimers[cls]; }, ms || 520);
 }
 function pkPop(uid, text, cls){
   const s = BATTLE && BATTLE.sprites[uid], f = $('pkField');
   if(!s || !f) return;
-  const r = s.getBoundingClientRect(), fr = f.getBoundingClientRect();
+  const r = (s.querySelector('.dcArt')||s).getBoundingClientRect(), fr = f.getBoundingClientRect();
+  const existing=Array.from(f.querySelectorAll('.pkPop')).filter(n=>n.dataset.unit===uid);
+  if(existing.length>=3)existing[0].remove();
+  const lane=existing.length%3,dx=lane===1?18:lane===2?-18:0;
   const el = document.createElement('div');
   el.className = 'pkPop '+(cls||'');
+  el.dataset.unit=uid;
   el.textContent = text;
-  el.style.left = (r.left - fr.left + r.width/2)+'px';
-  el.style.top = (r.top - fr.top + r.height*0.3)+'px';
+  el.style.left = (r.left - fr.left + r.width/2+dx)+'px';
+  el.style.top = (r.top - fr.top + r.height*.35-lane*12)+'px';
   f.appendChild(el);
   setTimeout(()=>el.remove(), 1000);
 }
@@ -2306,6 +2338,9 @@ const BATTLE_VFX={
   'combat/slash_x':{frames:18,fps:24},'combat/explosion_side':{frames:18,fps:24},'combat/ground_slam_side':{frames:18,fps:24},
   'magic/fire_hit_side':{frames:12,fps:24},'magic/ice_hit_side':{frames:18,fps:24},'magic/lightning_side':{frames:18,fps:24},
   'magic/magic_burst':{frames:12,fps:24},'magic/heal_side':{frames:18,fps:24},'magic/shield':{frames:18,fps:24},
+  'magic/lightning_top':{frames:18,fps:24},'nature/portal':{frames:18,fps:24},'nature/leaves_side':{frames:18,fps:24},
+  'magic/fireball':{frames:12,fps:24},
+  'nature/fire_side':{frames:12,fps:24},
   'status/buff':{frames:18,fps:24},'status/debuff':{frames:18,fps:24},'status/poison':{frames:18,fps:24},
   'status/stun':{frames:18,fps:24},'status/burn':{frames:12,fps:24}
 };
@@ -2313,9 +2348,14 @@ let BATTLE_VFX_PRELOADED=false;
 function preloadBattleVfx(){
   if(BATTLE_VFX_PRELOADED) return;
   BATTLE_VFX_PRELOADED=true;
+  if(window.BattleFX){
+    window.BattleFX.init({root:BATTLE_VFX_ROOT,catalog:BATTLE_VFX,getBattle:()=>BATTLE,getField:()=>$('pkField'),reducedMotion,flash:()=>SETTINGS.flash&&!reducedMotion()});
+    window.BattleFX.preload();return;
+  }
   Object.keys(BATTLE_VFX).forEach(key=>{const image=new Image();image.src=BATTLE_VFX_ROOT+key+'.png';});
 }
 function playBattleVfx(uid,key,opts){
+  if(window.BattleFX)return window.BattleFX.play(uid,key,opts);
   const meta=BATTLE_VFX[key], field=$('pkField'), card=BATTLE&&BATTLE.sprites[uid];
   if(!meta||!field||!card||reducedMotion()) return;
   const active=field.querySelectorAll('.pkVfx');
@@ -2342,19 +2382,27 @@ function playBattleVfx(uid,key,opts){
   };
   requestAnimationFrame(draw);
 }
-function applyEventFx(ev){
+function applyEventFx(ev,done){
   const bt = BATTLE, D = bt.disp;
-  if(window.CombatAudio) window.CombatAudio.play(ev);
+  if(ev.type!=='damage'&&window.CombatAudio) window.CombatAudio.play(ev);
   if(ev.type==='attack' || ev.type==='cast'){
     const u = RPGCombat.unit(bt.B, ev.src);
-    if(u) sprFx(ev.src, u.side==='A' ? 'lungeA' : 'lungeE', 420);
-    if(ev.type==='cast'){
+    if(window.BattleFX&&u){
+      const def=ev.skill&&(RPG.getSkills(u.f).find(s=>s.id===ev.skill)||RPG.getUltimate(u.f));
+      const targets=ev.dst?[ev.dst]:def&&(def.target==='self'||def.target==='summon')?[u.uid]:u.action&&u.action.target?[u.action.target]:RPGCombat.legalTargets(bt.B,u,false).map(t=>t.uid);
+      window.BattleFX.cast(ev,{name:def?def.name:'',style:u.action&&u.action.style,targets});
+    }
+    if(u&&ev.type==='attack'&&shakeFxAllowed()) sprFx(ev.src, u.side==='A' ? 'lungeA' : 'lungeE', 300);
+    if(ev.type==='cast'&&!window.BattleFX){
       const shieldSkills=['guard','counter','bulwark'];
       playBattleVfx(ev.src,shieldSkills.includes(ev.skill)?'magic/shield':'magic/magic_burst',{scale:ev.ultimate?2.2:1.65});
     }
   } else if(ev.type==='damage'){
+    const impactNow=()=>{
+    if(BATTLE!==bt||bt.closed)return;
+    if(window.CombatAudio)window.CombatAudio.play(ev);
     if(D[ev.dst] != null) D[ev.dst] = Math.max(0, D[ev.dst] - ev.amount);
-    if(shakeFxAllowed()) sprFx(ev.dst, 'hit', 520);
+    if(shakeFxAllowed()) sprFx(ev.dst, 'hit', ev.critical?360:240);
     const impact=ev.dot?(ev.element==='fire'?'status/burn':ev.element==='poison'?'status/poison':'combat/hit_side'):
       ev.element==='slash'?(ev.ultimate?'combat/slash_x':'combat/slash'):
       ({fire:'magic/fire_hit_side',ice:'magic/ice_hit_side',thunder:'magic/lightning_side',poison:'status/poison',void:'combat/explosion_side'}[ev.element]||'combat/hit_side');
@@ -2362,13 +2410,19 @@ function applyEventFx(ev){
     const flipSlash=ev.element==='slash'&&from&&to&&from.getBoundingClientRect().left>to.getBoundingClientRect().left;
     playBattleVfx(ev.dst,impact,{scale:ev.ultimate?2:1.6,loops:ev.element==='poison'?2:1,flip:!!flipSlash});
     if(ev.critical) playBattleVfx(ev.dst,'combat/crit',{scale:1.8});
+    if(window.BattleFX)window.BattleFX.impact(ev);
     const popClass=ev.critical?'critical':ev.weak?'weak':ev.resisted?'resist':'';
     pkPop(ev.dst,Math.round(ev.amount).toLocaleString('en-US')+(ev.critical?' ✦':ev.weak?' 💥':''),popClass);
+    renderBattle();if(done)done();
+    };
+    if(window.BattleFX&&window.BattleFX.travel(ev,impactNow))return;
+    impactNow();return;
   } else if(ev.type==='heal'){
     const u = RPGCombat.unit(bt.B, ev.dst);
     if(u && D[ev.dst] != null) D[ev.dst] = Math.min(u.maxHp, D[ev.dst] + ev.amount);
     sprFx(ev.dst, 'healfx', 600);
     playBattleVfx(ev.dst,'magic/heal_side',{scale:1.85});
+    if(window.BattleFX)window.BattleFX.accent(ev.dst,'heal','#91e2bf',{life:650});
     pkPop(ev.dst, '+'+ev.amount, 'heal');
   } else if(ev.type==='death'){
     D[ev.dst] = 0;
@@ -2378,20 +2432,24 @@ function applyEventFx(ev){
     sprFx(ev.dst, 'healfx', 900);
     playBattleVfx(ev.dst,'magic/heal_side',{scale:2.1});
   } else if(ev.type==='status'){
-    const statusFx={burn:'status/burn',poison:'status/poison',freeze:'status/debuff',paralyze:'status/stun',stun:'status/stun',immune:'magic/shield',reflect:'magic/shield',stealth:'status/buff'}[ev.status];
+    const statusFx={burn:'status/burn',poison:'status/poison',freeze:'magic/ice_hit_side',paralyze:'status/stun',stun:'status/stun',immune:'magic/shield',reflect:'magic/shield',stealth:'status/buff'}[ev.status];
     if(statusFx) playBattleVfx(ev.dst,statusFx,{scale:1.45,loops:2});
   } else if(ev.type==='buff' || ev.type==='debuff'){
     playBattleVfx(ev.dst,ev.type==='buff'?'status/buff':'status/debuff',{scale:1.45,loops:2});
   } else if(ev.type==='defend' || ev.type==='parry'){
     const target=ev.dst||ev.src;
     playBattleVfx(target,'magic/shield',{scale:1.8});
+    if(window.BattleFX)window.BattleFX.accent(target,'shield',ev.type==='parry'?'#f6dc9b':'#9ecbf1',{life:ev.type==='parry'?650:450});
   } else if(ev.type==='cleanse'){
     playBattleVfx(ev.dst,'magic/heal_side',{scale:1.6});
   } else if(ev.type==='summon'){
+    renderBattle();
     const target=bt.sprites[ev.uid]?ev.uid:ev.src;
-    playBattleVfx(target,'magic/magic_burst',{scale:1.8});
+    playBattleVfx(target,'nature/portal',{scale:1.5});
+    if(window.BattleFX)window.BattleFX.accent(target,'charge','#b299f4',{life:750});
   }
   renderBattle();
+  if(done)done();
 }
 
 /* ---- Menu phía dưới (2 cột) ---- */
@@ -2663,8 +2721,8 @@ function battleStep(val){
   const ev = r.value;
   if(ev.type==='dodgeRequest'){ runDefendQte(ev, mult=>battleStep(mult)); return; }
   if(ev.type==='round'){ $('battleTurnNum').textContent = ev.round; battleStep(); return; }
-  applyEventFx(ev);
-  pkSay(ev.msg, ()=>battleStep());
+  const bt=BATTLE;
+  applyEventFx(ev,()=>{if(BATTLE===bt&&!bt.closed)pkSay(ev.msg,()=>battleStep());});
 }
 
 /* ---- Hết trận: tổng kết, HP được lưu, tốn 1 giờ đồng hồ game ---- */
@@ -2692,6 +2750,7 @@ function battleFinish(){
     if(!won && opts.mob) retreatFromRoom();
     if(opts.cleanup) opts.cleanup(); }
   BATTLE.closed = true;
+  if(window.BattleFX)window.BattleFX.clear();
   clearTimeout(BATTLE.autoTimer);BATTLE.auto=false;syncBattleAuto();
   stopBattleOst(true);
   clearTimeout(BATTLE.sayTimer);
@@ -3231,6 +3290,14 @@ $('startBtn').onclick = ()=>{
   ]);
 };
 $('journalBtn').onclick=()=>{if(window.TiuGame.canExplore()) openQuestLog();};
+$('nightBrief').onclick=e=>{if(e.target.closest('button')&&window.TiuGame.canExplore())openQuestLog();};
+$('profileBtn').onclick=()=>{
+  if(!window.TiuGame.canExplore())return;
+  const me=RPG.player(),st=RPG.getStats(me),need=RPG.CFG.EXP_TABLE[Math.min(RPG.CFG.MAX_LEVEL,me.level+1)];
+  const equipment=Object.keys(RPG.EQUIP_SLOTS).map(slot=>'<p>'+RPG.EQUIP_SLOTS[slot].name+': '+escapeTutorialHtml((me.equip&&RPG.EQUIPMENT[me.equip[slot]])?.name||'Chưa trang bị')+'</p>').join('');
+  const party='<p>Đồng đội: '+(RPG.partyAllies().map(f=>escapeTutorialHtml(f.name)+' (Lv '+f.level+' · HP '+f.hp+'/'+f.maxHp+')').join(', ')||'Chưa có')+'</p>';
+  showModal('NHÂN VẬT', '<h3>'+escapeTutorialHtml(me.name)+'</h3><p>'+RPG.CLASSES[me.classId].name+' · Lv '+me.level+' · '+(me.level>=RPG.CFG.MAX_LEVEL?'Cấp tối đa':'EXP '+me.exp+'/'+need)+'</p><dl class="profileStats">'+[['HP',me.hp+'/'+me.maxHp],['ĐRL',me.drl],['Tấn công',st.atk],['Phòng thủ',st.def],['Tốc độ',st.spd],['Thể lực',Math.round(S.stamina||0)+'/'+RPG.CFG.STAMINA_MAX]].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+equipment+party,[{label:'Đóng',onClick:()=>closeModal()}]);
+};
 $('pauseSaveBtn').onclick=()=>{ $('pauseSaveStatus').textContent=persistSave()?'Đã lưu hành trình trên thiết bị.':'Không lưu được. Kiểm tra dung lượng hoặc quyền lưu của trình duyệt.'; };
 
 $('settingsBtn').onclick = ()=>{
@@ -3371,7 +3438,7 @@ function isTypingTarget(t){
 }
 function hudButtonUsable(id){
   const btn = document.getElementById(id);
-  return !!btn && !btn.disabled && btn.getClientRects().length > 0; // getClientRects: đúng cả với phần tử position:fixed
+  return !!btn && !btn.disabled && (['bagBtn','talentBtn','miniMapExpand'].includes(id)||btn.getClientRects().length>0);
 }
 document.addEventListener('keydown', (e)=>{
   if(isTypingTarget(e.target)) return;
@@ -4366,7 +4433,8 @@ function tdSync(){
 }
 function tdCanControl(){
   return !!(S && S.running && !S.paused && tdActive()
-    && !isBlockingOverlayOpen() && !isBattleActive() && isPauseMenuClosed() && !TRAVEL.busy);
+    && !isBlockingOverlayOpen() && !isBattleActive() && isPauseMenuClosed() && !TRAVEL.busy
+    && $('hudToolsMenu').classList.contains('hidden'));
 }
 function isPauseMenuClosed(){ return document.getElementById('pauseMenu').classList.contains('hidden'); }
 function tdUpdate(m, dt){
@@ -4495,6 +4563,7 @@ function tdDraw(m, ts){
 
   list.forEach(it=>{
     const [cx,cy] = C(it.pos);
+    const selected=near&&near.kind===it.kind&&near.pos[0]===it.pos[0]&&near.pos[1]===it.pos[1];
     if(it.kind==='exit'){
       ctx.strokeStyle = it.locked ? '#e6293f' : '#3ddc84'; ctx.lineWidth = 2;
       ctx.globalAlpha = 0.55+0.35*Math.sin(t*3);
@@ -4515,7 +4584,7 @@ function tdDraw(m, ts){
     } else if(it.kind==='npc'){
       const mt = it.meta;
       ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(cx,cy+tp*0.28,tp*0.3,tp*0.12,0,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle = mt.avatarBg || '#5a3a8a'; ctx.strokeStyle = '#c9962f'; ctx.lineWidth = 2;
+      ctx.fillStyle = mt.avatarBg || '#5a3a8a'; ctx.strokeStyle = selected?'#c9b17a':'#85909c'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(cx,cy,tp*0.36,0,Math.PI*2); ctx.fill(); ctx.stroke();
       const nimg = iconImg(mt.icon);
       if(nimg){
@@ -4526,8 +4595,10 @@ function tdDraw(m, ts){
       } else {
         ctx.fillStyle = '#fff'; tdIcon(ctx, mt.avatarText||'?', cx, cy, tp*0.4);
       }
-      ctx.fillStyle = '#c9962f'; ctx.font = 'bold 11px Roboto, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-      ctx.fillText(mt.name, cx, cy-tp*0.5);
+      if(!selected){
+        ctx.fillStyle = '#c1cad4'; ctx.font = '11px Roboto, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+        ctx.fillText(mt.name, cx, cy-tp*0.5);
+      }
     }
   });
 
@@ -4538,21 +4609,11 @@ function tdDraw(m, ts){
   ctx.beginPath(); ctx.arc(px,py+bob,tp*0.3,0,Math.PI*2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#06210f'; ctx.beginPath(); ctx.arc(px+TD.face.x*tp*0.15, py+bob+TD.face.y*tp*0.15, tp*0.07, 0, Math.PI*2); ctx.fill();
 
-  // gợi ý [E]
+  // Highlight the target; its action label is shown in the fixed interaction dock.
   if(near){
     const [cx,cy] = C(near.pos);
-    ctx.strokeStyle = '#c9962f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx,cy,tp*0.62,0,Math.PI*2); ctx.stroke();
-    const txt = (document.body.classList.contains('touch-ui')?'Chạm Tương tác · ':'[E] ')+near.label;
-    ctx.font = 'bold 13px Roboto, sans-serif';
-    const w = ctx.measureText(txt).width+20, h = 26;
-    let bx = Math.max(4, Math.min(W-w-4, cx-w/2)), by = cy-tp*0.95-h;
-    if(by<4) by = cy+tp*0.8;
-    ctx.fillStyle = 'rgba(19,16,14,0.96)'; ctx.strokeStyle = '#c9962f'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx,by,w,h,5); else ctx.rect(bx,by,w,h); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f2e2a0'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt, bx+w/2, by+h/2+1);
+    ctx.strokeStyle = '#c9b17aaa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx,cy,tp*0.49,0,Math.PI*2); ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(217,210,196,0.5)'; ctx.font = '11px "Share Tech Mono", monospace'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-  ctx.fillText(document.body.classList.contains('touch-ui')?'Kéo cần trái để đi · chạm Tương tác để sử dụng':'WASD / ← ↑ ↓ → : di chuyển   ·   E : tương tác'+(TD.debug?'   ·   [F3] lưới: BẬT':''), W/2, H-8);
 }
 function tdLoop(ts){
   requestAnimationFrame(tdLoop);
@@ -4566,6 +4627,7 @@ function tdLoop(ts){
   document.getElementById('roomBanner').classList.toggle('td-on', active);
   document.body.classList.toggle('td-mode', active);
   if(window.MobileControls) window.MobileControls.sync();
+  if(window.ExplorationUI) window.ExplorationUI.sync();
   if(!active) return;
   tdSync();
   const m = tdMap(S.playerRoom);

@@ -74,7 +74,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   await tap('#logToggleBtn');assert(await evaluate(`document.querySelector('#logPane').classList.contains('panel-open')`));await tap('#logPane .mobilePanelClose');
   await shortcut('map');assert(await evaluate('S.paused'));const oldRoom=await evaluate('S.playerRoom');
   await tap('#mapSvgWrap .room-node.reachable');await waitFor(`TiuGame.canExplore()&&S.playerRoom!==${JSON.stringify(oldRoom)}`,12000);
-  await tap('#helpBtn');await waitFor(`document.querySelector('#mgTitle').textContent.includes('HƯỚNG DẪN')`);
+  await tap('#hudMenuBtn');await tap('#helpBtn');await waitFor(`document.querySelector('#mgTitle').textContent.includes('HƯỚNG DẪN')`);
   await tap('#mgBody [data-tut="basic"]');await waitFor('TiuTutorial.isActive()');await tap('#tutNext');await tap('#tutSkip');await waitFor('!TiuTutorial.isActive()');
   await shortcut('pause');await tap('#pauseSaveBtn');assert(await evaluate(`document.querySelector('#pauseSaveStatus').textContent.includes('Đã lưu')`));
   await tap('#pauseSettingsBtn');await screenshot('mobile-settings');await tap('#exportSaveBtn');

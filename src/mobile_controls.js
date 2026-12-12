@@ -5,7 +5,7 @@
   const controls=$('mobileControls'), stick=$('mobileStick'), knob=$('mobileStickKnob');
   const interact=$('mobileInteract'), hint=$('mobileInteractHint');
   const mobile=window.matchMedia('(any-pointer: coarse), (max-width: 900px)');
-  let pointer=null, shown=false;
+  let pointer=null, shown=false,lastTouch=null;
   function stop(){
     game.touchMove(0,0); knob.style.transform='translate(0px,0px)';
     stick.classList.remove('held');
@@ -43,20 +43,28 @@
   const panels=[[$('mapToggleBtn'),$('miniMapWrap')],[$('logToggleBtn'),$('logPane')]];
   function closePanels(){panels.forEach(([button,panel])=>{panel.classList.remove('panel-open');button.classList.remove('active');button.setAttribute('aria-expanded','false');});}
   panels.forEach(([button,panel])=>{
-    $('mobilePanelButtons').appendChild(button);
     button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
     button.setAttribute('aria-label',button.id==='mapToggleBtn'?'Sơ đồ nhỏ':'Nhật ký ca trực');
     button.onclick=()=>{
       if(!game.canExplore())return;
       stop();const open=!panel.classList.contains('panel-open');closePanels();
       panel.classList.toggle('panel-open',open);button.classList.toggle('active',open);button.setAttribute('aria-expanded',String(open));
-      if(open && panel.id==='logPane')panel.scrollTop=panel.scrollHeight;
+      if(open && panel.id==='logPane')panel.scrollTop=0;
     };
     const close=document.createElement('button');close.type='button';close.className='mobilePanelClose';close.textContent='Đóng';close.onclick=closePanels;
     panel.prepend(close);
   });
   function sync(){
     const touch=mobile.matches,state=game.touchState(),visible=touch&&state.active;
+    if(lastTouch!==touch){
+      const target=$(touch?'mobilePanelButtons':'explorePanelButtons');
+      if(target)panels.forEach(([button])=>target.appendChild(button));
+      closePanels();
+      if(lastTouch===null&&!touch){
+        panels[0][1].classList.add('panel-open');panels[0][0].classList.add('active');panels[0][0].setAttribute('aria-expanded','true');
+      }
+      lastTouch=touch;
+    }
     document.body.classList.toggle('touch-ui',touch);
     document.body.classList.toggle('mobile-exploring',visible);
     controls.classList.toggle('hidden',!visible);

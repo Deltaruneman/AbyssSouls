@@ -29,7 +29,7 @@ Tiến trình được lưu lâu dài trong trình duyệt trên thiết bị n�
 | Mở túi đồ | `B` |
 | Mở tài năng | `T` |
 | Mở/đóng nhật ký hành trình, nhiệm vụ và lời thoại đã nghe | `Q` |
-| Mở hướng dẫn | `H` hoặc nút ❓ |
+| Mở hướng dẫn | `H` hoặc menu **⋯ → Hướng dẫn** |
 | Tạm dừng | `Esc` |
 | Tiếp tục thoại | `J`, `Enter`, `Space` hoặc bấm khung thoại |
 | Tua thoại đến lựa chọn | `Ctrl` |
@@ -41,12 +41,14 @@ Tiến trình được lưu lâu dài trong trình duyệt trên thiết bị n�
 Trên điện thoại và máy tính bảng, game hỗ trợ đầy đủ cảm ứng ở cả chiều dọc và ngang, không cần bàn phím ngoài:
 
 - Giữ và kéo cần tròn bên trái để di chuyển, kể cả đi chéo; thả tay để dừng. Chạm **Tương tác** khi đến gần NPC, cửa, đồ nhặt, sự cố, quầy hoặc bàn chế tạo; nhãn cạnh nút cho biết hành động hiện tại.
-- Thanh điều khiển có **Bản đồ, Túi đồ, Tài năng, Nhật ký, Tạm dừng**; hai nút nhỏ mở sơ đồ và nhật ký ca trực. Hướng dẫn, chỉ số và âm thanh nằm trên HUD.
+- Thanh điều khiển có **Bản đồ, Túi đồ, Tài năng, Nhật ký, Tạm dừng**; hai nút nhỏ mở sơ đồ và nhật ký ca trực. Nhân vật, hướng dẫn, quan hệ và âm thanh nằm trong menu **⋯**.
 - Chạm khung thoại để hiện chữ/tiếp tục, dùng **Tua đến lựa chọn** để tua an toàn và chạm đáp án. Mọi minigame có nút cảm ứng; chuỗi đuổi Wibu và QTE có nút hướng riêng.
 - Chiến đấu, chọn mục tiêu, dùng đồ, Ultimate, hội thoại trong trận và bỏ QTE đều dùng nút. Mô tả kỹ năng và tài năng hiện trực tiếp; chạm biểu tượng trạng thái để đọc chi tiết.
 - Menu **Tạm dừng** cho phép lưu thủ công; **Cài đặt** có xuất/nhập tệp lưu, âm lượng và tùy chọn hiệu ứng. Mở menu, đổi màn hình hoặc rời ứng dụng sẽ ngắt cần di chuyển để tránh kẹt hướng.
 
 Các nút hành động trên giao diện máy tính cũng có thể bấm trực tiếp; điều khiển bàn phím vẫn hoạt động song song với cảm ứng.
+
+Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, thể lực và dấu vết The TIU kèm số phút từ lần nhìn thấy. HP dưới hoặc bằng 25% được đánh dấu nguy cấp. Thanh mục tiêu chỉ hiện sự cố gần nhất hoặc mục tiêu đêm; **Q / Nhật ký** chứa thứ hạng, mini-boss, thời tiết và tiến độ nhiệm vụ. Sơ đồ nhỏ dùng các nút tòa nhà và đường nối; có thể đóng để mở rộng phòng. **Ca trực** mặc định đóng, chỉ mở một bảng phụ mỗi lần; thông báo quan trọng tự ẩn sau 4,5 giây. Nhãn tương tác nằm ở đáy phòng để không che NPC.
 
 ## Vòng chơi
 
@@ -118,17 +120,18 @@ Sau cả hai kết quả, thang máy đưa bạn về tòa E. Cuộc gặp chỉ
 - Game tự lưu ở trạng thái có thể khôi phục, định kỳ 15 giây khi khám phá và sau thao tác; đầu mỗi đêm tạo checkpoint. Không ghi trạng thái dở dang của trận đấu, câu đố hay hội thoại. Đóng trang giữa các hoạt động này sẽ trở lại mốc an toàn gần nhất. Màn hình thất bại cho phép thử lại đêm từ checkpoint.
 - Menu Esc có **Lưu hành trình**. Cài đặt có **Xuất bản lưu (.json)** và **Nhập bản lưu** để sao lưu/chuyển máy. Bản lưu sai cấu trúc bị từ chối; bản chính hỏng có thể phục hồi từ bản dự phòng gần nhất. Dữ liệu chơi đơn v2 cũ được giữ; bản lưu tạm trong tab còn mở được chuyển sang lưu lâu dài nếu mới hơn.
 - Rời cửa sổ lúc khám phá sẽ tự tạm dừng. Trở lại và bấm Esc để tiếp tục. Nhật ký Q giữ tối đa 120 dòng thoại/lựa chọn đã đọc.
-- Tutorial tự giới thiệu một số cơ chế theo tình huống. Mở bằng `H`/❓ để xem tám chủ đề: điều khiển, sinh tồn, sự cố, quan hệ, chiến đấu, tài năng, đồ và chế tạo, cốt truyện. Chọn **Đặt lại tất cả** để xem lại từ đầu.
+- Tutorial tự giới thiệu một số cơ chế theo tình huống. Mở bằng `H` hoặc **⋯ → Hướng dẫn** để xem tám chủ đề: điều khiển, sinh tồn, sự cố, quan hệ, chiến đấu, tài năng, đồ và chế tạo, cốt truyện. Chọn **Đặt lại tất cả** để xem lại từ đầu.
 - Các lựa chọn, Gắn bó, La Peace và những lần đối đầu The TIU có thể dẫn đến kết thúc khác nhau. New Game+ giữ lại một phần tiến trình và tăng độ khó.
 
 ## Cấu trúc mã nguồn
 
 - `index.html`: điểm vào game; giữ ở thư mục gốc để host tĩnh phục vụ game trực tiếp.
 - `src/`: mã gameplay, RPG, chiến đấu, bản đồ, thoại, tutorial, lưu game và điều khiển bàn phím.
-- `styles/style.css`: giao diện chung; `styles/battle.css`: bố cục thẻ, menu và điều khiển chiến đấu trên desktop/mobile.
+- `styles/style.css`: giao diện chung; `styles/exploration.css` và `src/exploration_ui.js`: bố cục khám phá, menu tiện ích, nhãn tương tác và thông báo; `styles/battle.css`: bố cục thẻ, menu và điều khiển chiến đấu trên desktop/mobile.
 - `assets/`: ảnh, bản đồ, nhạc, âm thanh và gói VFX.
 - `assets/tiles/uit/`: 11 atlas nội thất/sàn/tường gồm 176 sprite; prompt, metadata cắt sprite và hướng dẫn nằm trong thư mục này. `src/room_tiles.js` dựng đồ họa phòng từ tile, dùng cùng lưới va chạm và điểm tương tác hiện có.
 - VFX chiến đấu dùng theme **Flat Night** tại `assets/vfx/Cooked_FX_FREE_Flat_Night/Cooked_FX_FREE/Flat_Night/PNG_1x/`; metadata frame nằm trong `Flat_Night/anims.json`, giấy phép gốc được giữ cùng gói tải về.
+- `src/battle_fx.js` phối hiệu ứng lấy đà, projectile và va chạm theo hệ/kỹ năng. HP, số sát thương và âm thanh cập nhật tại điểm chạm; mỗi trận dùng một vòng hoạt ảnh, tối đa 24 FX đang sống. Chế độ giảm chuyển động dùng frame tĩnh và bỏ phần bay; Auto, Nhanh và luật sát thương dùng cơ chế hiện có.
 
 Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh như hướng dẫn đầu README.
 
@@ -137,7 +140,7 @@ Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh nh�
 Cần Node.js 22 trở lên (không phải cài gói npm):
 
 ```powershell
-node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs tools/mobile.test.cjs tools/battle_auto.test.cjs
+node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs tools/mobile.test.cjs tools/battle_auto.test.cjs tools/battle_fx.test.cjs
 node tools/browser_smoke.cjs
 node tools/browser_smoke.cjs --mobile-only
 ```

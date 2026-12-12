@@ -625,10 +625,10 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 .map-edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
 .edge-line{stroke:#fff;stroke-width:2.5;stroke-dasharray:6 5;stroke-linecap:round;opacity:.9;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #000);}
 #miniMapSvgWrap .edge-line{stroke-width:1.5;stroke-dasharray:4 3;}
-.room-box{background:
+#mapSvgWrap .room-box{background:
     repeating-linear-gradient(0deg, rgba(0,0,0,0.3) 0px, rgba(0,0,0,0.3) 1px, transparent 1px, transparent 3px),
     rgba(4,18,12,0.85) !important;}
-.room-node.tiu-alert .room-box{background:
+#mapSvgWrap .room-node.tiu-alert .room-box{background:
     repeating-linear-gradient(0deg, rgba(0,0,0,0.4) 0px, rgba(0,0,0,0.4) 1px, transparent 1px, transparent 3px),
     rgba(58,13,18,0.92) !important;}
 .room-node{z-index:2;}
@@ -1109,7 +1109,6 @@ button.toggle{padding:0;flex-shrink:0;cursor:pointer;}
 .journalLine small{color:#d1aa66;font-size:10px;letter-spacing:1px;}
 .journalLine p{font-size:15px;line-height:1.75;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;}
 #mgBody,#vnText{scrollbar-color:#69543c #15120f;}
-#nightBrief{border-left:3px solid #d1aa66!important;}
 #mgBox{max-height:92dvh;}
 #mgBody{min-height:0;}
 @media(max-height:720px){#titleLeft{padding:24px 5vw;}#titleScreen h1{font-size:60px;}#titleScreen p{margin:8px 0;}#menuBtnRow{margin-top:10px;gap:8px;}.titleNote{margin-top:12px;}#titleScreen{overflow-y:auto;}#titleLeft{flex-shrink:0;}#hud{gap:6px 12px;padding:8px 12px;}}

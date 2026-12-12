@@ -3,6 +3,7 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
  const main=`document.querySelector('#pkMenu').dataset.mode==='main' && !!document.querySelector('#pkMenu button')`;
  await waitFor(main);
  await evaluate(`RPGCombat.setRng(()=>.99)`); // Keep the assassin's random execute out of the long-lived UI fixture.
+ await require('./battle_fx_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
  assert(await evaluate(`document.querySelector('.duelCard.player .dcSide').textContent==='BẠN' && !!document.querySelector('.duelCard.enemy .intentMove').textContent && !document.querySelector('#pkEnemyInfo,#pkAllyInfo,#playerBattlePoster,.pkExpFill')`));
  assert(await evaluate(`!document.querySelector('#pkMenu .pkDetail').hidden && !!document.querySelector('#pkMenu svg')`));
  const start=await evaluate('testBattle.round');

@@ -17,29 +17,29 @@
   const TOURS = {
     basic: { name: "Bắt đầu & điều khiển", icon: "🧭", steps: [
       { title: "Chào mừng đến The TIU", text: "Năm sinh viên cạnh tranh suất tốt nghiệp loại Giỏi. Bạn cần sống sót, kiếm <b>ĐRL</b> và chọn cách đối đầu với The TIU. Bấm <b>Enter / → / Space</b> để tiếp, <b>←</b> để lùi, <b>Esc</b> để đóng bài." },
-      { sel: "#hud", title: "Thanh trạng thái", text: "Theo dõi giờ ca, ĐRL, cấp/EXP, HP, thể lực đi lại và vị trí nó được nhìn thấy lần cuối. Khi hết giờ, đêm kết thúc và thứ hạng ĐRL được tính." },
+      { sel: "#hud", title: "Thanh trạng thái", text: "Theo dõi giờ ca, ĐRL, HP và thể lực. Dấu vết The TIU ghi nơi và thời gian nhìn thấy gần nhất. Cấp, EXP và trang bị nằm trong <b>⋯ → Nhân vật</b>. Khi hết giờ, đêm kết thúc và thứ hạng ĐRL được tính." },
       { sel: "#roomBanner", title: "Đi lại trong tòa nhà", text: "Trên điện thoại, <b>giữ và kéo cần tròn bên trái</b> để đi, thả tay để dừng. Đến gần vật thể rồi chạm <b>Tương tác</b> để gặp NPC, dùng cửa, nhặt đồ, xử lý sự cố, mở quầy hoặc bàn chế tạo. Trên máy tính dùng <b>WASD / mũi tên</b> và <b>E</b>." },
-      { sel: "#actionPane", title: "Hành động luôn có nút bấm", text: "Các hành động hợp lệ trong phòng hiện ở đây. Bạn có thể bấm nút trực tiếp; di chuyển giữa phòng cũng có nút đích đến, nên không cần dùng phím tắt để chơi." },
+      { sel: "#roomBanner", title: "Tương tác theo vị trí", text: "Đến gần NPC, cửa hoặc vật thể để hiện hành động tương ứng. Bấm <b>E</b>, bấm nhãn tương tác ở đáy phòng hoặc chạm <b>Tương tác</b> trên điện thoại. Đối tượng đang chọn có một vòng sáng mảnh." },
       { title: "Thoại và lựa chọn", text: "Chạm khung thoại để hiện chữ và sang câu tiếp; nút <b>Tua đến lựa chọn</b> dừng trước đáp án để bạn tự chọn. Chạm đáp án trên màn hình. Máy tính còn nhận <b>J / Enter / Space</b>, <b>Ctrl</b> và phím <b>1–4</b>. Lựa chọn có thể thay đổi quan hệ và kết thúc." },
-      { sel: "#miniMapWrap", title: "Bản đồ khuôn viên", text: "Bản đồ nhỏ cho biết vị trí và các phòng nối trực tiếp. Bấm <b>M</b> hoặc <b>⤢</b> để mở bản đồ lớn; chọn phòng viền sáng để đi sang đó." },
-      { sel: "#nightBrief", title: "Mục tiêu và cảnh báo", text: "Đọc mục tiêu đêm, thứ hạng ĐRL, sự cố gần nhất, mini-boss, biến cố thời tiết và vị trí The TIU. Sương mù che vị trí lần cuối; mất điện làm nó đi nhanh; trăng máu tốn thêm thể lực." },
-      { sel: "#logPane", title: "Nhật ký ca trực", text: "Nhật ký ghi sự cố, NPC di chuyển, phần thưởng, trận đấu và cảnh báo. Nếu bảng bị thu gọn, bấm biểu tượng 📜 để mở lại." },
-      { sel: "#talentBtn", title: "Điểm Tài Năng đầu tiên", text: "Bạn bắt đầu với một điểm. Bấm <b>T</b> hoặc ⭐ để chọn một tài năng; có thể đổi build miễn phí bằng nút Tẩy điểm. Bài riêng giải thích cách xây dựng nhân vật." },
-      { sel: "#helpBtn", title: "Mở lại bất kỳ lúc nào", text: "Khi đang khám phá, nút ❓ hoặc phím <b>H</b> mở danh sách mọi bài. Bài đã xem vẫn có thể xem lại; dùng <b>Đặt lại tất cả</b> nếu muốn bật lại hướng dẫn tự động. Trong trận, hãy tập trung vào bảng lệnh chiến đấu." }
+      { sel: "#mapToggleBtn", title: "Bản đồ khuôn viên", text: "Bấm <b>Sơ đồ</b> để xem vị trí và các phòng nối trực tiếp; phòng của bạn có nền vàng. Bấm <b>M</b> hoặc <b>Phóng to</b> để mở bản đồ lớn và chọn phòng viền sáng để di chuyển." },
+      { sel: "#nightBrief", title: "Mục tiêu và cảnh báo", text: "Thanh này ưu tiên sự cố gần nhất hoặc mục tiêu của đêm. Bấm <b>Q</b> để mở Nhật ký, xem thứ hạng, mini-boss, thời tiết và tiến độ nhiệm vụ. Sương mù che dấu vết The TIU; mất điện làm nó đi nhanh; trăng máu tốn thêm thể lực." },
+      { sel: "#logToggleBtn", title: "Nhật ký ca trực", text: "Bấm <b>Ca trực</b> để xem sự cố, NPC di chuyển, phần thưởng, trận đấu và cảnh báo. Bảng mặc định đóng; thông báo quan trọng hiện ngắn rồi tự ẩn. Sơ đồ và Ca trực mở lần lượt để dành chỗ cho phòng." },
+      { sel: "#hudMenuBtn", title: "Điểm Tài Năng đầu tiên", text: "Bạn bắt đầu với một điểm. Bấm <b>T</b> hoặc nút <b>Tài năng</b> để chọn; trên màn hình nhỏ nút nằm trong menu <b>⋯</b>. Có thể đổi build miễn phí bằng nút Tẩy điểm." },
+      { sel: "#hudMenuBtn", title: "Mở lại bất kỳ lúc nào", text: "Khi đang khám phá, chọn <b>⋯ → Hướng dẫn</b> hoặc bấm <b>H</b> để xem danh sách mọi bài. Bài đã xem vẫn có thể xem lại; dùng <b>Đặt lại tất cả</b> để bật lại hướng dẫn tự động." }
     ] },
     survival: { name: "Khám phá, thời gian & sinh tồn", icon: "🕯️", steps: [
       { sel: "#clockVal", title: "Thời gian chạy trong ca", text: "Một giây thực tương ứng một phút trong game. Đi giữa hai phòng tốn <b>10 phút</b>; hoạt động và nghỉ cũng làm thời gian trôi, nên hãy cân đối đường đi." },
       { sel: "#energyOuter", title: "Thể lực đi lại", text: "Đi sang phòng khác tiêu thể lực. Khi thấp hơn chi phí di chuyển, đi tiếp sẽ khiến bạn bị phục kích: vào trận với <b>50% HP</b> và kỹ năng hồi chiêu. Nghỉ ở Căn tin đang trong giờ an toàn để hồi thể lực." },
       { sel: "#staminaOuter", title: "HP và hồi phục", text: "HP giữa các trận được giữ lại; nhân vật thua trận còn ít nhất 1 HP. Đầu đêm mới cả đội hồi đầy. Dùng vật phẩm hoặc nghỉ Căn tin để hồi trong đêm." },
-      { sel: "#miniMapWrap", title: "Lập lộ trình", text: "Di chuyển qua các phòng liền kề. Hãy ghé phòng có nhặt đồ, NPC, sự cố hoặc mini-boss nếu còn thời gian; đường đi xa sẽ tiêu thể lực và làm The TIU tiếp tục tuần tra." },
+      { sel: "#mapToggleBtn", title: "Lập lộ trình", text: "Di chuyển qua các phòng liền kề. Hãy ghé phòng có nhặt đồ, NPC, sự cố hoặc mini-boss nếu còn thời gian; đường đi xa sẽ tiêu thể lực và làm The TIU tiếp tục tuần tra." },
       { sel: "#nightBrief", title: "Căn tin và giờ an toàn", text: "Căn tin mở quầy suốt đêm. Trong Chapter 1, nơi này an toàn từ <b>01:00–02:00</b> và <b>04:00–05:00</b>; nghỉ tốn một giờ, hồi HP cho bạn/đồng đội và hồi thể lực. Sang Chapter 2, hãy kiểm tra nút Nghỉ vì nơi an toàn không còn áp dụng." },
-      { title: "The TIU săn theo phòng", text: "The TIU tuần tra theo thời gian; khi ở cùng phòng, bạn có thể bị bắt và buộc phải chiến đấu. Sau khi thoát một lần, nó có khoảng thời gian bị đẩy lùi. Theo dõi thanh hoạt động và vị trí lần cuối để tránh chạm mặt." },
+      { title: "The TIU săn theo phòng", text: "The TIU tuần tra theo thời gian; khi ở cùng phòng, bạn có thể bị bắt và buộc phải chiến đấu. Sau khi thoát một lần, nó có khoảng thời gian bị đẩy lùi. Dấu vết ghi vị trí và số phút kể từ lần nhìn thấy, không đảm bảo nó vẫn còn ở đó." },
       { title: "Tạm dừng và lưu", text: "Chạm <b>⏸ Tạm dừng</b> hoặc bấm <b>Esc</b> để lưu thủ công, mở cài đặt hoặc về menu. Trong Cài đặt có <b>Xuất / Nhập bản lưu</b> để chuyển thiết bị. Tiến trình tự lưu; đầu đêm mới tạo checkpoint để thử lại. Ở menu chính, chọn <b>Tiếp tục</b> để tải bản lưu." },
       { title: "Đêm và thứ hạng", text: "Chapter 1 có ba đêm loại trừ: kiếm ĐRL, sống sót và tránh đứng cuối bảng. Mua đồ sẽ tiêu ĐRL nhưng phần đã tiêu không bị tính là mất điểm khi đồng đội xét lòng trung thành." }
     ] },
     events: { name: "Sự cố & mini-game", icon: "⚠️", steps: [
       { sel: "#nightBrief", title: "Sự cố do The TIU gây ra", text: "Sự cố xuất hiện ở một tòa và có hạn xử lý. Mục tiêu đêm cho biết nơi gần nhất và thời gian còn lại. Bỏ lỡ có thể khiến sự cố lan hoặc kéo The TIU đến gần." },
-      { sel: "#resolveBtn", title: "Bắt đầu xử lý", text: "Đến đúng phòng có biểu tượng ⚠ rồi bấm <b>XỬ LÝ SỰ CỐ</b> (hoặc đến gần vật thể và bấm E). Hoàn thành mini-game nhận ĐRL; thất bại mất cơ hội nhận thưởng và có thể làm The TIU áp sát." },
+      { sel: "#roomBanner", title: "Bắt đầu xử lý", text: "Đến gần biểu tượng sự cố trong phòng rồi bấm <b>E</b> hoặc <b>Tương tác</b>. Hoàn thành mini-game nhận ĐRL; thất bại mất cơ hội nhận thưởng và có thể làm The TIU áp sát." },
       { title: "Các dạng thử thách", text: "Tìm biểu tượng khác lạ hoặc quả bóng thật; đảo đèn cho khớp mẫu; nối hai đầu dây cùng màu; trả lời câu hỏi; gõ lại chuỗi mũi tên; hoặc sắp số theo thứ tự. Màn hình của từng thử thách luôn ghi luật và thời gian còn lại. Làm sai có thể kết thúc ngay." },
       { title: "Ưu tiên theo khoảng cách", text: "Phần thưởng sự cố tăng theo đêm. Ưu tiên sự cố gần, còn nhiều thời gian và đường đi an toàn; đừng cố chạy vòng xa khi thể lực thấp hoặc The TIU đang sát bên." },
       { title: "Mini-boss canh phòng", text: "Một số đêm có phòng bị mini-boss và tay sai chặn. Mục tiêu đêm cho biết vị trí. Bạn có thể chọn chiến đấu hoặc lùi; thắng nhận ĐRL, EXP và linh kiện." },
@@ -69,7 +69,7 @@
     ] },
     talent: { name: "Class, lên cấp & tài năng", icon: "⭐", steps: [
       { title: "Class quyết định lối chơi", text: "Bài trắc nghiệm đầu game chọn một trong năm Class: Đấu sĩ, Sát thủ, Pháp sư, Hộ tế hoặc Triệu hồi. Mỗi Class có chỉ số, hệ cơ bản, bộ kỹ năng và Ultimate riêng; đọc mô tả kỹ năng trước khi chọn hướng build." },
-      { sel: "#hud", title: "EXP và cấp độ", text: "EXP từ trận đấu giúp lên cấp, tăng chỉ số và mở kỹ năng theo cấp. Đối thủ được điều chỉnh theo đêm và cấp của bạn nên các đêm sau vẫn có thử thách." },
+      { sel: "#hudMenuBtn", title: "EXP và cấp độ", text: "Xem Class, cấp và EXP tại <b>⋯ → Nhân vật</b>. EXP từ trận đấu giúp lên cấp, tăng chỉ số và mở kỹ năng. Đối thủ được điều chỉnh theo đêm và cấp của bạn nên các đêm sau vẫn có thử thách." },
       { sel: "#talentBtn", title: "Ba nhánh Tài Năng", text: "Mở bằng <b>T</b> hoặc nút ⭐. Ba nhánh: Công kích, Bền bỉ và Thể lực. Mỗi 2 cấp nhận một điểm; nhiệm vụ đồng đội cũng thưởng điểm. Trong mỗi nhánh phải học từ bậc thấp lên bậc cao." },
       { title: "Chọn build có chủ đích", text: "Điểm tài năng có giới hạn, nên chọn giữa sát thương/chí mạng, HP/phòng thủ hoặc hồi TL/kỹ năng. Bạn có thể <b>Tẩy điểm</b> miễn phí để đổi cách xây dựng nhân vật." },
       { title: "Ultimate thức tỉnh", text: "Khi đạt cấp thức tỉnh, Ultimate được tăng sức mạnh. Tài năng và trang bị có thể bổ trợ thêm; xem mô tả ở bảng Tài Năng và chỉ số nhân vật để biết build hiện tại." }
@@ -188,7 +188,7 @@
   /* mode: 'done' = xem hết · 'never' = bấm "Bỏ qua" (không hiện lại) · 'snooze' = Esc (hôm nay thôi, chưa tính đã xem) */
   function finish(mode) {
     if (!active) return;
-    if (mode === "snooze") { snoozed[active.key] = true; toast("Bấm H hoặc nút ❓ để xem lại hướng dẫn bất cứ lúc nào."); }
+    if (mode === "snooze") { snoozed[active.key] = true; toast("Bấm H hoặc chọn ⋯ → Hướng dẫn để xem lại bất cứ lúc nào."); }
     else markDone(active.key);
     layer.classList.remove("on");
     if (typeof S !== "undefined" && S && S.running && typeof isBattleActive === "function" && !isBattleActive()) { S.paused = active.prevPaused; S.lastTick = performance.now(); }
