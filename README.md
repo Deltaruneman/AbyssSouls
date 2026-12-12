@@ -125,7 +125,7 @@ Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh nh�
 Cần Node.js 22 trở lên (không phải cài gói npm):
 
 ```powershell
-node --test tools/regression.test.cjs tools/combat_identity.test.cjs
+node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs
 node tools/browser_smoke.cjs
 ```
 
@@ -144,6 +144,8 @@ Mọi trận thường (kể cả phục kích, quái, mini-boss và The TIU tu�
 Ultimate có nhịp QTE riêng theo Class. Trong trận thường, đúng hướng ngoài vùng sáng được nửa điểm; bỏ QTE bằng Q hoặc nút bấm luôn cho 70% hiệu lực. Đòn giả trong QTE phòng thủ trận thường cảnh báo trước 250 ms và cấp lại cửa sổ phản ứng sau khi đổi hướng.
 
 Thanh HP trên HUD, thẻ chiến đấu và bảng HP tổng rút/hồi từ từ, đổi màu liên tục từ xanh qua cam tới đỏ khi còn 20% HP. Khi mất máu có lớp màu trừ chậm và rung; có thể tắt rung trong Cài đặt. Hiệu ứng tôn trọng tùy chọn giảm chuyển động của hệ thống.
+
+Số sát thương/hồi máu vẫn hiện rõ ở chế độ giảm chuyển động, dưới dạng đứng yên. Tùy chọn rung áp dụng cả QTE và minigame; tắt chớp đỏ cũng tắt nhiễu sáng khi giải đố. Sát thương Cháy/Độc mỗi lượt có VFX riêng. Đánh trúng, chí mạng, phòng thủ/parry và hồi máu có âm thanh ngắn được tổng hợp ngay trong trình duyệt, dùng chung âm lượng tổng và nút tắt tiếng.
 
 Từ lượt 2 (hoặc khi đối thủ còn nửa HP), tab **NÓI CHUYỆN** trong menu chiến đấu mở hội thoại có thể làm đối thủ mạnh/yếu hơn hoặc đưa ra cam kết để tăng Tin tưởng. Người chơi tự chọn nói hoặc tiếp tục chiến đấu; mở tab hay quay lại không tốn lượt và không đánh dấu đã nói. Mỗi đối thủ chỉ nhận một phản hồi, tối đa hai đối thủ trong trận nhóm. Quái không trao điểm tin cậy.
 

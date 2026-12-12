@@ -47,6 +47,7 @@ async function run(){
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await send('Page.navigate',{url});
   await waitFor(`typeof TiuGame!=='undefined'`);
+  await require('./fx_browser_checks.cjs')({evaluate,sleep,send});
   await evaluate(`localStorage.setItem('tiu_tut_done',JSON.stringify({basic:true,battle:true,talent:true,events:true,social:true,gear:true}));`);
   assert(await evaluate(`!document.querySelector('#titleScreen').classList.contains('hidden')`));
   assert(await evaluate(`document.querySelectorAll('#accessGate,#arenaBtn').length===0`));

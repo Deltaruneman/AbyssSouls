@@ -175,7 +175,7 @@
             (o.dot ? " (" + (o.label || "hiệu ứng") + ")" : " lên " + dst.name) +
             (dst.st.freeze ? " (Đóng băng +50%)" : "") + (o.tag ? " " + o.tag : "") + ".",
          "atk", { type: "damage", src: src && src.uid, dst: dst.uid, amount: d,
-           element: o.element || null, ultimate: !!o.ult, critical: !!o.critical, weak: !!o.weak, resisted: !!o.resisted });
+           element: o.element || null, dot: !!o.dot, ultimate: !!o.ult, critical: !!o.critical, weak: !!o.weak, resisted: !!o.resisted });
     if (dst.hp <= 0 && tal(dst, "def3") && !dst.endured) {   // Bất Khuất: 1 lần / trận
       dst.endured = true; dst.hp = 1;
       emit(B, "🔥 BẤT KHUẤT! " + dst.name + " nghiến răng trụ lại với 1 HP!", "skill");
@@ -783,8 +783,8 @@
 
   function* endTurn(B, u) {
     if (!u.alive) return;
-    if (u.st.burn) hit(B, null, u, u.st.burn.dmg, { dot: true, trueDmg: true, label: "Cháy" });
-    if (u.alive && u.st.poison) hit(B, null, u, u.st.poison.dmg * u.st.poison.stacks, { dot: true, trueDmg: true, label: "Độc x" + u.st.poison.stacks });
+    if (u.st.burn) hit(B, null, u, u.st.burn.dmg, { dot: true, trueDmg: true, element: 'fire', label: "Cháy" });
+    if (u.alive && u.st.poison) hit(B, null, u, u.st.poison.dmg * u.st.poison.stacks, { dot: true, trueDmg: true, element: 'poison', label: "Độc x" + u.st.poison.stacks });
     if (u.alive) {
       ["burn", "poison", "freeze", "stealth", "immune", "reflect"].forEach(function (k) {
         if (u.st[k] && tickTimed(u.st[k])) delete u.st[k];

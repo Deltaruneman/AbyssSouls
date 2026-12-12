@@ -61,6 +61,18 @@ module.exports = async function({evaluate,key,waitFor,screenshot,send,sleep,fini
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await evaluate(`hpRender(hpCall.max)`);
   assert(await evaluate(`hpFill.style.width==='100%' && !hpFill.closest('.pkHpRow').classList.contains('hpHealing')`),'Reduced motion must update immediately');
+  // Exercise real combat popups under the OS preference, not only an HP fixture.
+  await evaluate(`testBattle.playerUnit.st.burn={turns:2,dmg:1,fresh:false};
+    testBattle.playerUnit.st.poison={turns:2,dmg:1,stacks:1,fresh:false};
+    Array.from(document.querySelectorAll('#pkMenu button')).find(b=>b.textContent.includes('PHÒNG THỦ')).click()`);
+  await waitFor(`!!document.querySelector('.pkPop')`);
+  await evaluate(`window.readablePop=document.querySelector('.pkPop')`);
+  await sleep(250);
+  assert(await evaluate(`readablePop.isConnected && getComputedStyle(readablePop).opacity==='1' && getComputedStyle(readablePop).animationName==='none'`),'Reduced motion hid actual combat numbers');
+  await screenshot('13-reduced-motion-damage');
+  await sleep(1100);
+  assert(await evaluate(`!readablePop.isConnected`),'Combat popup did not clean up');
+  await waitFor(`document.querySelector('#pkMenu').dataset.mode==='main' && !document.querySelector('#pkMenu').matches(':empty')`);
   await send('Emulation.setEmulatedMedia',{features:[]});
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
   await screenshot('12-mobile-talk');

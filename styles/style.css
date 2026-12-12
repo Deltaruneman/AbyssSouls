@@ -415,7 +415,7 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
   background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.08) 0px,rgba(255,255,255,0.08) 1px,transparent 1px,transparent 3px),
     repeating-linear-gradient(90deg,rgba(230,41,63,0.06) 0px,rgba(230,41,63,0.06) 2px,transparent 2px,transparent 5px);
   mix-blend-mode:overlay;}
-#mgStaticOverlay.show{opacity:1;animation:mgStaticFlicker .38s steps(3);}
+#mgStaticOverlay.show{opacity:1;animation:mgStaticFlicker .38s steps(3) forwards;}
 .floorRow{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);}
 .floorRow .fbtn{width:60px;}
 .floorLamp{width:14px;height:14px;border-radius:50%;background:#222;border:1px solid #444;}
@@ -645,7 +645,7 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 /* mất điện: bóng tối do canvas tự vẽ (đèn pin quanh người chơi) nên bỏ lớp phủ đen toàn màn hình */
 /* ===== GIAO DIỆN TRẬN ĐẤU MỚI (RPG theo lượt) ===== */
 /* ===== JUMPSCARE & HIỆU ỨNG (khôi phục) ===== */
-#flash{position:fixed;inset:0;pointer-events:none;z-index:80;background:var(--blood-bright);opacity:0;}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:95;background:var(--blood-bright);opacity:0;}
 #jumpscareOverlay{position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
 #jumpscareOverlay.hidden{display:none;}
 #jumpscareOverlay.active::before{
@@ -1115,6 +1115,10 @@ button.toggle{padding:0;flex-shrink:0;cursor:pointer;}
 @media(max-height:720px){#titleLeft{padding:24px 5vw;}#titleScreen h1{font-size:60px;}#titleScreen p{margin:8px 0;}#menuBtnRow{margin-top:10px;gap:8px;}.titleNote{margin-top:12px;}#titleScreen{overflow-y:auto;}#titleLeft{flex-shrink:0;}#hud{gap:6px 12px;padding:8px 12px;}}
 @media(max-width:700px){#titleScreen{padding:0;overflow-y:auto;}#titleLeft{min-width:0;min-height:100dvh;padding:28px 24px;}.hud-block{min-width:64px;}#hud{gap:8px;}#meterOuter{max-width:180px;}#nightBadge{font-size:12px;margin-left:0;}#controlHints{gap:8px;}#sidePane{min-width:0;}.storyEyebrow{letter-spacing:2px;}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
+/* Keep combat information readable when decorative movement is disabled. */
+@media(prefers-reduced-motion:reduce){
+  .pkPop,.pkPop.critical{animation:none!important;opacity:1;transform:translate(-50%,-6px);}
+}
 #roomBanner.td-on{min-height:clamp(280px,52dvh,520px);flex:0 0 clamp(280px,52dvh,520px);}
 #actionInner{padding:14px 16px;}
 .stageCell,.bookTile{font:inherit;color:var(--text);cursor:pointer;}

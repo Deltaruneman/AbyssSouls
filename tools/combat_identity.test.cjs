@@ -146,7 +146,7 @@ function qteHarness(opts={}){
   function el(id){if(!els.has(id))els.set(id,{style:{},textContent:'',innerHTML:'',appendChild(){}});return els.get(id);}
   const buttons=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].map(dir=>({dataset:{dir}}));
   const host={innerHTML:'',querySelector:s=>el(s),querySelectorAll:()=>buttons};
-  const ctx={QTE:null,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),pick:keys=>keys[(pickIndex++)%keys.length],
+  const ctx={QTE:null,SETTINGS:{shake:true},window:{matchMedia:()=>({matches:false})},clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),pick:keys=>keys[(pickIndex++)%keys.length],
     ARROW_KEYS:['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'],ARROW_GLYPHS:{ArrowUp:'↑',ArrowRight:'→',ArrowDown:'↓',ArrowLeft:'←'},
     QTE_KEYMAP:{ArrowUp:'ArrowUp',ArrowRight:'ArrowRight',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',w:'ArrowUp',q:undefined},
     qteEnsureHost:()=>host,qteReleaseHost(){},performance:{now:()=>now},
@@ -156,6 +156,7 @@ function qteHarness(opts={}){
     requestAnimationFrame:fn=>{frame=fn;return 1;},cancelAnimationFrame:()=>{frame=null;}};
   vm.createContext(ctx);
   const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
+  vm.runInContext(source.slice(source.indexOf('function reducedMotion()'),source.indexOf('if(window.CombatAudio)')),ctx);
   vm.runInContext(source.slice(source.indexOf('function runArrowQte(opts){'),source.indexOf('/* ---- PHÒNG THỦ: độ phức tạp')),ctx);
   ctx.runArrowQte({mode:'attack',count:1,windowMs:1000,parryWidth:0.4,fixedZone:true,weightedTiming:true,allowSkip:true,onDone:r=>result=r,...opts});
   function timer(ms){const entry=[...timers].find(([,v])=>v.ms===ms);assert(entry,'timer '+ms);timers.delete(entry[0]);entry[1].fn();}
@@ -173,6 +174,23 @@ test('QTE timing distinguishes perfect from early direction and follows the clas
     const h=qteHarness({sequence:['ArrowUp']});h.timer(650);h.time(ms);h.key('w');h.timer(380);h.timer(420);
     assert.equal(h.result.accuracy,expected);assert.equal(h.result.skipped,false);
   }
+});
+
+test('QTE respects shake and reduced motion, including miss feedback and live preference changes',()=>{
+  for(const preference of ['shake','reduced']) {
+    const h=qteHarness({mode:'defend',shake:8});
+    if(preference==='shake')h.ctx.SETTINGS.shake=false;
+    else h.ctx.window.matchMedia=()=>({matches:true});
+    let shakes=0;h.ctx.document.getElementById('dodgeBox').animate=()=>shakes++;
+    h.timer(650);h.frame(100);
+    assert(!h.els.get('#qteArrow').style.transform.includes('translate('));
+    h.key('ArrowRight');assert.equal(shakes,0,'Miss feedback still shook the box');
+  }
+  const h=qteHarness({mode:'defend',shake:8});h.timer(650);h.frame(100);
+  assert(h.els.get('#qteArrow').style.transform.includes('translate('));
+  h.ctx.SETTINGS.shake=false;h.frame(200);
+  // Disabling a setting mid-strike must not leave the last jitter transform stuck.
+  assert(!h.els.get('#qteArrow').style.transform.includes('translate('));
 });
 test('ordinary feints warn before changing direction and restart the response window',()=>{
   const h=qteHarness({feintChance:1,fairFeint:true});h.timer(650);h.frame(200);

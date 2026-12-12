@@ -80,6 +80,9 @@ try{
   ['shake','flash','storyPace','instantText'].forEach(k=>{ if(typeof prefs[k]==='boolean') SETTINGS[k]=prefs[k]; });
 }catch(e){}
 function savePreferences(){ try{localStorage.setItem('tiu_preferences',JSON.stringify(SETTINGS));}catch(e){} }
+function reducedMotion(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function shakeFxAllowed(){ return SETTINGS.shake && !reducedMotion(); }
+if(window.CombatAudio) window.CombatAudio.init(()=>window.UIT_SOUND_MUTED ? 0 : SETTINGS.masterVolume/100);
 const TIU_IMAGE = "assets/images/TIU.png";
 const TIU_JUMPSCARE_SFX = "assets/sfx/TIUAttack.mp3";
 
@@ -1856,10 +1859,10 @@ function jumpscare(){
   const others = ROOM_KEYS.filter(r=>r!==S.playerRoom && !isRoomSafe(r));
   S.monsterRoom = pick(others.length ? others : ROOM_KEYS.filter(r=>r!==S.playerRoom));
 
-  if(SETTINGS.flash){
+  if(SETTINGS.flash && !reducedMotion()){
     const fl = $('flash'); fl.classList.remove('flash-on'); void fl.offsetWidth; fl.classList.add('flash-on');
   }
-  if(SETTINGS.shake){
+  if(shakeFxAllowed()){
     const ap = $('app'); ap.classList.remove('shake'); void ap.offsetWidth; ap.classList.add('shake');
   }
   addLog('JUMPSCARE! The TIU đã tóm được bạn tại '+ROOM_DEF[caughtRoom].name+'! Không còn đường chạy — phải đối đầu!','danger');
@@ -2279,7 +2282,7 @@ function preloadBattleVfx(){
 }
 function playBattleVfx(uid,key,opts){
   const meta=BATTLE_VFX[key], field=$('pkField'), card=BATTLE&&BATTLE.sprites[uid];
-  if(!meta||!field||!card||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if(!meta||!field||!card||reducedMotion()) return;
   const active=field.querySelectorAll('.pkVfx');
   if(active.length>=8) active[0].remove();
   const cardRect=card.getBoundingClientRect(),fieldRect=field.getBoundingClientRect();
@@ -2306,6 +2309,7 @@ function playBattleVfx(uid,key,opts){
 }
 function applyEventFx(ev){
   const bt = BATTLE, D = bt.disp;
+  if(window.CombatAudio) window.CombatAudio.play(ev);
   if(ev.type==='attack' || ev.type==='cast'){
     const u = RPGCombat.unit(bt.B, ev.src);
     if(u) sprFx(ev.src, u.side==='A' ? 'lungeA' : 'lungeE', 420);
@@ -2315,8 +2319,9 @@ function applyEventFx(ev){
     }
   } else if(ev.type==='damage'){
     if(D[ev.dst] != null) D[ev.dst] = Math.max(0, D[ev.dst] - ev.amount);
-    if(SETTINGS.shake) sprFx(ev.dst, 'hit', 520);
-    const impact=ev.element==='slash'?(ev.ultimate?'combat/slash_x':'combat/slash'):
+    if(shakeFxAllowed()) sprFx(ev.dst, 'hit', 520);
+    const impact=ev.dot?(ev.element==='fire'?'status/burn':ev.element==='poison'?'status/poison':'combat/hit_side'):
+      ev.element==='slash'?(ev.ultimate?'combat/slash_x':'combat/slash'):
       ({fire:'magic/fire_hit_side',ice:'magic/ice_hit_side',thunder:'magic/lightning_side',poison:'status/poison',void:'combat/explosion_side'}[ev.element]||'combat/hit_side');
     const from=ev.src&&bt.sprites[ev.src],to=bt.sprites[ev.dst];
     const flipSlash=ev.element==='slash'&&from&&to&&from.getBoundingClientRect().left>to.getBoundingClientRect().left;
@@ -3075,12 +3080,13 @@ function buildSettings(){
   volSlider.oninput = ()=>{
     const v = parseInt(volSlider.value,10);
     SETTINGS.masterVolume = v;
+    if(window.CombatAudio) window.CombatAudio.sync();
     volVal.textContent = v+'%';
     try{ localStorage.setItem('uit_master_volume', String(v)); }catch(e){}
   };
   [
-    {key:'shake', label:'Rung màn hình', desc:'Rung khi bị The TIU jumpscare.'},
-    {key:'flash', label:'Hiệu ứng chớp đỏ', desc:'Chớp đỏ toàn màn hình khi bị bắt.'},
+    {key:'shake', label:'Rung màn hình', desc:'Rung khi bị bắt, nhận sát thương, làm QTE và giải đố.'},
+    {key:'flash', label:'Hiệu ứng chớp đỏ', desc:'Chớp đỏ khi bị bắt và nhiễu sáng khi giải đố.'},
     {key:'storyPace', label:'Nhịp khám phá chậm', desc:'Thêm 50% thời gian thực để khám phá. Chi phí di chuyển, chiến đấu và phần thưởng giữ nguyên.'},
     {key:'instantText', label:'Hiện lời thoại ngay', desc:'Hiện đầy đủ chữ, không chờ hiệu ứng đánh máy.'}
   ].forEach(r=>{
@@ -3432,6 +3438,7 @@ document.getElementById('closeMapBtn').onclick = closeMapModal;
     btn.setAttribute('aria-pressed', String(muted));
     icon.textContent = muted ? '🔇' : '🔊';
     window.UIT_SOUND_MUTED = muted; // hook point for future SFX/music
+    if(window.CombatAudio) window.CombatAudio.sync();
   }
   apply();
   btn.onclick = ()=>{
@@ -3535,14 +3542,19 @@ function startMinigamePressureFx(box){
   const maxGap = Math.max(minGap+700, 8000 - nightFactor*1100);
   const fire = ()=>{
     if(box.closest('#mgModal') && !document.getElementById('mgModal').classList.contains('hidden')){
-      box.classList.remove('pressureGlitch'); void box.offsetWidth; box.classList.add('pressureGlitch');
-      let staticEl = document.getElementById('mgStaticOverlay');
-      if(!staticEl){
-        staticEl = document.createElement('div');
-        staticEl.id = 'mgStaticOverlay';
-        box.appendChild(staticEl);
+      box.classList.remove('pressureGlitch');
+      if(shakeFxAllowed()){
+        void box.offsetWidth; box.classList.add('pressureGlitch');
       }
-      staticEl.classList.remove('show'); void staticEl.offsetWidth; staticEl.classList.add('show');
+      if(SETTINGS.flash && !reducedMotion()){
+        let staticEl = document.getElementById('mgStaticOverlay');
+        if(!staticEl){
+          staticEl = document.createElement('div');
+          staticEl.id = 'mgStaticOverlay';
+          box.appendChild(staticEl);
+        }
+        staticEl.classList.remove('show'); void staticEl.offsetWidth; staticEl.classList.add('show');
+      }
       if(TIU_JUMPSCARE_SFX){
         try{
           const sfx = document.getElementById('jumpscareSfxAudio');
@@ -4046,7 +4058,7 @@ function runArrowQte(opts){
     q.zoneDrift = drift ? (Math.random()<0.5?-1:1) * drift * (0.4+Math.random()*0.6) : 0;
     elArrow.textContent = ARROW_GLYPHS[q.target];
     elArrow.style.color = opts.mode==='attack' ? '#ffd27a' : '#ff8f8f';
-    elArrow.style.transform = 'scale(1.15)';
+    elArrow.style.transform = reducedMotion() ? 'none' : 'scale(1.15)';
     setTimeout(()=>{ if(!q.done) elArrow.style.transform = 'scale(1)'; }, 90);
     feedback('', '#fff');
     drawProgress();
@@ -4060,9 +4072,11 @@ function runArrowQte(opts){
       elZone.style.left = (z0*100)+'%'; elZone.style.width = ((z1-z0)*100)+'%';
       elCursor.style.left = (clamp(t,0,1)*98)+'%';
       // RUNG LẮC mũi tên (chỉ khi shake>0)
-      if(shake>0){
+      if(shake>0 && shakeFxAllowed()){
         const dx=(Math.random()-0.5)*2*shake, dy=(Math.random()-0.5)*2*shake, rot=(Math.random()-0.5)*shake*1.2;
         elArrow.style.transform = 'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg)';
+      } else if(shake>0 || reducedMotion()){
+        elArrow.style.transform = 'none';
       }
       if(opts.fairFeint && feintAt && !q.feinted && now >= feintAt-250 && now < feintAt){
         feedback('CHÚ Ý — SẮP ĐỔI HƯỚNG!', '#ff4fd8');
@@ -4108,12 +4122,15 @@ function runArrowQte(opts){
       else if(res==='block') feedback('ỔN', '#8ecbff');
       else feedback(kind==='timeout' ? 'TRỄ!' : 'TRẬT!', '#ff5a5a');
     } else {
-      if(res==='perfect') feedback('PARRY! (ĐỠ 100%)', '#7dff9a');
+      if(res==='perfect') {
+        feedback('PARRY! (ĐỠ 100%)', '#7dff9a');
+        if(window.CombatAudio) window.CombatAudio.play({type:'parry'});
+      }
       else if(res==='block') feedback('ĐỠ 50%', '#8ecbff');
       else feedback(kind==='timeout' ? 'KHÔNG KỊP — TRÚNG ĐÒN!' : 'SAI HƯỚNG — TRÚNG ĐÒN!', '#ff5a5a');
       if(res==='hit'){
         const box = document.getElementById('dodgeBox');
-        if(box.animate) box.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], {duration:160});
+        if(box.animate && shakeFxAllowed()) box.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], {duration:160});
       }
     }
     if(opts.onStrike) opts.onStrike(res);
