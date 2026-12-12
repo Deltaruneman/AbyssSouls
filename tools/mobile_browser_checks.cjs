@@ -45,7 +45,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
     await tap('#continueBtn');await waitFor('TiuGame.canExplore()');await sleep(100);
   }
   async function roomFixture(room,tile=0,event=false){
-    const data=structuredClone(base);Object.assign(data.state,{playerRoom:room,tdRoom:room,introPending:false,tiuOn:false,guardians:{},guardianPending:null,activeEvents:event?{[room]:{deadline:500}}:{},npcRoom:{WIBU:'FIELD',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'},scavenge:{},gameMinutes:20});
+    const data=structuredClone(base);Object.assign(data.state,{playerRoom:room,tdRoom:room,introPending:false,worldActors:{},tiuOn:false,guardians:{},guardianPending:null,activeEvents:event?{[room]:{deadline:500}}:{},npcRoom:{WIBU:'FIELD',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'},scavenge:{},gameMinutes:20});
     const pos=await evaluate(`(()=>{const m=TD_MAPS[${JSON.stringify(room)}],free=[];let target;for(let y=0;y<m.tiles.length;y++)for(let x=0;x<m.tiles[y].length;x++){if(m.tiles[y][x]===${tile}&&!target)target=[x,y];if(m.tiles[y][x]===0)free.push([x,y]);}free.sort((a,b)=>Math.hypot(a[0]-m.tiles[0].length/2,a[1]-m.tiles.length/2)-Math.hypot(b[0]-m.tiles[0].length/2,b[1]-m.tiles.length/2));target=target||free[${{3:7,2:2,5:12,6:17}[tile]||0}%free.length];free.sort((a,b)=>Math.hypot(a[0]-target[0],a[1]-target[1])-Math.hypot(b[0]-target[0],b[1]-target[1]));return free.find(([x,y])=>Math.hypot(x-target[0],y-target[1])<=1.4).map(v=>v+.5);})()`);
     [data.state.tdX,data.state.tdY]=pos;return data;
   }
@@ -59,6 +59,10 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   await send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await sleep(80);
   const moved=await evaluate('S.tdX');assert(moved>before+.1,'Touch joystick did not move player');
   await sleep(160);assert.equal(await evaluate('S.tdX'),moved,'Cancelled touch kept moving');
+  await tap('#mobileSprint');assert(await evaluate(`document.querySelector('#mobileSprint').getAttribute('aria-pressed')==='true'`),'Touch run did not enable');
+  await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});await sleep(100);
+  await send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await sleep(80);
+  assert(await evaluate(`document.querySelector('#mobileSprint').getAttribute('aria-pressed')==='false'`),'Cancelled stick left sprint enabled');
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});await sleep(60);
   await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(120);
@@ -82,7 +86,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   const doc=await send('DOM.getDocument'),input=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#importSaveFile'});
   await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[good]});await waitFor(`document.querySelector('#mgTitle').textContent==='KHÔI PHỤC HÀNH TRÌNH?'`);
   await tapText('#mgFooter','Khôi phục');await dialogue();await waitFor('TiuGame.canExplore()');
-  console.log('PASS mobile: tap-only onboarding/dialogue, joystick/cancel/rotation, menus/map/log/tutorial and save export/import.');
+  console.log('PASS mobile: tap-only onboarding/dialogue, joystick/sprint/cancel/rotation, menus/map/log/tutorial and save export/import.');
   // All six puzzle types, opened from the context interaction button.
   for(const room of ['A','B','C','D','E','LIB']){
     await load(await roomFixture(room,3,true));await waitFor(`!document.querySelector('#mobileInteract').disabled`);await tap('#mobileInteract');

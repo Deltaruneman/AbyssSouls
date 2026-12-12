@@ -491,7 +491,7 @@
       legacyKey: o.legacyKey || null, classId: o.classId, homeRoom: o.homeRoom || null,
       level: 1, exp: 0, hp: 0, maxHp: 0, rage: 0, pieces: [], laPeace: 0, spellBreaker: false,
       drl: CFG.START_DRL, trust: 0, inParty: false, alive: true,
-      items: {}, components: {}, statuses: []
+      items: {}, components: {}, statuses: [], talents:{}, equip:{}, dialogueTrustStages:{}
     };
     f.maxHp = getStats(f).hp;
     f.hp = f.maxHp;
@@ -555,6 +555,7 @@
   function expForWin(winner, loser) {
     let exp = CFG.EXP_BASE_WIN + CFG.EXP_PER_ENEMY_LEVEL * loser.level;
     if (loser.level > winner.level) exp = Math.round(exp * (1 + CFG.EXP_UNDERDOG_BONUS));
+    if(loser.level<winner.level)exp=Math.round(exp*Math.max(.25,(loser.level+1)/(winner.level+1)));
     return exp;
   }
   /* Trả về {gained, levelsGained:[lv...], unlocked:[{lvl,name,isUltimate}], newLevel} */
@@ -607,7 +608,7 @@
     const hp = CFG.TIU_HP_BASE + CFG.TIU_HP_PER_LV * lv;
     return {
       id: "TIU", name: v.name, title: v.title, tiuWeak: v.weak, isPlayer: false, tiu: true, classId: "assassin",
-      level: 5, exp: 0, hp: hp, maxHp: hp, rage: 0, pieces: [], laPeace: 0, spellBreaker: false,
+      level: lv, exp: 0, hp: hp, maxHp: hp, rage: 0, pieces: [], laPeace: 0, spellBreaker: false,
       drl: 0, trust: 0, inParty: false, alive: true, items: {}, components: {}, statuses: [], ultIdx: 0,
       statsOverride: { hp: hp, atk: CFG.TIU_ATK_BASE + CFG.TIU_ATK_PER_LV * lv,
                        def: CFG.TIU_DEF_BASE + CFG.TIU_DEF_PER_LV * lv, spd: CFG.TIU_SPD }
@@ -669,7 +670,7 @@
     const hp = minion ? Math.round(34 + 9 * lv) : Math.round(k.hp + k.hpLv * lv);
     const m0 = {
       id: "MOB" + (++_mobSeq), name: minion ? "Sinh viên bóng ma" : k.name, title: minion ? "Tay sai" : "Mini-boss", mob: true, minion: !!minion, mobKind: kind, mobIcon: minion ? "👤" : k.icon,
-      isPlayer: false, classId: minion ? "assassin" : k.classId, level: minion ? 1 : Math.min(CFG.MAX_LEVEL, Math.max(3, lv)), exp: 0, hp: hp, maxHp: hp, rage: 0,
+      isPlayer: false, classId: minion ? "assassin" : k.classId, level: minion ? 1 : Math.min(CFG.MAX_LEVEL, Math.max(1, lv)), exp: 0, hp: hp, maxHp: hp, rage: 0,
       pieces: [], laPeace: 0, spellBreaker: false, drl: 0, trust: 0, inParty: false, alive: true, items: {}, components: {}, statuses: [],
       statsOverride: minion ? { hp: hp, atk: Math.round(7 + 1.2 * lv), def: Math.round(5 + lv), spd: 24 }
                             : { hp: hp, atk: Math.round(k.atk + k.atkLv * lv), def: Math.round(k.def + k.defLv * lv), spd: k.spd },
@@ -793,11 +794,14 @@
       npc.trust = Math.max(0, before + fx.trust);
       return npc.trust - before;
     }
-    // Chỉ một lần khi đã nghe ít nhất hai cảnh và chọn phản hồi có ý nghĩa.
-    // Lời hứa phải được chứng minh trong trận, không trao điểm tại đây.
-    if (stage < 2 || !(fx.flag || fx.set) ||
-        (fx.set && Object.keys(fx.set).some(k => k.startsWith('promised_')))) return 0;
-    return grantTrust(npc, 'understanding');
+    if(!NPC_ROSTER.some(n=>n.id===npc.id)||!Number.isInteger(stage)||stage<1||!(fx.trust>0))return 0;
+    // One positive response per conversation, including the first conversation.
+    npc.dialogueTrustStages=npc.dialogueTrustStages||{};
+    if(npc.dialogueTrustStages[stage])return 0;
+    npc.dialogueTrustStages[stage]=true;
+    const before=npc.trust||0;
+    npc.trust=Math.min(CFG.TRUST_MAX,before+1);
+    return npc.trust-before;
   }
   function partyAllies() {
     return aliveFighters().filter(function (f) { return !f.isPlayer && f.inParty; });
@@ -910,6 +914,7 @@
       if (!f.talents) f.talents = {};
       Object.keys(f.talents).forEach(function (k) { if (!TALENTS[k]) delete f.talents[k]; });
       if (!f.equip) f.equip = {};
+      if(!f.dialogueTrustStages)f.dialogueTrustStages=f.trustRewards?.understanding?{'2':true}:{};
       if (!f.pieces) { f.pieces = []; for (let i = 0; i < (f.laPeace || 0) && i < LAPEACE_ORDER.length; i++) f.pieces.push(LAPEACE_ORDER[i]); }
       syncPieces(f);
     });

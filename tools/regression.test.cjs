@@ -20,6 +20,13 @@ test('invalid saves never overwrite a working journey',()=>{
   }
   assert.equal(Saves.parse('not-json'),null);
 });
+test('continuous actor positions survive saves and malformed actors are rejected',()=>{
+  const good=fixture();good.state.worldActors={WIBU:{room:'A',x:2.5,y:4.5,to:'B',idle:0},TIU:{room:'E',x:1.5,y:3.5,to:null}};
+  assert(Saves.valid(good));assert.deepEqual(Saves.parse(JSON.stringify(good)),good);
+  for(const mutate of [a=>a.TIU.x=null,a=>a.TIU.room='unknown',a=>a.TIU.to='unknown',a=>a.TIU.gx='bad',a=>a.UNKNOWN=a.TIU]){
+    const bad=clone(good);mutate(bad.state.worldActors);assert.equal(Saves.valid(bad),false);
+  }
+});
 test('storage errors are reported and backup quota failure still permits primary replacement',()=>{
   const blocked=Saves.create({getItem(){throw Error();},setItem(){throw Error();},removeItem(){throw Error();}});
   assert.equal(blocked.write(fixture()),false);assert.equal(blocked.read(),null);assert.equal(blocked.clear(),false);

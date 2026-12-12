@@ -86,7 +86,14 @@
     B.distinct = opts.distinctCombat !== false && !opts.final && !opts.escapedOne &&
       !(opts.chapter === 2 && opts.night === 2) && !opts.enemies.some(f => f.escapedOne);
     B.dialogues = {}; B.promises = [];
+    if(opts.playerSneak)applyPlayerSneak(B);
     return B;
+  }
+  function applyPlayerSneak(B){
+    for(const u of B.units.filter(u=>u.side==='E'&&!u.isSummon)){
+      u.hp=Math.max(1,u.hp-Math.ceil(u.hp*.25));
+      for(const stat of ['atk','def'])u.mods.push({stat,amount:-Math.round(u.base[stat]*.25),turns:2,fresh:false});
+    }
   }
 
   function makeUnit(B, f, side) {
@@ -459,8 +466,9 @@
       {id:'provoke', label:'Khiêu khích', desc:'Địch +20% Công, −15% Thủ trong 2 lượt hành động.'},
       {id:'read', label:'Chỉ ra sơ hở', desc:B.known[foe.id] ? 'Đã hiểu hệ đối thủ: giảm 15% Công trong 2 lượt.' : 'Chưa hiểu hệ đối thủ: đối thủ cảnh giác, +15% Công trong 2 lượt.'}
     ];
-    if (social) choices.push({id:'promise', label:'Cam kết đấu công bằng', desc:vows[foe.id] +
-      ' Địch +10% Công trong 3 lượt. Giữ lời: +1 Tin tưởng một lần; phá lời: −1. Thắng còn ≤35% HP, không bỏ QTE: thêm +1 một lần.'});
+    if (social&&!B.opts.playerSneak) choices.push({id:'promise', label:'Cam kết đấu công bằng', desc:vows[foe.id] +
+      (B.opts.challenge?' Địch +10% Công trong 3 lượt. Khiêu chiến không thưởng Tin tưởng; thắng trận: −1 Tin tưởng.':
+      ' Địch +10% Công trong 3 lượt. Giữ lời: +1 Tin tưởng một lần; phá lời: −1. Thắng còn ≤35% HP, không bỏ QTE: thêm +1 một lần.')});
     choices.push({id:'silent', label:'Giữ im lặng', desc:'Giữ nguyên trạng thái, không đổi Tin tưởng.'});
     return {uid:foe.uid, name:foe.name, text:lines[foe.id] || 'Đối thủ khựng lại, chờ phản ứng của bạn.', choices};
   }
@@ -497,7 +505,9 @@
     const start = B.log.length;
     B.promises.forEach(p => {
       const defended = p.foe.id === 'WIBU' ? p.defends >= 2 : p.foe.id === 'TOBY' ? p.defends >= 1 : B.round - p.round >= 2;
-      if (p.broken) {
+      if(B.opts.challenge){
+        emit(B,'💬 '+p.foe.name+(p.broken?': cam kết đấu công bằng đã bị phá.':': trận khiêu chiến không thưởng Tin tưởng.'),'warn');
+      }else if (p.broken) {
         p.foe.trust = Math.max(0, (p.foe.trust || 0) - 1);
         emit(B, '💔 ' + p.foe.name + ' mất 1 Tin tưởng vì lời hứa bị phá.', 'warn');
       } else if (B.winner === 'A' && defended) {
@@ -872,6 +882,42 @@
     return B.winner;
   }
 
+  /* Save between rounds. Fighter and summon-owner references are restored by ID. */
+  function snapshot(B){
+    const opts=Object.assign({},B.opts);delete opts.allies;delete opts.enemies;delete opts.rng;
+    const units=B.units.map(u=>{
+      const data=Object.assign({},u,{fighterId:u.f?u.f.id:null,ownerUid:u.owner?u.owner.uid:null});
+      delete data.f;delete data.owner;return data;
+    });
+    return JSON.parse(JSON.stringify({v:1,opts,units,playerUid:B.playerUnit.uid,round:B.round,nextUid:B.nextUid,
+      over:B.over,winner:B.winner,settled:B.settled,dodge:B.dodge,known:B.known,spellBreaker:B.spellBreaker,
+      distinct:B.distinct,dialogues:B.dialogues,promises:B.promises,log:B.log.slice(-60)}));
+  }
+  function restore(data){
+    const B=JSON.parse(JSON.stringify(data));delete B.v;
+    B.units.forEach(u=>{u.f=u.fighterId?RPG.get(u.fighterId):null;delete u.fighterId;});
+    B.units.forEach(u=>{if(u.ownerUid)u.owner=B.units.find(o=>o.uid===u.ownerUid);delete u.ownerUid;});
+    B.playerUnit=B.units.find(u=>u.uid===B.playerUid);delete B.playerUid;
+    B.opts.allies=B.units.filter(u=>!u.isSummon&&u.side==='A').map(u=>u.f);
+    B.opts.enemies=B.units.filter(u=>!u.isSummon&&u.side==='E').map(u=>u.f);
+    B.buf=[];return B;
+  }
+  function carryEnemies(B,data){
+    const old=restore(data),mapping=new Map();
+    old.units.filter(u=>!u.isSummon).forEach(u=>{
+      const target=B.units.find(t=>t.side==='E'&&t.f.id===u.f.id);if(!target)return;
+      const uid=target.uid;mapping.set(u.uid,target);
+      Object.assign(target,u,{uid,side:'E',controller:'ai',action:null});
+    });
+    for(const target of mapping.values())for(const key of ['chainTarget','runeTarget']){
+      if(target[key])target[key]=mapping.get(target[key])?.uid||null;
+    }
+    old.units.filter(u=>u.isSummon&&u.alive).forEach(u=>{
+      const owner=mapping.get(u.owner.uid);if(!owner)return;
+      B.units.push(Object.assign({},u,{uid:'u'+B.nextUid++,owner,side:'E',action:null}));
+    });
+  }
+
   /* ----------------------------- QUYẾT TOÁN ----------------------------- */
   /* Thắng: người chơi cướp 50% ĐRL mỗi đối thủ + EXP + 1 vật phẩm. Đồng đội nhận EXP bằng người chơi.
      Thua: mỗi đối thủ cướp 50% ĐRL của người chơi (và nhận EXP). Gọi đúng 1 lần/trận. */
@@ -885,6 +931,12 @@
     const foes = B.units.filter(function (u) { return u.side === "E" && !u.isSummon; }).map(function (u) { return u.f; });
     const mates = B.units.filter(function (u) { return u.side === "A" && !u.isSummon && u.f !== pf; }).map(function (u) { return u.f; });
     const out = { winner: B.winner, duels: [], allyExp: [], relationships: relationships };
+    if(B.opts.challenge&&B.winner==='A'&&pf.isPlayer){
+      for(const f of foes.filter(f=>RPG.NPC_ROSTER.some(n=>n.id===f.id))){
+        const before=f.trust||0;f.trust=Math.max(0,before-1);
+        out.relationships.push('💔 Thắng khiêu chiến '+f.name+': −'+(before-f.trust)+' Tin tưởng (còn '+f.trust+'/'+RPG.CFG.TRUST_MAX+').');
+      }
+    }
     if (foes.length === 1 && foes[0].escapedOne) {
       const won = B.winner === "A";
       const resolved = RPG.resolveEscapedOne(pf, won);
@@ -938,7 +990,7 @@
     attackChoices: attackChoices, dialogue: dialogue, chooseDialogue: chooseDialogue,
     CC: CC, create: create, unit: unit, options: options, beginRound: beginRound, submit: submit,
     roundGen: roundGen, runRound: runRound, autoBattle: autoBattle, settle: settle,
-    aiChoose: aiChoose, legalTargets: legalTargets, calcDamage: calcDamage, eff: eff,
+    aiChoose: aiChoose, legalTargets: legalTargets, calcDamage: calcDamage, eff: eff, snapshot, restore, carryEnemies,
     setRng: function (fn) { rng = fn || Math.random; }
   };
   global.RPGCombat = api;

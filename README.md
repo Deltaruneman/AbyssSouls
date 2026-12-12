@@ -24,6 +24,7 @@ Tiến trình được lưu lâu dài trong trình duyệt trên thiết bị n�
 | Thao tác | Điều khiển |
 |---|---|
 | Đi trong sơ đồ tòa nhà | `W A S D` hoặc phím mũi tên |
+| Chạy nhanh hơn 65%, tốn ×2 thể lực trên cùng quãng đường | Giữ `Shift` khi di chuyển; nút **Chạy** trên cảm ứng |
 | Tương tác với vật thể gần nhất | `E` |
 | Mở/đóng bản đồ khuôn viên | `M` hoặc nút phóng to bản đồ |
 | Mở túi đồ | `B` |
@@ -40,9 +41,9 @@ Tiến trình được lưu lâu dài trong trình duyệt trên thiết bị n�
 
 Trên điện thoại và máy tính bảng, game hỗ trợ đầy đủ cảm ứng ở cả chiều dọc và ngang, không cần bàn phím ngoài:
 
-- Giữ và kéo cần tròn bên trái để di chuyển, kể cả đi chéo; thả tay để dừng. Chạm **Tương tác** khi đến gần NPC, cửa, đồ nhặt, sự cố, quầy hoặc bàn chế tạo; nhãn cạnh nút cho biết hành động hiện tại.
+- Giữ và kéo cần tròn bên trái để di chuyển, kể cả đi chéo; thả tay để dừng. Bật **Chạy** để tăng tốc, tốn gấp đôi thể lực trên cùng quãng đường; thả cần hoặc mở menu sẽ tắt chạy. Chạm **Tương tác** khi đến gần NPC, cửa, đồ nhặt, sự cố, quầy hoặc bàn chế tạo.
 - Thanh điều khiển có **Bản đồ, Túi đồ, Tài năng, Nhật ký, Tạm dừng**; hai nút nhỏ mở sơ đồ và nhật ký ca trực. Nhân vật, hướng dẫn, quan hệ và âm thanh nằm trong menu **⋯**.
-- Chạm khung thoại để hiện chữ/tiếp tục, dùng **Tua đến lựa chọn** để tua an toàn và chạm đáp án. Mọi minigame có nút cảm ứng; chuỗi đuổi Wibu và QTE có nút hướng riêng.
+- Chạm khung thoại để hiện chữ/tiếp tục, dùng **Tua** để tua an toàn và chạm đáp án. Mọi minigame có nút cảm ứng; chuỗi đuổi Wibu và QTE có nút hướng riêng.
 - Chiến đấu, chọn mục tiêu, dùng đồ, Ultimate, hội thoại trong trận và bỏ QTE đều dùng nút. Mô tả kỹ năng và tài năng hiện trực tiếp; chạm biểu tượng trạng thái để đọc chi tiết.
 - Menu **Tạm dừng** cho phép lưu thủ công; **Cài đặt** có xuất/nhập tệp lưu, âm lượng và tùy chọn hiệu ứng. Mở menu, đổi màn hình hoặc rời ứng dụng sẽ ngắt cần di chuyển để tránh kẹt hướng.
 
@@ -69,9 +70,11 @@ Sau ba đêm đầu, Chapter 2 có một đêm chuẩn bị và một trận cu�
 
 - Khuôn viên có bản đồ các phòng nối với nhau; bản đồ nhỏ và bản đồ lớn cho phép đi sang phòng liền kề. Mở bản đồ lớn để tạm dừng và lên kế hoạch; chọn phòng bằng mũi tên rồi Enter, hoặc bấm trực tiếp.
 - Di chuyển giữa hai phòng tốn 10 phút game và 20 thể lực. Thể lực tối đa là 100 và hồi theo thời gian.
+- Trong phòng, đi bộ tốn 0,6 thể lực mỗi ô; giữ **Shift** tăng tốc từ 4,4 lên 7,26 ô/giây và tốn 1,2 thể lực mỗi ô. Đứng yên hoặc bị vật cản chặn không tiêu thể lực. Hết thể lực sẽ trở lại đi bộ.
 - Nếu tiếp tục đi khi thiếu thể lực, bạn có thể bị phục kích khi đến nơi. Phục kích khiến trận bắt đầu với tối đa 50% HP và kỹ năng đang hồi chiêu.
 - Căn tin bán vật phẩm suốt đêm. Trong Chapter 1, đây là nơi an toàn để nghỉ từ 01:00–02:00 và 04:00–05:00. Nghỉ một giờ hồi HP cho bạn/đồng đội và hồi thể lực.
-- The TIU tuần tra trong Chapter 1. Nếu bắt được người chơi, bạn phải chiến đấu; thua bị trừ ĐRL. Các biến cố đêm như mất điện, thi giữa kỳ, sương mù và trăng máu thay đổi cách sinh tồn.
+- Player dùng ảnh `assets/images/icons/player.png` trong khung icon giống các NPC. NPC đi quanh phòng và tới cửa trước khi sang phòng khác; tương tác đi theo vị trí thực của họ. Vị trí nhân vật được giữ trong bản lưu.
+- The TIU giữ nhịp tuần tra cũ (28–40 / 16–26 / 11–19 phút theo đêm; 35% chọn đường về phía người chơi). Nó chỉ truy đuổi khi ở cùng phòng với bạn; chạy qua **hai cửa sang hai phòng tiếp theo** sẽ cắt đuôi và đưa nó về tuần tra. HUD hiện số lần đổi phòng còn cần. TIU vẫn dùng ảnh lớn, đi qua cửa, tránh vật cản và chỉ bắt khi chạm người chơi.
 
 ### Sự cố và mini-boss
 
@@ -79,7 +82,12 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 
 ### NPC và đồng đội
 
-- NPC có thể di chuyển giữa các phòng. Lắng nghe và hoàn thành cam kết chiến đấu để tăng Tin tưởng; đạt ngưỡng cần thiết để mời họ vào đội hoặc nhận nhiệm vụ riêng.
+- NPC có thể di chuyển giữa các phòng. Chọn phản hồi tích cực trong hội thoại để tăng Tin tưởng; đạt ngưỡng cần thiết để mời họ vào đội hoặc nhận nhiệm vụ riêng.
+- Người chơi và toàn bộ NPC bắt đầu **Lv1, EXP0** ở hành trình mới. NPC giữ cấp đã kiếm; không tăng cấp theo đêm hoặc bị đặt lại cấp ngẫu nhiên trước trận. Thắng đối thủ mạnh nhận nhiều EXP hơn, thắng đối thủ yếu nhận ít hơn. Sự cố cho tổng 12 EXP và 6/8/10 ĐRL theo đêm.
+- NPC tự tìm đường tới sự cố, làm việc trong 15 phút game và nhận thưởng. Nếu hai người cùng tranh một sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
+- NPC có thể tự đánh nhau khi gặp nhau, kể cả đã từng bị bạn khiêu chiến. Trận diễn ra một lượt mỗi 4 phút game bằng combat engine thật; bản đồ hiện cả hai icon và dấu **⚔ ĐANG GIAO CHIẾN**. Đến gần để **Úp sọt cả hai**; họ giữ HP, TL chiến đấu, Nộ, hồi chiêu, trạng thái và triệu hồi đang có, rồi cùng đối đầu người chơi.
+- Khiêu chiến thường chỉ một lần/NPC/đêm; **thắng khiêu chiến giảm 1 Tin tưởng**, thấp nhất 0. Đây là hành động khác với đánh lén NPC đang sửa sự cố. NPC vừa thua nghỉ 65 phút game trước khi tự tìm hoạt động mới; người thắng nghỉ 35 phút (vẫn được tiếp tục sự cố vừa giành). Giao chiến ngẫu nhiên cùng một cặp giới hạn hai lần/đêm để hạn chế tăng trưởng quá nhanh.
+- **Q / Nhật ký** hiển thị cấp, EXP, HP, ĐRL, hoạt động, số trận thắng/thua và số sự cố của từng NPC. Đồ, trang bị, sức mạnh La Peace và lịch sử hoạt động cũng nằm trong dữ liệu NPC đã lưu.
 - Đội hình gồm người chơi và tối đa một đồng đội. Đồng đội tự hành động trong chiến đấu.
 - Đồng đội thường cần bạn duy trì ĐRL để tiếp tục ở lại. Hoàn thành nhiệm vụ riêng sẽ tạo Gắn bó, giúp mở thêm lựa chọn ở phần kết.
 - Bấm `⋮` để xem thông tin NPC và La Peace mà bạn đã khám phá. Bấm `Q` để xem nhật ký nhiệm vụ.
@@ -89,7 +97,7 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 - Mỗi lượt, chọn tấn công, phòng thủ, kỹ năng, Ultimate hoặc vật phẩm. Tấn công và phòng thủ giúp hồi Thể Lực chiến đấu; kỹ năng tiêu Thể Lực và có hồi chiêu.
 - Đầu lượt, game tiết lộ hành động đã khóa của từng địch, gồm mục tiêu nếu có. Dùng thông tin này để cân nhắc phòng thủ, hạ gục hoặc khống chế kẻ địch trước khi chúng ra tay.
 - Thẻ chiến đấu có nhãn **BẠN / ĐỊCH**, HP, TL, Nộ và trạng thái; ý định và hệ đã khám phá nằm ngay trên thẻ địch. Menu hiển thị mô tả khi chọn lệnh, chi phí và lý do kỹ năng chưa sẵn sàng.
-- **AUTO** tự chọn đòn đánh, kỹ năng, Phòng thủ và Ultimate theo luật hiện có. Ultimate tự động dùng mức bỏ QTE **70% hiệu lực**; QTE phòng thủ được bỏ qua, không nhận thêm hiệu quả đỡ/parry từ QTE. Auto không dùng vật phẩm hoặc chọn hội thoại. Bấm Auto/`R` để tắt, hoặc chọn một lệnh để lấy lại điều khiển; mỗi trận mới mặc định tắt Auto. **NHANH** chỉ thay đổi tốc độ lời thoại và hoạt ảnh, độc lập với Auto.
+- **AUTO** tự chọn đòn đánh, kỹ năng, Phòng thủ và Ultimate theo luật hiện có. Ultimate tự động dùng mức bỏ QTE **70% hiệu lực**; QTE phòng thủ được bỏ qua, không nhận thêm hiệu quả đỡ/parry từ QTE. Auto không dùng vật phẩm hoặc chọn hội thoại. Bấm Auto/`R` để tắt, hoặc chọn một lệnh để lấy lại điều khiển. **NHANH** chỉ thay đổi tốc độ lời thoại và hoạt ảnh, độc lập với Auto. Hai lựa chọn được lưu ngay trên thiết bị, áp dụng cho trận sau và khi mở lại game; cũng có thể đổi trong **Cài đặt**.
 - Trận thường tiêu tốn 40 phút, trận phục kích 45 phút, trận mini-boss 55 phút và trận The TIU 60 phút trong đồng hồ game. HP và hồi chiêu còn lại ảnh hưởng các trận sau.
 - Nộ tích lũy trong trận. Khi đầy, Ultimate có thể được dùng; QTE mũi tên giúp tăng hiệu quả. Một số trận có QTE để né hoặc đỡ đòn.
 - Hệ thuộc tính có điểm yếu và kháng. Trạng thái như Cháy, Độc, Đóng băng, Tê liệt và Choáng có thể ảnh hưởng sát thương hoặc lượt hành động; biểu tượng trên thẻ cho biết số lượt còn lại, chạm/bấm biểu tượng để đọc tên trạng thái.
@@ -117,17 +125,19 @@ Sau cả hai kết quả, thang máy đưa bạn về tòa E. Cuộc gặp chỉ
 
 ### Lưu game, hướng dẫn và kết thúc
 
-- Game tự lưu ở trạng thái có thể khôi phục, định kỳ 15 giây khi khám phá và sau thao tác; đầu mỗi đêm tạo checkpoint. Không ghi trạng thái dở dang của trận đấu, câu đố hay hội thoại. Đóng trang giữa các hoạt động này sẽ trở lại mốc an toàn gần nhất. Màn hình thất bại cho phép thử lại đêm từ checkpoint.
+- Game tự lưu định kỳ 15 giây khi khám phá, sau thao tác và sau lượt giao chiến NPC; đầu mỗi đêm tạo checkpoint. **Trận NPC đang diễn ra được lưu đầy đủ và tiếp tục sau tải lại**, gồm nguồn ngẫu nhiên, HP/TL/Nộ, kỹ năng, hồi chiêu, triệu hồi và đồ đã dùng. Trận người chơi, câu đố và hội thoại đang dở vẫn khôi phục từ mốc an toàn gần nhất.
 - Menu Esc có **Lưu hành trình**. Cài đặt có **Xuất bản lưu (.json)** và **Nhập bản lưu** để sao lưu/chuyển máy. Bản lưu sai cấu trúc bị từ chối; bản chính hỏng có thể phục hồi từ bản dự phòng gần nhất. Dữ liệu chơi đơn v2 cũ được giữ; bản lưu tạm trong tab còn mở được chuyển sang lưu lâu dài nếu mới hơn.
 - Rời cửa sổ lúc khám phá sẽ tự tạm dừng. Trở lại và bấm Esc để tiếp tục. Nhật ký Q giữ tối đa 120 dòng thoại/lựa chọn đã đọc.
 - Tutorial tự giới thiệu một số cơ chế theo tình huống. Mở bằng `H` hoặc **⋯ → Hướng dẫn** để xem tám chủ đề: điều khiển, sinh tồn, sự cố, quan hệ, chiến đấu, tài năng, đồ và chế tạo, cốt truyện. Chọn **Đặt lại tất cả** để xem lại từ đầu.
-- Các lựa chọn, Gắn bó, La Peace và những lần đối đầu The TIU có thể dẫn đến kết thúc khác nhau. New Game+ giữ lại một phần tiến trình và tăng độ khó.
+- Các lựa chọn, Gắn bó, La Peace và những lần đối đầu The TIU có thể dẫn đến kết thúc khác nhau. New Game+ bắt đầu lại Lv1, giữ trang bị, di vật và phần thưởng kết thúc.
 
 ## Cấu trúc mã nguồn
 
 - `index.html`: điểm vào game; giữ ở thư mục gốc để host tĩnh phục vụ game trực tiếp.
 - `src/`: mã gameplay, RPG, chiến đấu, bản đồ, thoại, tutorial, lưu game và điều khiển bàn phím.
-- `styles/style.css`: giao diện chung; `styles/exploration.css` và `src/exploration_ui.js`: bố cục khám phá, menu tiện ích, nhãn tương tác và thông báo; `styles/battle.css`: bố cục thẻ, menu và điều khiển chiến đấu trên desktop/mobile.
+- `src/world_actors.js`: tìm đường, đi qua cửa, tuần tra NPC và truy đuổi TIU; tọa độ được lưu trong `state.worldActors`.
+- `src/npc_world.js`: quyết định hoạt động NPC, sự cố/tranh chấp và giao chiến tự động. `state.npcWorld` lưu trận đang diễn ra, việc đang làm và thời gian nghỉ; `rpg.fighters` giữ cấp, EXP, HP, đồ, thống kê và lịch sử của mỗi NPC.
+- `styles/style.css`: giao diện chung; `styles/exploration.css` và `src/exploration_ui.js`: bố cục khám phá, menu tiện ích, nhãn tương tác và thông báo; `styles/battle.css`: bố cục chiến đấu; `styles/menus.css`: menu dùng chung và túi đồ với vùng cuộn, nút đóng cố định trên desktop/mobile.
 - `assets/`: ảnh, bản đồ, nhạc, âm thanh và gói VFX.
 - `assets/tiles/uit/`: 11 atlas nội thất/sàn/tường gồm 176 sprite; prompt, metadata cắt sprite và hướng dẫn nằm trong thư mục này. `src/room_tiles.js` dựng đồ họa phòng từ tile, dùng cùng lưới va chạm và điểm tương tác hiện có.
 - VFX chiến đấu dùng theme **Flat Night** tại `assets/vfx/Cooked_FX_FREE_Flat_Night/Cooked_FX_FREE/Flat_Night/PNG_1x/`; metadata frame nằm trong `Flat_Night/anims.json`, giấy phép gốc được giữ cùng gói tải về.
@@ -140,7 +150,7 @@ Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh nh�
 Cần Node.js 22 trở lên (không phải cài gói npm):
 
 ```powershell
-node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs tools/mobile.test.cjs tools/battle_auto.test.cjs tools/battle_fx.test.cjs
+node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs tools/mobile.test.cjs tools/battle_auto.test.cjs tools/battle_fx.test.cjs tools/menu_preferences.test.cjs tools/world_actors.test.cjs tools/npc_world.test.cjs
 node tools/browser_smoke.cjs
 node tools/browser_smoke.cjs --mobile-only
 ```
@@ -165,10 +175,8 @@ Số sát thương/hồi máu vẫn hiện rõ ở chế độ giảm chuyển �
 
 Từ lượt 2 (hoặc khi đối thủ còn nửa HP), tab **NÓI CHUYỆN** trong menu chiến đấu mở hội thoại có thể làm đối thủ mạnh/yếu hơn hoặc đưa ra cam kết để tăng Tin tưởng. Người chơi tự chọn nói hoặc tiếp tục chiến đấu; mở tab hay quay lại không tốn lượt và không đánh dấu đã nói. Mỗi đối thủ chỉ nhận một phản hồi, tối đa hai đối thủ trong trận nhóm. Quái không trao điểm tin cậy.
 
-Tin cậy vẫn tối đa 3, cần 2 để mời đồng đội/nhận nhiệm vụ riêng. Không còn cộng điểm khi chỉ bắt đầu nói chuyện. Có ba nguồn thưởng, mỗi nguồn chỉ nhận một lần cho mỗi NPC trong cả hành trình:
+Tin tưởng nằm trong khoảng 0–3, cần 2 để mời đồng đội/nhận nhiệm vụ riêng. Chọn phản hồi tích cực có thể nhận +1 ngay từ cuộc hội thoại đầu tiên; mỗi cuộc hội thoại chỉ cộng một lần, và cờ đã nhận được lưu để tải lại không nhận lặp. Chỉ bấm Nói chuyện chưa tự cộng điểm; phản hồi tiêu cực có thể làm giảm Tin tưởng.
 
-1. Lắng nghe ít nhất hai cảnh và chọn một phản hồi có ý nghĩa: +1. Lời hứa ngoài trận chưa trao điểm.
-2. Chọn cam kết trong trận và thắng đúng điều kiện: +1. Wibu cần Phòng thủ hai lần; Toby một lần; Linh cần chiến đấu thêm ít nhất hai lượt; Trọng cần thêm hai lượt và không dùng Ultimate. Mọi cam kết đều cấm vật phẩm sau khi hứa. Đối thủ được +10% Công trong ba lượt.
-3. Hoàn thành cam kết khi thắng còn tối đa 35% HP và không bỏ QTE sau lời hứa: thêm +1.
+Thắng một trận **khiêu chiến thường** giảm đúng 1 Tin tưởng với đối thủ, thấp nhất 0. Cam kết trong trận khiêu chiến không thưởng Tin tưởng, nên không bù lại khoản giảm này. Thua trận không áp dụng khoản giảm Tin tưởng này.
 
-Dùng vật phẩm hoặc vi phạm điều kiện cấm sẽ trừ 1 tin cậy khi kết toán. Thua hoặc chưa đủ số lượt/phòng thủ không nhận thưởng. Điểm đã có trong bản lưu cũ được giữ lại; các nguồn thưởng mới được lưu để chặn nhận lặp lại.
+Ngoài các trận khiêu chiến và đánh lén, hội thoại cam kết vẫn có thử thách một lần: thắng và giữ đúng lời nhận +1; thắng còn tối đa 35% HP, không bỏ QTE sau lời hứa có thể thêm +1. Phá lời có thể mất 1 điểm. Đánh lén NPC đang sửa sự cố không có lựa chọn cam kết đấu công bằng. Điểm và dữ liệu Tin tưởng của NPC cũ được giữ khi tải lại.

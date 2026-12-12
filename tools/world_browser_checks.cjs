@@ -1,0 +1,49 @@
+const assert=require('node:assert/strict');
+module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
+  const saved=await evaluate(`localStorage.getItem('uit_savegame_v2')`),base=JSON.parse(saved),fixture=structuredClone(base);
+  Object.assign(fixture.state,{playerRoom:'A',tdRoom:'A',tdX:1.5,tdY:4.5,introPending:false,escapedRooftop:false,tiuOn:false,monsterRoom:'A',invulnUntil:0,guardians:{},guardianPending:null,activeEvents:{},scavenge:{},gameMinutes:20,stamina:100,nextNpcMoveAt:1000,nextMonsterMoveAt:1000,npcRoom:{WIBU:'A',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'},worldActors:{WIBU:{room:'A',x:12.5,y:4.5,to:null,idle:100},TIU:{room:'A',x:18.5,y:4.5,to:null,idle:0}}});
+  async function load(data){
+    await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(JSON.stringify(data))})`);
+    await send('Page.reload');await waitFor(`typeof TiuGame!=='undefined'`);
+    await evaluate(`document.querySelector('#continueBtn').click()`);await waitFor(`TiuGame.canExplore() && RoomTiles.status().lastRoom==='A'`);await sleep(80);
+  }
+  async function hold(sprint){
+    if(sprint)await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Shift',code:'ShiftLeft',modifiers:8});
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'d',code:'KeyD',modifiers:sprint?8:0});await sleep(260);
+    await send('Input.dispatchKeyEvent',{type:'keyUp',key:'d',code:'KeyD'});
+    if(sprint)await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Shift',code:'ShiftLeft'});
+    return evaluate('({x:S.tdX,stamina:S.stamina})');
+  }
+  await load(fixture);const walk=await hold(false);await load(fixture);const run=await hold(true);
+  assert(run.x-1.5>(walk.x-1.5)*1.4,'Shift did not accelerate actual keyboard input: '+JSON.stringify({walk,run}));
+  assert(run.stamina<walk.stamina,'Sprint did not use more stamina');
+  const stopped=await evaluate('S.tdX');await sleep(180);assert.equal(await evaluate('S.tdX'),stopped,'Released input kept moving');
+  await evaluate(`S.worldActors.WIBU.idle=0`);await sleep(700);
+  const npc=await evaluate('({...S.worldActors.WIBU})');assert(Math.hypot(npc.x-12.5,npc.y-4.5)>.1,'NPC did not move');
+  await key('Escape');const frozen=await evaluate('JSON.stringify(S.worldActors)');await sleep(250);
+  assert.equal(await evaluate('JSON.stringify(S.worldActors)'),frozen,'Actors moved through a pause menu');await key('Escape');
+  // Capture the real canvas image draws, including dimensions of the unmasked TIU.
+  await evaluate(`window.actorDraws=[];window.actorDraw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(img,...args){if(img.src&&(img.src.endsWith('/icons/player.png')||img.src.endsWith('/images/TIU.png')))actorDraws.push({src:img.src,w:args.at(-2),h:args.at(-1)});return actorDraw.call(this,img,...args);};S.tiuOn=true;S.invulnUntil=0;S.worldActors.TIU={room:'A',x:18.5,y:4.5,to:null,idle:0};`);
+  await sleep(600);
+  assert(await evaluate(`S.worldActors.TIU.x<18.4 && S.worldActors.TIU.x>14.5 && document.querySelector('#mgModal').classList.contains('hidden') && document.querySelector('#jumpscareOverlay').classList.contains('hidden')`),'TIU teleported or caught from across room');
+  assert(await evaluate(`(()=>{const p=actorDraws.find(d=>d.src.includes('player.png')),t=actorDraws.find(d=>d.src.includes('TIU.png'));return p&&t&&t.w>p.w*3;})()`),'Player portrait or large TIU image missing');
+  await screenshot('world-player-npc-tiu');
+  await evaluate(`CanvasRenderingContext2D.prototype.drawImage=actorDraw;S.worldActors.TIU={room:'A',x:S.tdX+.4,y:S.tdY,to:null,idle:0};`);
+  await waitFor(`document.querySelector('#mgTitle').textContent.includes('ĐÃ ĐUỔI KỊP') && !document.querySelector('#mgModal').classList.contains('hidden')`);
+  assert(await evaluate(`document.querySelector('#jumpscareOverlay').classList.contains('hidden')`),'Contact opened old jumpscare');
+  await screenshot('world-tiu-contact');
+  await evaluate(`window.chaseCreate=RPGCombat.create;RPGCombat.create=function(o){window.chaseBattle=chaseCreate(o);return chaseBattle;};document.querySelector('#mgFooter button').click()`);
+  await waitFor('isBattleActive()');assert(await evaluate(`chaseBattle.opts.enemies[0].tiu`),'Contact did not lead to TIU battle');
+  await load(fixture);
+  await evaluate(`S.tiuOn=true;S.invulnUntil=0;S.nextMonsterMoveAt=1000;S.tiuChase={active:true,rooms:0,cooldownUntil:0};S.worldActors.TIU={room:'A',x:18.5,y:4.5,to:null,idle:0};`);
+  for(const [room,count]of [['B',1],['C',2]]){
+    await key('m','KeyM');await evaluate(`document.querySelector('#mapSvgWrap [data-room="${room}"]').click()`);
+    await waitFor(`S.playerRoom==='${room}' && TiuGame.canExplore()`,12000);
+    assert.equal(await evaluate('S.tiuChase.rooms'),count,'Wrong room-escape count');
+  }
+  assert(await evaluate(`S.tiuChase.active===false && S.log.some(e=>e.msg.includes('mất dấu'))`),'Two room transitions did not break pursuit');
+  await screenshot('world-tiu-two-room-escape');
+  await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(saved)})`);
+  await send('Page.reload');await waitFor(`typeof TiuGame!=='undefined'`);await evaluate(`document.querySelector('#continueBtn').click()`);await waitFor('TiuGame.canExplore()');
+  console.log('PASS: Shift/stamina/release, moving and paused NPCs, player portrait, TIU contact/battle and two actual room transitions breaking pursuit.');
+};

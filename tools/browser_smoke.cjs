@@ -73,6 +73,7 @@ async function run(){
   await screenshot('02-exploration');
   await require('./room_tiles_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
   await require('./exploration_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep,key});
+  await require('./menu_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep,key});
   const storyCount=await evaluate(`JSON.parse(localStorage.getItem('uit_savegame_v2')).story.history?.length||0`);
   await key('q','KeyQ');assert(await evaluate(`document.querySelector('#mgTitle').textContent.includes('NHẬT KÝ HÀNH TRÌNH')`));
   assert(await evaluate(`document.querySelectorAll('.journalLine').length>0`));
@@ -100,6 +101,9 @@ async function run(){
   // Tutorial keyboard context must not advance menus underneath.
   await evaluate(`TiuTutorial.start('basic',true)`);await sleep(750);await key('Enter');
   assert(await evaluate(`TiuTutorial.isActive()`));await key('Escape');await waitFor(`!TiuTutorial.isActive()`);
+  await require('./world_browser_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep});
+  await require('./npc_world_browser_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue});
+  await require('./npc_ambush_browser_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue});
   await require('./hp_talk_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep,finishDialogue});
   await require('./campaign_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue,output});
   await require('./escaped_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue});

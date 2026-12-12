@@ -4,9 +4,11 @@
   const $=id=>document.getElementById(id), game=window.TiuGame;
   const controls=$('mobileControls'), stick=$('mobileStick'), knob=$('mobileStickKnob');
   const interact=$('mobileInteract'), hint=$('mobileInteractHint');
+  const sprint=$('mobileSprint');
   const mobile=window.matchMedia('(any-pointer: coarse), (max-width: 900px)');
   let pointer=null, shown=false,lastTouch=null;
   function stop(){
+    game.touchSprint?.(false);
     game.touchMove(0,0); knob.style.transform='translate(0px,0px)';
     stick.classList.remove('held');
     const id=pointer; pointer=null;
@@ -36,6 +38,7 @@
   window.addEventListener('resize',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   interact.onclick=()=>{stop();game.interact();};
+  if(sprint)sprint.onclick=()=>{if(game.touchState().canMove)game.touchSprint(!game.touchState().sprint);};
   const actions={map:()=>game.openMap(),bag:()=>$('bagBtn').click(),talent:()=>$('talentBtn').click(),journal:()=>$('journalBtn').click(),pause:()=>game.pause()};
   controls.querySelectorAll('[data-mobile-action]').forEach(button=>{
     button.onclick=()=>{if(!game.canExplore())return;stop();closePanels();actions[button.dataset.mobileAction]();};
@@ -73,6 +76,11 @@
     shown=visible;
     stick.setAttribute('aria-disabled',String(!state.canMove));
     interact.disabled=!state.canMove||!state.interaction;
+    if(sprint){
+      sprint.disabled=!state.canMove||state.stamina<=0;
+      sprint.setAttribute('aria-pressed',String(!!state.sprint));
+      sprint.textContent=state.sprint?'Chạy ×2':'Chạy';
+    }
     const label=state.interaction||'Đến gần vật thể để tương tác';
     if(hint.textContent!==label)hint.textContent=label;
     interact.setAttribute('aria-label',state.interaction||'Tương tác');

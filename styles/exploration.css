@@ -1,5 +1,9 @@
 /* Exploration prioritizes the room; secondary information lives in optional panels. */
 :root{--explore-hud-height:64px;--explore-rail:0px;}
+.mobileActionRow{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:6px;}
+#mobileSprint{border:1px solid #68755a;border-radius:6px;background:#232e25;color:#d1dfc0;font:700 12px Roboto,sans-serif;touch-action:manipulation;}
+#mobileSprint[aria-pressed="true"]{border-color:#e2be78;background:#4d3c21;color:#ffe2a5;}
+#mobileSprint:disabled{opacity:.4;}
 #app{height:100dvh;min-height:0;border-width:4px;box-shadow:none;}
 #app::before,#app::after{display:none;}
 #hud{flex-wrap:nowrap;flex-shrink:0;gap:16px;min-height:64px;padding:10px 16px;background:#121820;border:0;border-bottom:1px solid #303741;box-shadow:none;}

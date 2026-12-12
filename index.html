@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="styles/style.css">
 <link rel="stylesheet" href="styles/exploration.css">
 <link rel="stylesheet" href="styles/battle.css">
+<link rel="stylesheet" href="styles/menus.css">
 </head>
 <body>
 <div id="app">
@@ -70,7 +71,7 @@
           <button id="resolveBtn">⚠ XỬ LÝ SỰ CỐ</button>
         </div>
         <div id="actionInner">
-          <nav id="controlHints" aria-label="Điều khiển"><span><kbd>WASD</kbd> Di chuyển</span><span><kbd>E</kbd> Tương tác</span><span><kbd>M</kbd> Bản đồ</span><span><kbd>Q</kbd> Nhật ký</span></nav>
+          <nav id="controlHints" aria-label="Điều khiển"><span><kbd>WASD</kbd> Di chuyển</span><span><kbd>Shift</kbd> Chạy · ×2 thể lực</span><span><kbd>E</kbd> Tương tác</span><span><kbd>M</kbd> Bản đồ</span><span><kbd>Q</kbd> Nhật ký</span></nav>
           <div id="roomDesc"></div>
           <div id="actionButtons"></div>
           <div id="invRow"></div>
@@ -111,7 +112,7 @@
     <span id="mobileStickKnob" aria-hidden="true"></span>
   </div>
   <div id="mobileActions">
-    <button id="mobileInteract" type="button">Tương tác</button>
+    <div class="mobileActionRow"><button id="mobileInteract" type="button">Tương tác</button><button id="mobileSprint" type="button" aria-pressed="false" title="Chạy nhanh · tốn ×2 thể lực">Chạy</button></div>
     <span id="mobileInteractHint">Đến gần vật thể để tương tác</span>
     <div id="mobilePanelButtons"><span id="mobileTiuTrace"></span></div>
   </div>
@@ -173,8 +174,8 @@
     <div id="vnSpeaker">—</div>
     <div id="vnText"></div>
     <div id="vnFooter">
-      <span id="vnHint">Enter / Space / J: tiếp tục · Ctrl: tua đến lựa chọn</span>
-      <button class="btn" id="vnSkipBtn" type="button">TUA ĐẾN LỰA CHỌN</button>
+      <span id="vnHint">Enter / Space / J: tiếp tục · Ctrl: tua</span>
+      <button class="btn" id="vnSkipBtn" type="button">TUA</button>
       <button class="btn primary" id="vnNextBtn">TIẾP TỤC ▶</button>
     </div>
   </div>
@@ -208,7 +209,7 @@
     <div id="mgTitle"></div>
     <div id="mgTimer"></div>
     <div id="mgBody"></div>
-    <div id="mgFooter" style="margin-top:14px;"></div>
+    <div id="mgFooter"></div>
   </div>
 </div>
 
@@ -255,8 +256,10 @@
 
 <script src="src/dialogue.js"></script>
 <script src="src/map.js"></script>
+<script src="src/world_actors.js"></script>
 <script src="src/rpg_core.js"></script>
 <script src="src/rpg_combat.js"></script>
+<script src="src/npc_world.js"></script>
 <script src="src/battle_auto.js"></script>
 <script src="src/battle_fx.js"></script>
 <script src="src/save_store.js"></script>

@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
 
 test('touch and keyboard movement share collision checks and normalize diagonal speed',()=>{
-  const TD={x:0,y:0,keys:{},touch:{x:1,y:1}},ctx={TD,TD_SPEED:4.4,tdCollides:()=>false,Math};
+  const TD={x:0,y:0,keys:{},touch:{x:1,y:1}},ctx={TD,S:{stamina:100},TD_SPEED:4.4,TD_SPRINT_MULT:1.65,TD_STAMINA_PER_TILE:.6,tdCollides:()=>false,Math};
   vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function tdUpdate('),source.indexOf('function tdInteract()')),ctx);
   ctx.tdUpdate({},1);assert(Math.abs(Math.hypot(TD.x,TD.y)-4.4)<1e-9);
   TD.x=TD.y=0;TD.touch={x:.5,y:0};ctx.tdUpdate({},1);assert.equal(TD.x,2.2);

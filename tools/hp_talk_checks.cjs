@@ -4,7 +4,7 @@ module.exports = async function({evaluate,key,waitFor,screenshot,send,sleep,fini
   const fixture = JSON.parse(saved);
   const spot = await evaluate(`(()=>{const m=TD_MAPS.A,free=[];let npc;for(let y=0;y<m.tiles.length;y++)for(let x=0;x<m.tiles[y].length;x++){if(m.tiles[y][x]===2&&!npc)npc=[x,y];if(m.tiles[y][x]===0)free.push([x,y]);}free.sort((a,b)=>Math.hypot(a[0]-m.tiles[0].length/2,a[1]-m.tiles.length/2)-Math.hypot(b[0]-m.tiles[0].length/2,b[1]-m.tiles.length/2));npc=npc||free[2];return free.find(p=>Math.hypot(p[0]-npc[0],p[1]-npc[1])<=1.4).map(v=>v+.5);})()`);
   assert(spot,'Missing NPC interaction square');
-  Object.assign(fixture.state,{playerRoom:'A',tdRoom:'A',tdX:spot[0],tdY:spot[1],tiuOn:false,guardians:{},activeEvents:{},scavenge:{},npcRoom:{WIBU:'A',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'}});
+  Object.assign(fixture.state,{playerRoom:'A',tdRoom:'A',tdX:spot[0],tdY:spot[1],worldActors:{},tiuOn:false,guardians:{},activeEvents:{},scavenge:{},npcRoom:{WIBU:'A',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'}});
   await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(JSON.stringify(fixture))})`);
   await send('Page.reload');await waitFor(`document.readyState==='complete' && typeof TiuGame!=='undefined' && !document.querySelector('#titleScreen').classList.contains('hidden')`);
   // Capture the public engine and renderer; the game's private UI stays private.
@@ -79,6 +79,16 @@ module.exports = async function({evaluate,key,waitFor,screenshot,send,sleep,fini
   assert(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),'Talk menu overflows on mobile');
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await require('./battle_menu_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep});
+  // Ending combat clears the live Auto indicator, but preserves the player's choice.
+  assert(await evaluate(`(()=>{const p=JSON.parse(localStorage.getItem('tiu_preferences'));return p.battleAuto===true && p.battleFast===true;})()`),'Battle cleanup erased combat preferences');
+  await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(JSON.stringify(fixture))})`);
+  await send('Page.reload');await waitFor(`typeof TiuGame!=='undefined' && !document.querySelector('#titleScreen').classList.contains('hidden')`);
+  await evaluate(`document.querySelector('#continueBtn').click()`);await waitFor('TiuGame.canExplore()');await sleep(150);
+  await key('e','KeyE');await waitFor(`!document.querySelector('#mgModal').classList.contains('hidden')`);
+  await key('2','Digit2');await key('Enter');await finishDialogue();await waitFor('isBattleActive()');
+  assert(await evaluate(`['#pkAuto','#pkFast'].every(s=>document.querySelector(s).getAttribute('aria-pressed')==='true')`),'Reload/new combat did not restore Auto and Fast');
+  await evaluate(`document.querySelector('#pkAuto').click();document.querySelector('#pkFast').click()`);
+  assert(await evaluate(`(()=>{const p=JSON.parse(localStorage.getItem('tiu_preferences'));return p.battleAuto===false && p.battleFast===false;})()`),'Turning combat preferences off was not saved');
   await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(saved)})`);
   await send('Page.reload');await waitFor(`document.readyState==='complete' && typeof TiuGame!=='undefined' && !document.querySelector('#titleScreen').classList.contains('hidden')`);
   await evaluate(`document.querySelector('#continueBtn').click()`);await waitFor(`TiuGame.canExplore()`);

@@ -128,14 +128,43 @@ test('Trọng promise forbids ultimates and Linh requires two subsequent rounds'
   f=fixture();pledge(f,'LINH');act(f.B,{type:'attack',target:f.e.uid});end(f.B);assert.equal(f.foe.trust,0);
   f=fixture();pledge(f,'LINH');act(f.B,{type:'attack',target:f.e.uid});act(f.B,{type:'attack',target:f.e.uid});end(f.B);assert.equal(f.foe.trust,1);
 });
-test('small talk and repeated dialogue cannot farm trust; old progress remains intact',()=>{
+test('positive dialogue builds trust once per conversation, including the first; saved progress prevents replay rewards',()=>{
   const {foe}=fixture();for(let i=0;i<10;i++)RPG.talk(foe);assert.equal(foe.trust,0);
-  assert.equal(RPG.dialogueTrust(foe,{trust:1},3),0);
+  assert.equal(RPG.dialogueTrust(foe,{trust:1},0),0);
+  assert.equal(RPG.dialogueTrust(foe,{trust:1},1),1);
   assert.equal(RPG.dialogueTrust(foe,{trust:1,flag:'heard'},1),0);
-  assert.equal(RPG.dialogueTrust(foe,{trust:1,set:{promised_WIBU:true}},4),0);
-  assert.equal(RPG.dialogueTrust(foe,{trust:1,flag:'heard'},2),1);
-  assert.equal(RPG.dialogueTrust(foe,{trust:1,flag:'heard_again'},3),0);
-  foe.trust=3;RPG.load(RPG.serialize());assert.equal(RPG.get('WIBU').trust,3);
+  assert.equal(RPG.dialogueTrust(foe,{trust:1,flag:'heard_again'},2),1);
+  assert.equal(RPG.dialogueTrust(foe,{trust:1,set:{promised_WIBU:true}},3),1);
+  RPG.load(RPG.serialize());const reloaded=RPG.get('WIBU');assert.equal(reloaded.trust,3);
+  assert.equal(RPG.dialogueTrust(reloaded,{trust:-1},3),-1);
+  assert.equal(RPG.dialogueTrust(reloaded,{trust:1},3),0);
+  assert.equal(RPG.dialogueTrust(reloaded,{trust:1},4),1);
+});
+test('winning a challenge loses exactly one trust, never earns promise bonuses, and settles only once',()=>{
+  let f=fixture('fighter',{challenge:true});f.foe.trust=3;pledge(f);act(f.B,{type:'defend'});act(f.B,{type:'defend'});f.u.hp=Math.floor(f.u.maxHp*.3);
+  const result=end(f.B);assert.equal(f.foe.trust,2);assert(result.relationships.some(s=>s.includes('−1')));assert(!f.foe.trustRewards?.battlePromise);
+  assert.equal(Combat.settle(f.B),null);assert.equal(f.foe.trust,2);
+  f=fixture('fighter',{challenge:true});f.foe.trust=2;end(f.B,'E');assert.equal(f.foe.trust,2);
+  f=fixture('fighter',{challenge:true});f.foe.trust=0;end(f.B);assert.equal(f.foe.trust,0);
+});
+test('legacy NPC trust survives migration and an already rewarded conversation cannot pay again',()=>{
+  const {foe}=fixture();foe.trust=1;foe.trustRewards={understanding:true};
+  const saved=RPG.serialize();delete saved.fighters.WIBU.dialogueTrustStages;
+  RPG.load(saved);const npc=RPG.get('WIBU');assert.equal(npc.trust,1);assert(npc.dialogueTrustStages['2']);
+  assert.equal(RPG.dialogueTrust(npc,{trust:1},2),0);assert.equal(RPG.dialogueTrust(npc,{trust:1},3),1);
+  const rpg=RPG.serialize(),state={chapter:1,night:1,playerRoom:'A',gameMinutes:20,log:[],activeEvents:{},scavenge:{},npcRoom:{},talked:{},duelDone:{},scouted:{},traps:{},npcDebuff:{}};
+  assert(Saves.valid({v:2,savedAt:1,state,rpg}));
+  rpg.fighters.WIBU.dialogueTrustStages['0']=true;assert.equal(Saves.valid({v:2,savedAt:1,state,rpg}),false);
+});
+test('a player sneak attack weakens the enemy for two turns and never stuns the player',()=>{
+  RPG.init({playerClass:'fighter'});const me=RPG.player(),foe=RPG.get('WIBU');
+  foe.statsOverride={hp:100,atk:40,def:20,spd:1};foe.maxHp=100;foe.hp=80;
+  const B=Combat.create({allies:[me],enemies:[foe],playerSneak:true,rng:()=>.99}),enemy=B.units[1];
+  assert.equal(enemy.hp,60);assert.equal(enemy.maxHp,100);assert.equal(foe.hp,80);
+  assert.equal(Combat.eff(enemy,'atk'),30);assert.equal(Combat.eff(enemy,'def'),15);assert(!B.playerUnit.st.stun);
+  act(B,{type:'defend'});assert.equal(Combat.eff(enemy,'atk'),30);
+  act(B,{type:'defend'});assert.equal(Combat.eff(enemy,'atk'),40);assert.equal(Combat.eff(enemy,'def'),20);
+  assert(!Combat.dialogue(B)?.choices.some(c=>c.id==='promise'));
 });
 
 // Execute the production QTE with a deterministic clock and minimal DOM, covering
