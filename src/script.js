@@ -861,11 +861,8 @@ function refreshHud(){
   if(st){
     st.style.display = '';
     const lab = st.querySelector('.hud-label');
-    if(lab) lab.textContent = 'HP '+me.hp+'/'+me.maxHp;
     const fill = $('staminaFill');
-    const hpPct = Math.round(me.hp/Math.max(1,me.maxHp)*100);
-    fill.style.width = hpPct+'%';
-    fill.style.background = hpPct>50 ? 'linear-gradient(90deg,#2e9e4f,#6fe89a)' : (hpPct>20 ? 'linear-gradient(90deg,#b58a1e,#f0c040)' : 'linear-gradient(90deg,#a02020,#e04040)');
+    HealthBars.update(fill, me.hp, me.maxHp, { label:lab, format:(hp,max)=>'HP '+hp+'/'+max, shakeTarget:st, shake:SETTINGS.shake });
   }
 
   const en = $('energyOuter');
@@ -1982,7 +1979,6 @@ function unitLook(u){
   const m = NPC_META[u.f.id];
   return { glyph: m ? m.avatarText : RPG.CLASSES[u.f.classId].icon, bg: m ? m.avatarBg : '#555', meta: m };
 }
-function hpClass(p){ return p>50 ? '' : (p>20 ? 'mid' : 'low'); }
 
 /* ---- Cấp độ đối thủ mỗi lần chạm trán: 50% cao hơn (+1/+2), 25% ngang, 25% thấp hơn (-1/-2) ---- */
 function rollOpponentLevel(myLv){
@@ -2168,8 +2164,9 @@ function pkRenderLp(){
     el.querySelector('.lpNum').textContent = `${cur.toLocaleString('vi-VN')}/${max.toLocaleString('vi-VN')} · ${pct}%`;
     el.setAttribute('aria-label', `${side==='A'?'Phe ta':'Phe địch'}: ${cur} trên ${max} HP, ${pct}%`);
     const bar = el.querySelector('.lpBar i');
-    bar.style.width = pct+'%';
-    bar.className = hpClass(pct);
+    HealthBars.update(bar, cur, max, { label:el.querySelector('.lpNum'),
+      format:(hp,m)=>`${hp.toLocaleString('vi-VN')}/${m.toLocaleString('vi-VN')} · ${Math.round(hp/m*100)}%`,
+      name:side==='A'?'HP phe ta':'HP phe địch', shakeTarget:el, shake:SETTINGS.shake });
   });
 }
 function pkActive(uid){
@@ -2180,13 +2177,11 @@ function updateUnitView(u){
   const bt = BATTLE, box = bt.boxes[u.uid], spr = bt.sprites[u.uid];
   if(!box) return;
   const hp = Math.max(0, bt.disp[u.uid] != null ? bt.disp[u.uid] : u.hp);
-  const p = Math.round(hp/Math.max(1,u.maxHp)*100);
   const fill = box.querySelector('.pkHpFill');
-  fill.style.width = p+'%';
-  fill.className = 'pkHpFill '+hpClass(p);
+  HealthBars.update(fill, hp, u.maxHp, { label:box.querySelector('.pkNum'),
+    name:'HP '+u.name, shakeTarget:box.querySelector('.pkHpRow'), shake:SETTINGS.shake });
   const lv = box.querySelector('.pkLv');
   if(lv) lv.textContent = u.isSummon ? '' : 'Lv'+u.f.level;
-  box.querySelector('.pkNum').textContent = `${hp}/${u.maxHp}`;
   const rf = box.querySelector('.pkRageFill');
   if(rf) rf.style.width = Math.round(u.rage/RPG.CFG.RAGE_MAX*100)+'%';
   const sf = box.querySelector('.pkSpFill');
@@ -2320,7 +2315,7 @@ function applyEventFx(ev){
     }
   } else if(ev.type==='damage'){
     if(D[ev.dst] != null) D[ev.dst] = Math.max(0, D[ev.dst] - ev.amount);
-    sprFx(ev.dst, 'hit', 520);
+    if(SETTINGS.shake) sprFx(ev.dst, 'hit', 520);
     const impact=ev.element==='slash'?(ev.ultimate?'combat/slash_x':'combat/slash'):
       ({fire:'magic/fire_hit_side',ice:'magic/ice_hit_side',thunder:'magic/lightning_side',poison:'status/poison',void:'combat/explosion_side'}[ev.element]||'combat/hit_side');
     const from=ev.src&&bt.sprites[ev.src],to=bt.sprites[ev.dst];
@@ -2413,13 +2408,14 @@ function battleNextRound(){
   $('battleTurnNum').textContent = B.round;
   BATTLE.pending = info.pending.slice();
   snapDisp(); renderBattle();
-  battleDialogue();
+  battlePromptNext();
 }
-function battleDialogue(){
+function battleDialogue(uid){
   const bt = BATTLE;
   if(!bt || bt.closed) return;
+  uid = uid || bt.pending[0];
   const scene = RPGCombat.dialogue(bt.B);
-  if(!scene){ battlePromptNext(); return; }
+  if(!scene){ showBattleMenu(uid); return; }
   pkActive(null);
   pkPrompt(scene.name+' — “'+scene.text+'”');
   pkMenuSet('dialogue', scene.choices.map(c=>({
@@ -2429,9 +2425,9 @@ function battleDialogue(){
       const result = RPGCombat.chooseDialogue(bt.B, scene.uid, c.id);
       if(!result.ok) return;
       renderBattle();
-      battlePromptNext();
+      showBattleMenu(uid);
     }
-  })));
+  })).concat([{ label:'◀ Quay lại', cls:'fgoBack', hint:'Chưa chọn lời đáp. Bạn có thể nói chuyện ở lượt sau.', onClick:()=>showBattleMenu(uid) }]));
 }
 function battlePromptNext(){
   if(!BATTLE.pending.length){ battleResolve(); return; }
@@ -2452,6 +2448,7 @@ function elMatchTag(t, el){   // gắn nhãn khi chọn mục tiêu: hệ đòn 
 function showBattleMenu(uid){
   const B = BATTLE.B, u = RPGCombat.unit(B, uid), op = RPGCombat.options(B, u);
   const ult = op.ultimate;
+  const scene = u === B.playerUnit ? RPGCombat.dialogue(B) : null;
   const signs = B.units.filter(x=>x.side==='E' && x.alive && !x.isSummon).map(x=>{
     const a = x.action;
     if(!a){
@@ -2477,7 +2474,10 @@ function showBattleMenu(uid){
     { label:'TÚI ĐỒ', cls:'fgoSmall', icon:'🎒', hint:'Dùng vật phẩm trong túi.', disabled:!op.items.length, onClick:()=>showBagMenu(uid) },
     { label:'PHÒNG THỦ', cls:'fgoSmall', icon:'🛡️', hint:'Hồi +'+RPG.CFG.SP_ON_DEFEND+' Thể Lực. Giảm 50% sát thương và +'+10+' Nộ khi bị đánh. Nếu địch tung ULTIMATE lượt này: giảm 70% và +25 Nộ ("Đỡ đúng lúc"). Để ý dấu hiệu "Nộ đầy" của địch!', onClick:()=>commit(uid,{type:'defend'}) },
     { label:'ULTIMATE', cls:'ult fgoNP', icon:'✦', sub:(ult.el?RPG.ELEMENTS[ult.el].icon+' ':'')+ult.rage+'/'+ult.rageMax+' Nộ', hint:ult.name+': '+ult.desc+(ult.el?' (Hệ '+RPG.elementLabel(ult.el)+')':''), disabled:!ult.ready,
-      onClick:()=>castWithQte(uid,'ultimate',ult) }
+      onClick:()=>castWithQte(uid,'ultimate',ult) },
+    { label:'NÓI CHUYỆN', cls:'fgoTalk', icon:'💬', sub:scene ? 'Có hội thoại' : 'Chưa có',
+      hint:scene ? 'Nói chuyện với '+scene.name+'. Tùy chọn, không tốn lượt. Cam kết có thể tăng Tin tưởng khi giữ lời và thắng trận.' : 'Hội thoại mở từ lượt 2 hoặc khi đối thủ còn tối đa 50% HP. Mỗi đối thủ một lần, tối đa hai đối thủ mỗi trận.',
+      disabled:!scene, onClick:()=>battleDialogue(uid) }
   ]);
 }
 function showFightMenu(uid){

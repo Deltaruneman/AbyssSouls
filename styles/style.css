@@ -755,10 +755,7 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 .pkHpLbl,.pkMini{width:2em;font-size:.8em;font-weight:600;color:var(--dim);letter-spacing:.05em;}
 .pkTrack{flex:1;height:.6em;background:rgba(255,255,255,.14);overflow:hidden;}
 .pkTrack.thin{height:.35em;}
-.pkHpFill{height:100%;width:100%;background:#e9ecf2;transition:width .7s ease-out,background .3s;}
-.pkHpFill.mid{background:#e2b65c;}
-.pkHpFill.low{background:#d9534f;}
-.duelCard.enemy .pkHpFill,.duelCard.enemy .pkHpFill.mid,.duelCard.enemy .pkHpFill.low,.duelCard.ally:not(.summon) .pkHpFill,.duelCard.ally:not(.summon) .pkHpFill.mid,.duelCard.ally:not(.summon) .pkHpFill.low{background:var(--foe);}
+.pkHpFill{height:100%;width:100%;background:#51d38b;}
 .pkRageFill{height:100%;width:0;background:var(--accent);transition:width .4s;}
 .pkExpFill{height:100%;width:0;background:#7aa2e0;transition:width .6s;}
 .pkPct{min-width:2.4em;text-align:right;font-size:.8em;font-weight:600;color:var(--dim);}
@@ -784,10 +781,16 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 .lpName{font-size:14px;font-weight:600;letter-spacing:.5px;color:var(--dim);text-transform:uppercase;}
 .lpNum{font-size:26px;font-weight:700;}
 .lpBar{height:5px;margin-top:4px;background:rgba(255,255,255,.14);}
-.lpBar i{display:block;height:100%;background:#e9ecf2;transition:width .7s ease-out;}
-.lpBar i.mid{background:#e2b65c;}
-.lpBar i.low{background:#d9534f;}
-#pkEnemyInfo .lpBar i,#pkAllyInfo .lpBar i{background:var(--foe);}
+.lpBar i{display:block;height:100%;background:#51d38b;}
+
+/* HP: foreground eases, the warm trail drains behind each hit. */
+.hpTrack{position:relative;isolation:isolate;overflow:hidden;}
+.hpTrack .hpFront{position:relative;z-index:1;transition:none!important;}
+.hpTrack .hpTrail{position:absolute;inset:0 auto 0 0;z-index:0;height:100%;background:#ffd3a0;pointer-events:none;}
+.hpHit{animation:hpHit .42s ease-out;}
+.hpHealing{animation:hpHealing .85s ease-out;}
+@keyframes hpHit{0%,100%{translate:0}18%{translate:-4px 0}38%{translate:4px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+@keyframes hpHealing{0%,100%{filter:none}45%{filter:drop-shadow(0 0 5px #51d38b) brightness(1.3)}}
 
 /* Persistent player portrait beside combat HP, so the player card is easy to identify. */
 #playerBattlePoster{position:absolute;z-index:4;left:10px;bottom:65px;display:flex;align-items:center;gap:10px;width:min(255px,32vw);padding:7px 10px;background:rgba(14,18,26,.9);border:1px solid rgba(255,255,255,.26);border-left:3px solid var(--foe);box-shadow:0 4px 12px rgba(0,0,0,.5);pointer-events:none;}
@@ -837,6 +840,9 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 .pkBtnLbl{flex:1;font-weight:600;}
 .pkBtnSub{font-size:13px;color:var(--dim);text-align:right;}
 .fgoNP:not(:disabled) .pkBtnLbl{color:var(--accent);}
+.fgoTalk:not(:disabled) .pkBtnLbl{color:#8de0b6;}
+#pkMenu[data-mode="dialogue"] .pkBtn:not(.fgoBack){flex-wrap:wrap;}
+#pkMenu[data-mode="dialogue"] .pkBtnSub{flex-basis:100%;text-align:left;line-height:1.5;}
 .fgoBack{color:var(--dim);}
 #pkMenu:not(:empty)::after{content:'↑↓ chọn · Enter xác nhận · Esc quay lại';display:block;padding:6px 14px;font-size:12px;letter-spacing:.5px;color:var(--dim);border-top:1px solid rgba(255,255,255,.08);}
 #pkMenu[data-mode="main"]:not(:empty)::after{content:'↑↓ chọn · Enter xác nhận';}

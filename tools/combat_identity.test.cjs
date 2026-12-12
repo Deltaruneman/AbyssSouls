@@ -198,8 +198,9 @@ test('skip executes damaging ultimate at deterministic 70% instead of failing qu
 });
 function uiHarness(f,names){
   const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
-  const ctx={RPG,RPGCombat:Combat,BATTLE:{B:f.B,closed:false},QTE_COUNT:{},ARROW_GLYPHS:{ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'},
+  const ctx={RPG,RPGCombat:Combat,BATTLE:{B:f.B,closed:false,pending:[f.u.uid]},QTE_COUNT:{},ARROW_GLYPHS:{ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'},
     TARGET_LABEL:{},pkPrompt(){},pkActive(){},renderBattle(){},battlePromptNext(){ctx.advanced=true;},
+    showBattleMenu:uid=>{ctx.returned=uid;},
     pkMenuSet:(mode,items)=>{ctx.mode=mode;ctx.items=items;},
     pickTarget:(u,kind,cb)=>cb(f.e.uid),commit:(uid,action)=>{ctx.action=action;},
     runArrowQte:opts=>{ctx.qte=opts;},$:()=>({innerHTML:''})};
@@ -215,7 +216,25 @@ test('production UI exposes attack style and applies dialogue before returning t
   ctx.showFightMenu(f.u.uid);assert.equal(ctx.mode,'fight');
   ctx.items.find(i=>i.label==='Trọng kích').onClick();assert.equal(ctx.action.style,'heavy');
   f.B.round=2;ctx.battleDialogue();assert.equal(ctx.mode,'dialogue');
-  ctx.items.find(i=>i.label==='Cam kết đấu công bằng').onClick();assert.equal(ctx.advanced,true);assert.equal(f.B.promises.length,1);
+  ctx.items.find(i=>i.label==='Cam kết đấu công bằng').onClick();assert.equal(ctx.returned,f.u.uid);assert.equal(f.B.promises.length,1);
+});
+
+test('talk is optional: rounds show commands and backing out preserves the dialogue and action',()=>{
+  const f=fixture();f.B.round=1;
+  const ctx=uiHarness(f,['battleNextRound','elAffinityText','showBattleMenu','battleDialogue']);
+  ctx.$=()=>({textContent:''});ctx.snapDisp=()=>{};
+  ctx.battleNextRound();assert.equal(ctx.advanced,true);assert.equal(f.B.round,2);
+  ctx.showBattleMenu(f.u.uid);assert.equal(ctx.mode,'main');
+  const talk=ctx.items.find(i=>i.label==='NÓI CHUYỆN');assert.equal(talk.disabled,false);
+  talk.onClick();assert.equal(ctx.mode,'dialogue');
+  ctx.items.find(i=>i.cls==='fgoBack').onClick();assert.equal(ctx.mode,'main');
+  assert.equal(Object.keys(f.B.dialogues).length,0);assert.equal(f.B.promises.length,0);
+  assert.equal(ctx.BATTLE.pending[0],f.u.uid);assert.equal(ctx.action,undefined);
+  ctx.items.find(i=>i.label==='NÓI CHUYỆN').onClick();
+  ctx.items.find(i=>i.label==='Cam kết đấu công bằng').onClick();
+  assert.equal(ctx.mode,'main');assert.equal(f.B.promises.length,1);
+  assert.equal(ctx.items.find(i=>i.label==='NÓI CHUYỆN').disabled,true);
+  assert.equal(ctx.BATTLE.pending[0],f.u.uid);
 });
 test('production ultimate UI selects class rhythm only outside excluded bosses',()=>{
   for(const excluded of [false,true]){

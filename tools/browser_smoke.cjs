@@ -5,8 +5,17 @@ const root=path.resolve(__dirname,'..');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const output=fs.mkdtempSync(path.join(os.tmpdir(),'tiu-smoke-'));
 let browser,server,ws,seq=0; const pending=new Map(),errors=[],requests=[];
-function send(method,params={}){
-  return new Promise((resolve,reject)=>{const id=++seq; const timer=setTimeout(()=>{pending.delete(id);reject(new Error('CDP timeout: '+method));},15000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));});
+async function send(method,params={}){
+  // A reload acknowledgement precedes navigation. Wait for the new document so
+  // fixtures never attach hooks to the previous page's globals.
+  const loaded=method==='Page.reload'?new Promise((resolve,reject)=>{
+    const onLoad=ev=>{if(JSON.parse(ev.data).method==='Page.loadEventFired'){clearTimeout(timer);ws.removeEventListener('message',onLoad);resolve();}};
+    const timer=setTimeout(()=>{ws.removeEventListener('message',onLoad);reject(new Error('Reload did not finish'));},15000);
+    ws.addEventListener('message',onLoad);
+  }):null;
+  const result=await new Promise((resolve,reject)=>{const id=++seq; const timer=setTimeout(()=>{pending.delete(id);reject(new Error('CDP timeout: '+method));},15000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));});
+  if(loaded)await loaded;
+  return result;
 }
 async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;}
 async function waitFor(expression,timeout=10000){const start=Date.now();while(Date.now()-start<timeout){if(await evaluate(expression))return;await sleep(60);}throw new Error('Timed out: '+expression);}
@@ -84,6 +93,7 @@ async function run(){
   // Tutorial keyboard context must not advance menus underneath.
   await evaluate(`TiuTutorial.start('basic',true)`);await sleep(750);await key('Enter');
   assert(await evaluate(`TiuTutorial.isActive()`));await key('Escape');await waitFor(`!TiuTutorial.isActive()`);
+  await require('./hp_talk_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep,finishDialogue});
   await require('./campaign_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue,output});
   await require('./escaped_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue});
   // Narrow and short viewport captures for layout review.
