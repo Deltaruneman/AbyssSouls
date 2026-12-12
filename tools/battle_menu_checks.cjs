@@ -1,0 +1,46 @@
+const assert=require('node:assert/strict');
+module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
+ const main=`document.querySelector('#pkMenu').dataset.mode==='main' && !!document.querySelector('#pkMenu button')`;
+ await waitFor(main);
+ await evaluate(`RPGCombat.setRng(()=>.99)`); // Keep the assassin's random execute out of the long-lived UI fixture.
+ assert(await evaluate(`document.querySelector('.duelCard.player .dcSide').textContent==='BẠN' && !!document.querySelector('.duelCard.enemy .intentMove').textContent && !document.querySelector('#pkEnemyInfo,#pkAllyInfo,#playerBattlePoster,.pkExpFill')`));
+ assert(await evaluate(`!document.querySelector('#pkMenu .pkDetail').hidden && !!document.querySelector('#pkMenu svg')`));
+ const start=await evaluate('testBattle.round');
+ await evaluate(`document.querySelector('#pkAuto').click();document.querySelector('#pkAuto').click()`);await sleep(800);
+ assert.equal(await evaluate('testBattle.round'),start,'Cancelled Auto submitted a command');
+ await evaluate(`document.querySelector('#pkAuto').click();document.querySelector('#pkMenu .fgoAtk').click()`);await sleep(800);
+ assert(await evaluate(`document.querySelector('#pkAuto').getAttribute('aria-pressed')==='false' && document.querySelector('#pkMenu').dataset.mode==='fight' && !testBattle.playerUnit.action`),'Manual command failed to reclaim control');
+ await key('Escape');await waitFor(main);
+ for(const [name,width,height]of [['desktop',1440,900],['large',2560,1440],['portrait',390,844],['small',320,568],['landscape',844,390],['tablet',1024,768]]){
+  await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1100});await sleep(100);
+  const layout=await evaluate(`(()=>{const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height};};return {menu:rect(document.querySelector('#pkMenu')),auto:rect(document.querySelector('#pkAuto')),player:rect(document.querySelector('.duelCard.player')),enemy:rect(document.querySelector('.duelCard.enemy'))};})()`);
+  for(const [part,r]of Object.entries(layout)){assert(r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1,name+' clips '+part+': '+JSON.stringify(r));}
+  assert(layout.player.right<=layout.menu.x+1||layout.player.bottom<=layout.menu.y+1,name+' menu covers player');
+  assert(layout.enemy.right<=layout.menu.x+1||layout.enemy.bottom<=layout.menu.y+1,name+' menu covers enemy');
+  await screenshot('battle-menu-'+name);
+ }
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await evaluate(`testBattle.playerUnit.hp=testBattle.playerUnit.maxHp;testBattle.playerUnit.st={};window.autoItems=JSON.stringify(testBattle.playerUnit.f.items);window.autoRound=testBattle.round;document.querySelector('#pkAuto').click()`);
+ await waitFor(`testBattle.round>=autoRound+2`,25000);
+ await evaluate(`document.querySelector('#pkAuto').click()`);await waitFor(main,15000);
+ const stopped=await evaluate('testBattle.round');await sleep(900);
+ assert.equal(await evaluate('testBattle.round'),stopped,'Auto continued after being stopped');
+ assert(await evaluate(`JSON.stringify(testBattle.playerUnit.f.items)===autoItems && document.querySelector('#pkAuto').getAttribute('aria-pressed')==='false'`));
+ await key('r','KeyR');await key('r','KeyR');await sleep(800);assert.equal(await evaluate('testBattle.round'),stopped,'R toggle leaked a timer');
+ await evaluate(`testBattle.playerUnit.f.level=8;testBattle.playerUnit.rage=100;window.originalAutoSubmit=RPGCombat.submit;RPGCombat.submit=function(B,uid,a){if(B===testBattle&&uid===B.playerUnit.uid)window.autoSubmitted={...a};return originalAutoSubmit(B,uid,a);};document.querySelector('#pkMenu .fgoAtk').click()`);
+ await key('Escape');await evaluate(`document.querySelector('#pkMenu .fgoNP').click()`);
+ await waitFor(`!document.querySelector('#dodgeOverlay').classList.contains('hidden')`);
+ await evaluate(`document.querySelector('#pkAuto').click()`);
+ await waitFor(`window.autoSubmitted && autoSubmitted.type==='ultimate'`);
+ assert(await evaluate('autoSubmitted.skipped && autoSubmitted.quality===.4'),'Auto QTE granted a free perfect');
+ await evaluate(`document.querySelector('#pkAuto').click()`);await waitFor(main,15000);
+ await evaluate(`testBattle.dodge=true;window.autoRound=testBattle.round;document.querySelector('#pkAuto').click()`);
+ await waitFor(`testBattle.round>=autoRound+1 && ${main}`,25000);
+ await evaluate(`document.querySelector('#pkAuto').click()`);
+ assert(await evaluate(`document.querySelector('#dodgeOverlay').classList.contains('hidden')`),'Auto stalled at a defensive QTE');
+ // End via a real submitted command, checking cleanup and settlement exactly once.
+ await evaluate(`testBattle.dodge=false;testBattle.playerUnit.base.atk=100000;testBattle.playerUnit.rage=0;testBattle.playerUnit.sp=100;RPG.getSkills(testBattle.playerUnit.f).forEach(s=>testBattle.playerUnit.cds[s.id]=99);testBattle.units.filter(u=>u.side==='E').forEach(u=>{u.hp=1;u.rage=0;u.action={type:'defend'};});window.autoSettles=0;window.autoSettle=RPGCombat.settle;RPGCombat.settle=function(B){if(B===testBattle)autoSettles++;return autoSettle(B);};document.querySelector('#pkAuto').click()`);
+ await waitFor(`document.querySelector('#battleOverlay').classList.contains('hidden')`,20000);
+ assert(await evaluate(`autoSettles===1 && document.querySelector('#pkAuto').getAttribute('aria-pressed')==='false' && !document.querySelector('#battleOverlay').classList.contains('auto-on')`),'Auto did not clean up after battle');
+ console.log('PASS: battle layout at six viewport sizes, native icons/hints, Auto toggle/cancel/manual override, multiple rounds, inventory preservation, Ultimate/defensive QTE, end-of-battle cleanup.');
+};

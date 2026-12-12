@@ -71,6 +71,7 @@ async function run(){
   assert.notEqual(await evaluate(`document.querySelector('#vnText').textContent`),initial,'Dialogue Enter/Space did not advance');
   await finishDialogue();await waitFor(`TiuGame.canExplore()`);
   await screenshot('02-exploration');
+  await require('./room_tiles_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
   const storyCount=await evaluate(`JSON.parse(localStorage.getItem('uit_savegame_v2')).story.history?.length||0`);
   await key('q','KeyQ');assert(await evaluate(`document.querySelector('#mgTitle').textContent.includes('NHẬT KÝ HÀNH TRÌNH')`));
   assert(await evaluate(`document.querySelectorAll('.journalLine').length>0`));

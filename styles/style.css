@@ -634,7 +634,7 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 .room-node{z-index:2;}
 /* ============== HƯỚNG DẪN (TUTORIAL) ============== */
 /* ============== TOP-DOWN (mỗi tòa là một khu vực đi lại được) ============== */
-#tdCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1;image-rendering:pixelated;}
+#tdCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1;image-rendering:auto;}
 #roomBanner.td-on{min-height:min(66vh,640px);background-image:none !important;background-color:#070707;filter:none;}
 #roomBanner.td-on::before,#roomBanner.td-on::after{display:none;}
 #roomBanner.td-on #tdCanvas{display:block;}

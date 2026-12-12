@@ -655,6 +655,8 @@ function kbSelect(btn, how){          // how: 'init' | 'key' | 'mouse'
   KB.cur = btn || null;
   if(!btn) return;
   btn.classList.add('kb');
+  const combatMenu = btn.closest && btn.closest('#pkMenu');
+  if(combatMenu && combatMenu._showHint) combatMenu._showHint(btn);
   if(btn._enterHover) btn._enterHover();
   if(how==='key'){ btn.focus({preventScroll:true}); btn.scrollIntoView({ block:'nearest' }); if(btn.onmouseenter) btn.onmouseenter(); }
   else if(how==='init' && btn.dataset.hover && btn.onmouseenter) btn.onmouseenter();
@@ -1965,10 +1967,9 @@ function startTiuBattle(){
   startBattle({ enemyIds:['TIU'], enemyFighters:[tiu], final:false, tiu:true });
 }
 
-/* ============== BATTLE UI — thẻ bài kiểu Master Duel (dùng RPGCombat) ==============
-   Bố cục: thanh HP đỏ của địch ở góc trên-trái, bảng TRẬN/ĐỊCH/LƯỢT ở góc trên-phải, địch đứng giữa sân,
-   phe mình là các thẻ nhân vật ở dưới-trái; dưới-phải là nút ATTACK tròn (CHIẾN ĐẤU) + thẻ ULTIMATE + TÚI ĐỒ/PHÒNG THỦ,
-   bấm CHIẾN ĐẤU sẽ xòe các lá bài lệnh (Tấn công / kỹ năng). Chọn mục tiêu bằng cách bấm thẳng vào địch.
+/* ============== BATTLE UI — thẻ nhân vật, lệnh và Auto (dùng RPGCombat) ==============
+   Hai phe đối đầu chéo; thẻ giữ chỉ số, hệ và ý định. Menu hỗ trợ chuột, phím và cảm ứng.
+   Auto gửi lệnh qua cùng submit/commit, không dùng vật phẩm/hội thoại; Ultimate dùng mức bỏ QTE.
    Trận thường tốn 40 phút, mini-boss 55 phút, The TIU 60 phút; HP được giữ lại sau trận. */
 const STATUS_ICON = { burn:'🔥', poison:'☠️', freeze:'❄️', paralyze:'⚡', stun:'💫', stealth:'👁️', immune:'🛡️', reflect:'🔁' };
 const STATUS_NAME = { burn:'Thiêu đốt', poison:'Trúng độc', freeze:'Đóng băng', paralyze:'Tê liệt', stun:'Choáng', stealth:'Ẩn thân', immune:'Miễn nhiễm', reflect:'Phản đòn' };
@@ -2041,7 +2042,8 @@ function startBattle(opts){
     const pu = B.units.find(x=>x.f===me);
     if(pu) pu.st.stun = { turns:1, fresh:false };
   }
-  BATTLE = { B, opts, gen:null, pending:[], closed:false, disp:{}, sprites:{}, boxes:{}, fast:false, say:null, sayTimer:null };
+  if(BATTLE) clearTimeout(BATTLE.autoTimer);
+  BATTLE = { B, opts, gen:null, pending:[], closed:false, disp:{}, sprites:{}, boxes:{}, fast:false, auto:false, autoTimer:null, say:null, sayTimer:null };
   B.units.forEach(u=>{ BATTLE.disp[u.uid] = u.hp; });
   S.paused = true;
   $('mgModal').classList.add('hidden');
@@ -2049,9 +2051,10 @@ function startBattle(opts){
   preloadBattleVfx();
   $('pkEnemySprites').innerHTML = ''; $('pkAllySprites').innerHTML = '';
   $('pkField').querySelectorAll('.pkVfx').forEach(node=>node.remove());
-  $('pkEnemyInfo').innerHTML = ''; $('pkAllyInfo').innerHTML = '';
   $('pkMenu').innerHTML = ''; $('pkText').textContent = '';
   $('pkFast').classList.remove('on');
+  $('pkFast').setAttribute('aria-pressed','false');
+  syncBattleAuto();
   $('pkBattleNo').textContent = opts.final ? 'CUỐI' : '1/1';
   const _pcs = (me.pieces||[]).map(k=>RPG.LAPEACE_PIECES[k]).filter(Boolean);
   $('pkSB').textContent = '✦ '+_pcs.map(p=>p.name.toUpperCase()).join(' · ');
@@ -2125,9 +2128,59 @@ $('pkFast').onclick = ()=>{
   if(!BATTLE) return;
   BATTLE.fast = !BATTLE.fast;
   $('pkFast').classList.toggle('on', BATTLE.fast);
+  $('pkFast').setAttribute('aria-pressed',String(BATTLE.fast));
   const s = BATTLE.say;
   if(s && s.typing) s.finishTyping();
 };
+
+function syncBattleAuto(){
+  const on=!!(BATTLE && !BATTLE.closed && BATTLE.auto);
+  $('pkAuto').setAttribute('aria-pressed',String(on));
+  $('pkAuto').classList.toggle('on',on);
+  $('pkAutoLabel').textContent=on?'AUTO: BẬT':'AUTO: TẮT';
+  $('battleOverlay').classList.toggle('auto-on',on);
+}
+function queueBattleAuto(){
+  const bt=BATTLE;
+  if(!bt||bt.closed||!bt.auto||bt.B.over)return;
+  clearTimeout(bt.autoTimer);
+  if(bt.say||!bt.pending.length||!$('dodgeOverlay').classList.contains('hidden'))return;
+  const uid=bt.pending[0];
+  bt.autoTimer=setTimeout(()=>{
+    bt.autoTimer=null;
+    if(BATTLE!==bt||bt.closed||!bt.auto||bt.B.over||bt.say||bt.pending[0]!==uid||document.hidden)return;
+    const u=RPGCombat.unit(bt.B,uid);
+    if(!u||u.action)return;
+    const action=window.BattleAuto.choose(bt.B,u,RPG,RPGCombat);
+    if(action)commit(uid,action);
+  },650);
+}
+function setBattleAuto(on){
+  const bt=BATTLE;if(!bt||bt.closed)return;
+  clearTimeout(bt.autoTimer);bt.autoTimer=null;bt.auto=!!on;syncBattleAuto();
+  if(!bt.auto)return;
+  if(typeof QTE!=='undefined'&&QTE&&!QTE.done&&QTE.autoResolve){QTE.autoResolve();return;}
+  if(bt.say)return;
+  if(bt.pending.length){showBattleMenu(bt.pending[0]);}
+}
+$('pkAuto').onclick=()=>setBattleAuto(!(BATTLE&&BATTLE.auto));
+document.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()!=='r'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||isTypingTarget(e.target)||!isBattleActive())return;
+  e.preventDefault();e.stopImmediatePropagation();$('pkAuto').click();
+},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BATTLE&&BATTLE.auto)queueBattleAuto();});
+
+function battleIntentLabel(u){
+  const a=u.action;
+  if(!a)return u.st.stun?'Choáng · mất lượt':u.st.paralyze?'Tê liệt · mất lượt':'Chưa lộ ý định';
+  let move='Tấn công thường';
+  if(a.type==='defend')move='Phòng thủ';
+  else if(a.type==='ultimate')move='ULT · '+RPG.getUltimate(u.f).name;
+  else if(a.type==='skill'){const s=RPG.getSkills(u.f).find(s=>s.id===a.id);move=s?s.name:'Kỹ năng';}
+  else if(a.type==='item')move='Dùng vật phẩm';
+  const target=a.target?RPGCombat.unit(BATTLE.B,a.target):null;
+  return move+(target?' → '+(target.f&&target.f.isPlayer?'Bạn':target.name):'');
+}
 
 /* ---- Sân đấu: sprite + hộp thông tin HP ---- */
 function ensureUnitView(u){
@@ -2136,43 +2189,22 @@ function ensureUnitView(u){
   const enemy = u.side==='E';
   const look = unitLook(u);
   const cdef = u.isSummon ? null : RPG.CLASSES[u.f.classId];
-  const showExp = !u.isSummon && u.f.isPlayer;
   const card = document.createElement('div');
-  card.className = 'duelCard '+(enemy?'enemy':'ally')+(u.isSummon?' summon':'')+' enter';
+  card.className = 'duelCard '+(enemy?'enemy':'ally')+(u.isSummon?' summon':'')+(!u.isSummon&&u.f.isPlayer?' player':'')+' enter';
   card.style.setProperty('--c', look.bg);
-  card.innerHTML = `<div class="dcName"><span class="pkName">${u.name}</span><span class="fgoClass">${cdef ? cdef.icon : look.glyph}</span></div>
-    <div class="dcStars"><span class="pkLv"></span></div>
+  card.setAttribute('aria-label',(enemy?'Địch: ':u.f&&u.f.isPlayer?'Bạn: ':'Đồng đội: ')+u.name);
+  card.innerHTML = `<div class="dcName"><span class="pkName">${escapeTutorialHtml(u.name)}</span><span class="dcSide">${enemy?'ĐỊCH':u.isSummon?'TRIỆU HỒI':u.f.isPlayer?'BẠN':'ĐỒNG ĐỘI'}</span></div>
     <div class="dcArt"><span class="glyph">${look.glyph}</span>${iconTag(look.meta, 'pkImg')}<button type="button" class="pkSt" aria-label="Xem trạng thái"></button><span class="pkThreat"></span></div>
-    <div class="dcText">${cdef ? cdef.name : 'Triệu hồi'}</div>
+    <div class="dcText"><span class="dcClass">${cdef ? cdef.name : 'Triệu hồi'}</span><span class="pkLv"></span></div>
     <div class="dcBars">
       <div class="pkHpRow"><span class="pkHpLbl">HP</span><div class="pkTrack"><div class="pkHpFill"></div></div><span class="pkNum"></span></div>
       ${u.isSummon && !u.hasRage ? '' : '<div class="pkRageRow"><span class="pkMini">NỘ</span><div class="pkTrack thin"><div class="pkRageFill"></div></div><span class="pkPct">0%</span></div>'}
       ${(u.isSummon || (u.f && u.f.tiu)) ? '' : '<div class="pkRageRow"><span class="pkMini">TL</span><div class="pkTrack thin"><div class="pkTrack" style="background:transparent"><div class="pkSpFill"></div></div></div><span class="pkSpNum"></span></div>'}
-      ${showExp ? '<div class="pkRageRow"><span class="pkMini">EXP</span><div class="pkTrack thin"><div class="pkExpFill"></div></div></div>' : ''}
-    </div>`;
+    </div>
+    ${enemy&&!u.isSummon?'<div class="dcIntent"><span class="intentPrefix">Ý ĐỊNH LƯỢT NÀY</span><span class="intentMove"></span></div><div class="dcAffinity"></div>':''}`;
   (enemy ? $('pkEnemySprites') : $('pkAllySprites')).appendChild(card);
   bt.sprites[u.uid] = card; bt.boxes[u.uid] = card;
   setTimeout(()=>card.classList.remove('enter'), 450);
-}
-/* Bảng HP tổng (kiểu LP): địch trên-trái, phe mình dưới-trái */
-function pkRenderLp(){
-  const bt = BATTLE; if(!bt) return;
-  [['E','pkEnemyInfo'],['A','pkAllyInfo']].forEach(([side,id])=>{
-    const us = bt.B.units.filter(u=>u.side===side && !u.isSummon);
-    const el = $(id);
-    if(!us.length || !el) return;
-    let cur = 0, max = 0;
-    us.forEach(u=>{ cur += Math.max(0, bt.disp[u.uid]!=null ? bt.disp[u.uid] : u.hp); max += u.maxHp; });
-    const pct = Math.round(cur/Math.max(1,max)*100);
-    if(!el.querySelector('.lpBar')) el.innerHTML = '<div class="lpTop"><span class="lpName"></span><span class="lpNum"></span></div><div class="lpBar"><i></i></div>';
-    el.querySelector('.lpName').textContent = side==='A' ? us[0].name : us[0].name + (us.length>1 ? ' +'+(us.length-1) : '');
-    el.querySelector('.lpNum').textContent = `${cur.toLocaleString('vi-VN')}/${max.toLocaleString('vi-VN')} · ${pct}%`;
-    el.setAttribute('aria-label', `${side==='A'?'Phe ta':'Phe địch'}: ${cur} trên ${max} HP, ${pct}%`);
-    const bar = el.querySelector('.lpBar i');
-    HealthBars.update(bar, cur, max, { label:el.querySelector('.lpNum'),
-      format:(hp,m)=>`${hp.toLocaleString('vi-VN')}/${m.toLocaleString('vi-VN')} · ${Math.round(hp/m*100)}%`,
-      name:side==='A'?'HP phe ta':'HP phe địch', shakeTarget:el, shake:SETTINGS.shake });
-  });
 }
 function pkActive(uid){
   if(!BATTLE) return;
@@ -2196,12 +2228,6 @@ function updateUnitView(u){
   const rp = box.querySelector('.pkPct');
   if(rp) rp.textContent = Math.round(u.rage/RPG.CFG.RAGE_MAX*100)+'%';
   if(u.side==='A') spr.classList.toggle('npReady', u.alive && u.rage>=RPG.CFG.RAGE_MAX);
-  const ef = box.querySelector('.pkExpFill');
-  if(ef){
-    const f = u.f, lo = RPG.CFG.EXP_TABLE[f.level];
-    const hi = f.level>=RPG.CFG.MAX_LEVEL ? lo : RPG.CFG.EXP_TABLE[f.level+1];
-    ef.style.width = (hi>lo ? Math.round((f.exp-lo)/(hi-lo)*100) : 100)+'%';
-  }
   const statusParts = Object.keys(u.st).filter(k=>u.st[k]).map(k=>{
     const state = u.st[k], turns = state && Number.isFinite(state.turns) ? state.turns : null;
     const stacks = k==='poison' && state && state.stacks ? `, ${state.stacks} tầng` : '';
@@ -2238,14 +2264,21 @@ function updateUnitView(u){
   }
   spr.classList.toggle('faint', gone && hp<=0);
   box.classList.toggle('dead', gone && hp<=0);
-  pkRenderLp();
+  const intent=box.querySelector('.dcIntent');
+  if(intent){
+    intent.hidden=!u.alive;
+    intent.classList.toggle('ultimate',!!(u.action&&u.action.type==='ultimate'));
+    intent.querySelector('.intentMove').textContent=battleIntentLabel(u);
+    const affinity=box.querySelector('.dcAffinity');
+    affinity.textContent=bt.B.known[u.f.id]?elAffinityText(u).replace(u.name+': ',''):'Hệ chưa rõ · dùng Máy quay soi';
+    affinity.title=elAffinityText(u);affinity.hidden=!u.alive;
+  }
 }
 function renderBattle(){
   const bt = BATTLE;
   if(!bt) return;
   bt.B.units.forEach(u=>{ if(u.alive || !u.isSummon) ensureUnitView(u); });
   bt.B.units.forEach(u=>updateUnitView(u));
-  pkRenderLp();
   $('pkEnemyLeft').textContent = bt.B.units.filter(u=>u.side==='E' && u.alive).length;
 }
 function snapDisp(){ BATTLE.B.units.forEach(u=>{ BATTLE.disp[u.uid] = u.hp; }); }
@@ -2362,6 +2395,12 @@ function applyEventFx(ev){
 }
 
 /* ---- Menu phía dưới (2 cột) ---- */
+function battleCommandIcon(it,mode){
+  const cls=it.cls||'';
+  const kind=/fgoBack/.test(cls)?'back':/fgoNP/.test(cls)?'ultimate':/fgoTalk/.test(cls)||mode==='dialogue'?'talk':/fgoAtk/.test(cls)?'attack':mode==='bag'||it.label==='TÚI ĐỒ'?'bag':it.label==='PHÒNG THỦ'?'defend':mode==='target'?'target':mode==='fight'&&it.label!=='Tấn công'?'skill':'attack';
+  const paths={attack:'<path d="m5 19 14-14M13 5h6v6M5 14l5 5M4 20l3-3"/>',bag:'<path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4L5 7Z"/><path d="M8 12h8v5H8z"/>',defend:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/>',ultimate:'<path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7L12 2Z"/>',talk:'<path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/>',back:'<path d="m10 5-7 7 7 7M3 12h18"/>',skill:'<path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"/>',target:'<circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/>'};
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[kind]+'</svg>';
+}
 function pkMenuSet(mode, items){
   const m = $('pkMenu');
   if(BATTLE) clearTargeted();
@@ -2372,9 +2411,10 @@ function pkMenuSet(mode, items){
     const b = document.createElement('button');
     b.className = 'pkBtn'+(it.cls?' '+it.cls:'');
     b.style.setProperty('--i', i); b.style.setProperty('--n', nCmd);
-    b.innerHTML = (it.icon ? `<span class="pkBtnIco">${it.icon}</span>` : '')+`<span class="pkBtnContent"><span class="pkBtnLbl">${it.label}</span>${it.hint?`<span class="pkTouchHint">${it.hint}</span>`:''}</span>`+(it.sub ? `<span class="pkBtnSub">${it.sub}</span>` : '');
+    b.innerHTML = `<span class="pkBtnIco">${battleCommandIcon(it,mode)}</span><span class="pkBtnContent"><span class="pkBtnLbl">${it.label}</span>${it.hint?`<span class="pkTouchHint">${it.hint}</span>`:''}</span>`+(it.sub ? `<span class="pkBtnSub">${it.sub}</span>` : '');
     if(it.disabled) b.disabled = true;
-    b.onclick = it.onClick;
+    b.onclick = ()=>{if(BATTLE&&BATTLE.auto)setBattleAuto(false);if(it.onClick)it.onClick();};
+    if(it.hint)b.title=it.hint;
     if(it.hint) b.dataset.hint = it.hint;
     if(it.hoverUid){
       b._enterHover=()=>{ const s=BATTLE&&BATTLE.sprites[it.hoverUid]; if(s) s.classList.add('targeted'); };
@@ -2386,12 +2426,13 @@ function pkMenuSet(mode, items){
     b.addEventListener('mouseenter',()=>m._showHint&&m._showHint(b));
     b.addEventListener('mouseleave',()=>m._hideHint&&m._hideHint());
     b.addEventListener('mouseenter', ()=>kbSelect(b,'mouse'));
+    b.addEventListener('focus',()=>kbSelect(b,'mouse'));
     m.appendChild(b);
   });
   const detail=document.createElement('div');
   detail.className='pkDetail'; detail.setAttribute('aria-live','polite');
   detail.hidden = true;
-  m._hideHint=()=>{ detail.hidden=true; detail.textContent=''; };
+  m._hideHint=()=>{ if(KB.cur&&m.contains(KB.cur))m._showHint(KB.cur); };
   m._showHint=(button)=>{
     const hint=button && button.dataset.hint;
     detail.textContent=hint || '';
@@ -2400,6 +2441,7 @@ function pkMenuSet(mode, items){
   m.appendChild(detail);
   kbReset('menu');
   m.scrollTop=0;
+  if(BATTLE&&BATTLE.auto)queueBattleAuto();
 }
 function clearTargeted(){
   Object.keys(BATTLE.sprites).forEach(k=>{
@@ -2457,31 +2499,14 @@ function showBattleMenu(uid){
   const B = BATTLE.B, u = RPGCombat.unit(B, uid), op = RPGCombat.options(B, u);
   const ult = op.ultimate;
   const scene = u === B.playerUnit ? RPGCombat.dialogue(B) : null;
-  const signs = B.units.filter(x=>x.side==='E' && x.alive && !x.isSummon).map(x=>{
-    const a = x.action;
-    if(!a){
-      const why = x.st.stun ? 'bị choáng, mất lượt' : (x.st.paralyze ? 'bị tê liệt, mất lượt' : 'chưa lộ ý đồ');
-      return `${x.name}: ${why}`;
-    }
-    let move = 'Tấn công thường';
-    if(a.type==='defend') move = 'Phòng thủ';
-    else if(a.type==='ultimate') move = 'ULTIMATE '+RPG.getUltimate(x.f).name;
-    else if(a.type==='skill'){
-      const skill = RPG.getSkills(x.f).find(s=>s.id===a.id);
-      move = 'Kỹ năng '+(skill ? skill.name : a.id);
-    } else if(a.type==='item') move = 'Dùng vật phẩm';
-    const target = a.target ? RPGCombat.unit(B,a.target) : null;
-    return `${x.name}: ${move}${target ? ' → '+target.name : ''}`;
-  });
-  const elInfo = B.units.filter(x=>x.side==='E' && x.alive && !x.isSummon && x.f).map(elAffinityText);
-  BATTLE.intentText = signs.length ? 'Ý ĐỊNH ĐỊCH · '+signs.join(' · ') : '';
-  pkPrompt(u.name+' sẽ làm gì? · Thể Lực '+Math.round(u.sp)+'/'+RPG.CFG.SP_MAX+(elInfo.length?'\nHỆ ĐỊCH · '+elInfo.join(' · '):''));
+  BATTLE.intentText = '';
+  pkPrompt(u.name+' · Chọn hành động cho lượt '+B.round+'.');
   pkActive(uid);
   pkMenuSet('main', [
     { label:'CHIẾN ĐẤU', cls:'fgoAtk', icon:'⚔️', hint:'Tấn công thường hoặc dùng kỹ năng.', onClick:()=>showFightMenu(uid) },
-    { label:'TÚI ĐỒ', cls:'fgoSmall', icon:'🎒', hint:'Dùng vật phẩm trong túi.', disabled:!op.items.length, onClick:()=>showBagMenu(uid) },
+    { label:'TÚI ĐỒ', cls:'fgoSmall', icon:'🎒', sub:op.items.length?op.items.length+' loại':'Túi trống', hint:'Dùng vật phẩm trong túi. Auto không tự sử dụng vật phẩm.', disabled:!op.items.length, onClick:()=>showBagMenu(uid) },
     { label:'PHÒNG THỦ', cls:'fgoSmall', icon:'🛡️', hint:'Hồi +'+RPG.CFG.SP_ON_DEFEND+' Thể Lực. Giảm 50% sát thương và +'+10+' Nộ khi bị đánh. Nếu địch tung ULTIMATE lượt này: giảm 70% và +25 Nộ ("Đỡ đúng lúc"). Để ý dấu hiệu "Nộ đầy" của địch!', onClick:()=>commit(uid,{type:'defend'}) },
-    { label:'ULTIMATE', cls:'ult fgoNP', icon:'✦', sub:(ult.el?RPG.ELEMENTS[ult.el].icon+' ':'')+ult.rage+'/'+ult.rageMax+' Nộ', hint:ult.name+': '+ult.desc+(ult.el?' (Hệ '+RPG.elementLabel(ult.el)+')':''), disabled:!ult.ready,
+    { label:'ULTIMATE', cls:'ult fgoNP', icon:'✦', sub:!ult.unlocked?'Chưa mở khóa':ult.ready?'Sẵn sàng':ult.rage+'/'+ult.rageMax+' Nộ', hint:ult.name+': '+ult.desc+(ult.el?' (Hệ '+RPG.elementLabel(ult.el)+')':'')+(!ult.ready?' · '+(!ult.unlocked?'Chưa mở khóa.':'Cần thêm '+(ult.rageMax-ult.rage)+' Nộ.'):''), disabled:!ult.ready,
       onClick:()=>castWithQte(uid,'ultimate',ult) },
     { label:'NÓI CHUYỆN', cls:'fgoTalk', icon:'💬', sub:scene ? 'Có hội thoại' : 'Chưa có',
       hint:scene ? 'Nói chuyện với '+scene.name+'. Tùy chọn, không tốn lượt. Cam kết có thể tăng Tin tưởng khi giữ lời và thắng trận.' : 'Hội thoại mở từ lượt 2 hoặc khi đối thủ còn tối đa 50% HP. Mỗi đối thủ một lần, tối đa hai đối thủ mỗi trận.',
@@ -2506,7 +2531,7 @@ function showFightMenu(uid){
   }
   op.skills.forEach((s,k)=>{
     items.push({ label:s.name, cls:'fgoCmd '+(k%2 ? 'quick' : 'arts'), icon:(k%2 ? '💨' : '✨'),
-      sub: s.unlocked ? ((s.el?RPG.ELEMENTS[s.el].icon+' ':'')+(TARGET_LABEL[s.target]||'')+(s.cost?' · '+s.cost+' TL':'')+(s.cd>0?' · hồi '+s.cd:'')) : 'Mở ở Lv'+s.lvl,
+      sub: s.unlocked ? (u.cds[s.id]>0?'Hồi '+u.cds[s.id]+' lượt':s.cost>u.sp?'Thiếu '+Math.ceil(s.cost-u.sp)+' TL':(TARGET_LABEL[s.target]||'')+(s.cost?' · '+s.cost+' TL':'')) : 'Mở ở Lv'+s.lvl,
       hint:s.desc+(s.el?' (Hệ '+RPG.elementLabel(s.el)+')':'')+(s.cost?' · Tốn '+s.cost+' Thể Lực (đang có '+Math.round(u.sp)+')':''), disabled:!s.ready,
       onClick:()=>castWithQte(uid,'skill',s) });
   });
@@ -2516,7 +2541,7 @@ function showFightMenu(uid){
 function showBagMenu(uid){
   const B = BATTLE.B, u = RPGCombat.unit(B, uid), op = RPGCombat.options(B, u);
   pkPrompt('Dùng vật phẩm nào?');
-  const items = op.items.map(it=>({ label:it.icon+' '+it.name, sub:'x'+it.count, hint:it.desc,
+  const items = op.items.map(it=>({ label:it.name, sub:'x'+it.count, hint:it.desc,
     onClick:()=>pickTarget(u, it.target==='enemy'?'single':'none', t=>commit(uid,{type:'item',id:it.id,target:t}), ()=>showBagMenu(uid)) }));
   items.push({ label:'◀ Quay lại', cls:'fgoBack', onClick:()=>showBattleMenu(uid) });
   pkMenuSet('bag', items);
@@ -2571,6 +2596,7 @@ function castWithQte(uid, type, def){
   }, back, def.el);
 }
 function commit(uid, action){
+  if(!BATTLE||BATTLE.closed||BATTLE.B.over||BATTLE.pending[0]!==uid)return;
   const r = RPGCombat.submit(BATTLE.B, uid, action);
   if(!r.ok){
     pkSay('Không thể thực hiện ('+r.reason+').', ()=>showBattleMenu(uid));
@@ -2582,6 +2608,11 @@ function commit(uid, action){
 
 /* Phòng thủ bằng QTE: trận cuối (mọi đòn) hoặc SPELL BREAKER (chỉ Ultimate của địch) */
 function runDefendQte(req, cb){
+  if(BATTLE.auto){
+    const bt=BATTLE;pkPrompt('AUTO · Bỏ QTE phòng thủ.');
+    setTimeout(()=>{if(BATTLE===bt&&!bt.closed)cb(1);},250);
+    return;
+  }
   const B = BATTLE.B, src = RPGCombat.unit(B, req.src);
   $('pkMenu').innerHTML = '';
   if(req.ult){
@@ -2621,10 +2652,12 @@ function battleResolve(){
   battleStep();
 }
 function battleStep(val){
+  if(!BATTLE||BATTLE.closed||!BATTLE.gen)return;
   const r = BATTLE.gen.next(val);
   if(r.done){
     snapDisp(); renderBattle();
-    setTimeout(battleNextRound, BATTLE.fast ? 60 : 250);
+    const bt=BATTLE;
+    setTimeout(()=>{if(BATTLE===bt&&!bt.closed)battleNextRound();},bt.fast ? 60 : 250);
     return;
   }
   const ev = r.value;
@@ -2659,6 +2692,7 @@ function battleFinish(){
     if(!won && opts.mob) retreatFromRoom();
     if(opts.cleanup) opts.cleanup(); }
   BATTLE.closed = true;
+  clearTimeout(BATTLE.autoTimer);BATTLE.auto=false;syncBattleAuto();
   stopBattleOst(true);
   clearTimeout(BATTLE.sayTimer);
   $('battleOverlay').classList.add('hidden');
@@ -4059,6 +4093,11 @@ function runArrowQte(opts){
       skipped:accuracyOverride!=null, bestStreak:q.bestStreak};
     setTimeout(()=>{ qteReleaseHost(); QTE = null; opts.onDone(out); }, 420);
   }
+  q.autoResolve=()=>{
+    if(q.done)return;
+    if(opts.mode==='attack')endAll(.4);
+    else{q.hits+=total-q.idx;endAll(0);}
+  };
   function nextStrike(){
     if(q.idx >= total){ endAll(); return; }
     q.locked = false; q.feinted = false;
@@ -4302,6 +4341,7 @@ function tdNearest(m){
 }
 function tdEnterRoom(room, from, restore){
   TD.S = S; TD.room = room;
+  if(window.RoomTiles) window.RoomTiles.preload([S.escapedRooftop && room==='E' ? 'E_ROOFTOP' : room].concat(ROOM_DEF[room].connects));
   const m = tdMap(room);
   if(!m) return;
   TD.npcMetas = getRoomNPCs(room); TD.npcMeta = TD.npcMetas[0] || null;
@@ -4442,9 +4482,13 @@ function tdDraw(m, ts){
   ctx.fillStyle = '#070707'; ctx.fillRect(0,0,W,H);
   const tp = Math.max(8, Math.floor(Math.min(W/m.cols, H/m.rows)));
   const ox = Math.floor((W-tp*m.cols)/2), oy = Math.floor((H-tp*m.rows)/2);
-  const img = tdImage(m, S.playerRoom);
-  if(img){ ctx.save(); ctx.globalAlpha = TD_BG_ALPHA; ctx.drawImage(img, ox, oy, tp*m.cols, tp*m.rows); ctx.restore(); } // ảnh tòa làm nền mờ
-  tdDrawTiles(ctx,m,tp,ox,oy,!!img); // tile luôn nằm TRÊN ảnh nền
+  const skin = S.escapedRooftop && S.playerRoom==='E' ? 'E_ROOFTOP' : S.playerRoom;
+  const skinned = !TD.testColors && window.RoomTiles && window.RoomTiles.draw(ctx,m,skin,tp,ox,oy);
+  if(!skinned){
+    const img = tdImage(m, S.playerRoom);
+    if(img){ ctx.save(); ctx.globalAlpha = TD_BG_ALPHA; ctx.drawImage(img, ox, oy, tp*m.cols, tp*m.rows); ctx.restore(); }
+    tdDrawTiles(ctx,m,tp,ox,oy,!!img);
+  }else if(TD.debug){ tdDrawTestTiles(ctx,m,tp,ox,oy,true); }
   const C = (p)=>[ox+(p[0]+0.5)*tp, oy+(p[1]+0.5)*tp];
   const list = tdInteractables(m);
   const near = tdNearest(m); TD.near = near;
@@ -4467,7 +4511,7 @@ function tdDraw(m, ts){
       ctx.fillStyle = 'rgba(242,226,160,'+(0.35+0.35*Math.sin(t*3+it.pos[0]))+')';
       tdIcon(ctx,'✦',cx,cy,tp*0.5);
     } else if(it.kind==='shop' || it.kind==='bench' || it.kind==='amp'){
-      ctx.fillStyle = '#fff'; tdIcon(ctx,it.icon,cx,cy-tp*0.05,tp*0.55);
+      if(!skinned){ ctx.fillStyle = '#fff'; tdIcon(ctx,it.icon,cx,cy-tp*0.05,tp*0.55); }
     } else if(it.kind==='npc'){
       const mt = it.meta;
       ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(cx,cy+tp*0.28,tp*0.3,tp*0.12,0,0,Math.PI*2); ctx.fill();

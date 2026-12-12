@@ -140,6 +140,11 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   await tap('#qteSkipBtn');await waitFor(`document.querySelector('#dodgeOverlay').classList.contains('hidden')`);
   await waitFor(`document.querySelector('#pkMenu').dataset.mode==='main' && !!document.querySelector('#pkMenu button')`,15000);
   await screenshot('mobile-combat');
+  const autoRound=await evaluate('mobileBattle.round');
+  await tap('#pkAuto');assert(await evaluate(`document.querySelector('#pkAuto').getAttribute('aria-pressed')==='true'`));
+  await waitFor(`mobileBattle.round>${autoRound} && document.querySelector('#pkMenu').dataset.mode==='main' && !!document.querySelector('#pkMenu button')`,20000);
+  await tap('#pkAuto');assert(await evaluate(`document.querySelector('#pkAuto').getAttribute('aria-pressed')==='false'`));
+  const autoStopped=await evaluate('mobileBattle.round');await sleep(800);assert.equal(await evaluate('mobileBattle.round'),autoStopped,'Touch Auto did not stop');
   assert(await evaluate(`Array.from(document.querySelectorAll('#pkMenu .pkTouchHint')).every(h=>h.getBoundingClientRect().bottom<=h.closest('button').getBoundingClientRect().bottom+1)`),'Touch descriptions overlap other commands');
   await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});await sleep(100);
   await evaluate('mobileBattle.playerUnit.rage=100');await tapText('#pkMenu','CHIẾN ĐẤU');await tapText('#pkMenu','Quay lại');await tapText('#pkMenu','ULTIMATE');
@@ -150,5 +155,5 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   assert(await evaluate(`document.body.classList.contains('touch-ui')`));
   await load(walk);await layout('tablet');
   await send('Emulation.setDeviceMetricsOverride',{width:320,height:568,deviceScaleFactor:1,mobile:true});await sleep(100);await layout('small-phone');
-  console.log('PASS mobile: combat/target/talk/ultimate/QTE with touch, portrait/landscape, wide tablet and small phone.');
+  console.log('PASS mobile: combat/target/talk/ultimate/QTE and Auto toggle/stop with touch, portrait/landscape, wide tablet and small phone.');
 };

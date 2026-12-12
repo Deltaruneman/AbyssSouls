@@ -78,6 +78,7 @@ module.exports = async function({evaluate,key,waitFor,screenshot,send,sleep,fini
   await screenshot('12-mobile-talk');
   assert(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),'Talk menu overflows on mobile');
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await require('./battle_menu_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep});
   await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(saved)})`);
   await send('Page.reload');await waitFor(`document.readyState==='complete' && typeof TiuGame!=='undefined' && !document.querySelector('#titleScreen').classList.contains('hidden')`);
   await evaluate(`document.querySelector('#continueBtn').click()`);await waitFor(`TiuGame.canExplore()`);

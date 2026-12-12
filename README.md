@@ -36,6 +36,7 @@ Tiến trình được lưu lâu dài trong trình duyệt trên thiết bị n�
 | Chọn đáp án thoại nhanh | `1`–`4` hoặc bấm đáp án |
 | Điều hướng các menu | Mũi tên hoặc `W A S D`, xác nhận bằng `Enter`/`Space` |
 | QTE trong trận | Bấm hướng mũi tên hiện trên màn hình, dùng `W A S D` hoặc chạm các nút mũi tên |
+| Tự động chiến đấu / tăng tốc lời thoại trong trận | Nút **AUTO** hoặc `R` / nút **NHANH** hoặc `F` |
 
 Trên điện thoại và máy tính bảng, game hỗ trợ đầy đủ cảm ứng ở cả chiều dọc và ngang, không cần bàn phím ngoài:
 
@@ -85,6 +86,8 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 
 - Mỗi lượt, chọn tấn công, phòng thủ, kỹ năng, Ultimate hoặc vật phẩm. Tấn công và phòng thủ giúp hồi Thể Lực chiến đấu; kỹ năng tiêu Thể Lực và có hồi chiêu.
 - Đầu lượt, game tiết lộ hành động đã khóa của từng địch, gồm mục tiêu nếu có. Dùng thông tin này để cân nhắc phòng thủ, hạ gục hoặc khống chế kẻ địch trước khi chúng ra tay.
+- Thẻ chiến đấu có nhãn **BẠN / ĐỊCH**, HP, TL, Nộ và trạng thái; ý định và hệ đã khám phá nằm ngay trên thẻ địch. Menu hiển thị mô tả khi chọn lệnh, chi phí và lý do kỹ năng chưa sẵn sàng.
+- **AUTO** tự chọn đòn đánh, kỹ năng, Phòng thủ và Ultimate theo luật hiện có. Ultimate tự động dùng mức bỏ QTE **70% hiệu lực**; QTE phòng thủ được bỏ qua, không nhận thêm hiệu quả đỡ/parry từ QTE. Auto không dùng vật phẩm hoặc chọn hội thoại. Bấm Auto/`R` để tắt, hoặc chọn một lệnh để lấy lại điều khiển; mỗi trận mới mặc định tắt Auto. **NHANH** chỉ thay đổi tốc độ lời thoại và hoạt ảnh, độc lập với Auto.
 - Trận thường tiêu tốn 40 phút, trận phục kích 45 phút, trận mini-boss 55 phút và trận The TIU 60 phút trong đồng hồ game. HP và hồi chiêu còn lại ảnh hưởng các trận sau.
 - Nộ tích lũy trong trận. Khi đầy, Ultimate có thể được dùng; QTE mũi tên giúp tăng hiệu quả. Một số trận có QTE để né hoặc đỡ đòn.
 - Hệ thuộc tính có điểm yếu và kháng. Trạng thái như Cháy, Độc, Đóng băng, Tê liệt và Choáng có thể ảnh hưởng sát thương hoặc lượt hành động; biểu tượng trên thẻ cho biết số lượt còn lại, chạm/bấm biểu tượng để đọc tên trạng thái.
@@ -122,8 +125,9 @@ Sau cả hai kết quả, thang máy đưa bạn về tòa E. Cuộc gặp chỉ
 
 - `index.html`: điểm vào game; giữ ở thư mục gốc để host tĩnh phục vụ game trực tiếp.
 - `src/`: mã gameplay, RPG, chiến đấu, bản đồ, thoại, tutorial, lưu game và điều khiển bàn phím.
-- `styles/style.css`: toàn bộ giao diện và bố cục.
+- `styles/style.css`: giao diện chung; `styles/battle.css`: bố cục thẻ, menu và điều khiển chiến đấu trên desktop/mobile.
 - `assets/`: ảnh, bản đồ, nhạc, âm thanh và gói VFX.
+- `assets/tiles/uit/`: 11 atlas nội thất/sàn/tường gồm 176 sprite; prompt, metadata cắt sprite và hướng dẫn nằm trong thư mục này. `src/room_tiles.js` dựng đồ họa phòng từ tile, dùng cùng lưới va chạm và điểm tương tác hiện có.
 - VFX chiến đấu dùng theme **Flat Night** tại `assets/vfx/Cooked_FX_FREE_Flat_Night/Cooked_FX_FREE/Flat_Night/PNG_1x/`; metadata frame nằm trong `Flat_Night/anims.json`, giấy phép gốc được giữ cùng gói tải về.
 
 Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh như hướng dẫn đầu README.
@@ -133,7 +137,7 @@ Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh nh�
 Cần Node.js 22 trở lên (không phải cài gói npm):
 
 ```powershell
-node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs tools/mobile.test.cjs
+node --test tools/regression.test.cjs tools/combat_identity.test.cjs tools/fx.test.cjs tools/mobile.test.cjs tools/battle_auto.test.cjs
 node tools/browser_smoke.cjs
 node tools/browser_smoke.cjs --mobile-only
 ```

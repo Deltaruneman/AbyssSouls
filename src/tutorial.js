@@ -55,7 +55,7 @@
     ] },
     battle: { name: "Chiến đấu từ cơ bản đến nâng cao", icon: "⚔️", steps: [
       { sel: "#pkAllyInfo", title: "Đọc thẻ chiến đấu", text: "<b>HP</b> là máu, <b>TL</b> là thể lực dùng kỹ năng, <b>Nộ</b> tích khi tấn công hoặc chịu đòn. Khi Nộ đầy và đạt cấp yêu cầu, bạn có thể dùng Ultimate." },
-      { sel: "#pkEnemyInfo", title: "Theo dõi đối thủ", text: "Xem HP, Nộ, hiệu ứng và trạng thái. Dòng nhắc cho biết hệ địch khi đã khám phá; dấu hỏi nghĩa là bạn chưa biết. Máy quay soi cung cấp thêm thông tin về đối thủ." },
+      { sel: "#pkEnemySprites .duelCard", title: "Theo dõi đối thủ", text: "Thẻ địch hiển thị HP, Nộ, trạng thái, hệ đã khám phá và ý định lượt này. Máy quay soi cung cấp thêm thông tin. Auto tự chọn lệnh, không dùng vật phẩm hay chọn hội thoại; Ultimate ở 70% và bỏ QTE phòng thủ." },
       { sel: "#pkMenu", title: "Lệnh mỗi lượt", text: "Chọn bằng nút, phím mũi tên + Enter, hoặc phím số. <b>Tấn công</b> tạo Nộ và hồi một ít TL; <b>Kỹ năng</b> tốn TL, có hồi chiêu; <b>Phòng thủ</b> giảm sát thương và hồi TL; vật phẩm có hiệu ứng riêng." },
       { title: "Chọn mục tiêu và lượt đi", text: "Tốc độ quyết định thứ tự hành động. Kỹ năng có thể đánh một mục tiêu, nhiều mục tiêu hoặc hỗ trợ đồng đội. Một số kẻ địch bị khiêu khích, tàng hình hoặc được triệu hồi nên lựa chọn mục tiêu hợp lệ sẽ thay đổi." },
       { sel: "#pkTextBox", title: "Hệ và điểm yếu", text: "Đòn trúng điểm yếu gây thêm sát thương; đòn bị kháng gây ít hơn. Điểm yếu: <b>Chém → Pháp sư</b>, <b>Lôi → Đấu sĩ</b>, <b>Băng → Sát thủ</b>, <b>Độc → Triệu hồi</b>, <b>Hỏa → Hộ tế</b>, <b>Hư Không → The TIU</b>. Thử đòn để khám phá hệ; thông tin đã biết được lưu lại." },

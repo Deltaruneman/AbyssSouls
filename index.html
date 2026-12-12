@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Condensed:wght@400;700;900&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles/style.css">
+<link rel="stylesheet" href="styles/battle.css">
 </head>
 <body>
 <div id="app">
@@ -220,16 +221,16 @@
     <div id="battleBg"></div>
     <div id="pkEnemyZone"><div class="pkPlat"></div><div id="pkEnemySprites" class="pkSprites"></div></div>
     <div id="pkAllyZone"><div class="pkPlat"></div><div id="pkAllySprites" class="pkSprites"></div></div>
-    <div id="pkEnemyInfo" class="pkInfo pkLp"></div>
-    <div id="pkAllyInfo" class="pkInfo pkLp"></div>
-    <aside id="playerBattlePoster" aria-label="Bạn đang điều khiển nhân vật trong thẻ này"><img src="assets/images/icons/player.png" alt="Nhân vật của bạn"><span><b>NHÂN VẬT CỦA BẠN</b><small>Thẻ này là bạn · theo dõi HP bên dưới</small></span></aside>
     <div id="pkSB" class="hidden">✦ SPELL BREAKER</div>
     <div id="pkTurn">
       <div class="pkTr"><span class="pkTk">TRẬN</span><b id="pkBattleNo">1/1</b></div>
       <div class="pkTr"><span class="pkTk">ĐỊCH</span>Còn lại: <b id="pkEnemyLeft">1</b></div>
       <div class="pkTr"><span class="pkTk">LƯỢT</span><b id="battleTurnNum">1</b> Lượt</div>
     </div>
-    <button id="pkFast" class="btn" title="Tăng tốc hội thoại">⏩ NHANH</button>
+    <div id="battleControls" role="group" aria-label="Điều khiển trận đấu">
+      <button id="pkAuto" type="button" aria-pressed="false" aria-keyshortcuts="R" title="Tự chọn lệnh. Ultimate 70%, bỏ QTE phòng thủ. Không dùng vật phẩm hay chọn hội thoại. Phím R để bật/tắt."><span aria-hidden="true">↻</span> <span id="pkAutoLabel">AUTO: TẮT</span></button>
+      <button id="pkFast" type="button" aria-pressed="false" title="Tăng tốc hội thoại · phím F"><span aria-hidden="true">»</span> NHANH</button>
+    </div>
   </div>
   <div id="pkBottom">
     <div id="pkTextBox"><div id="pkText"></div><div id="pkArrow">▼</div></div>
@@ -249,9 +250,12 @@
 <script src="src/map.js"></script>
 <script src="src/rpg_core.js"></script>
 <script src="src/rpg_combat.js"></script>
+<script src="src/battle_auto.js"></script>
 <script src="src/save_store.js"></script>
 <script src="src/healthbar.js"></script>
 <script src="src/combat_audio.js"></script>
+<script src="assets/tiles/uit/manifest.js"></script>
+<script src="src/room_tiles.js"></script>
 <script src="src/script.js"></script>
 <script src="src/kbnav.js"></script>
 <script src="src/tutorial.js"></script>
