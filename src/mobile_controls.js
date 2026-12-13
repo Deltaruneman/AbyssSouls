@@ -4,11 +4,16 @@
   const $=id=>document.getElementById(id), game=window.TiuGame;
   const controls=$('mobileControls'), stick=$('mobileStick'), knob=$('mobileStickKnob');
   const interact=$('mobileInteract'), hint=$('mobileInteractHint');
-  const sprint=$('mobileSprint');
+  const sprint=$('mobileSprint'),zoom=$('mobileZoomBtn');
+  if(zoom)zoom.onclick=()=>{stop();game.toggleRoomZoom?.();sync();};
   const mobile=window.matchMedia('(any-pointer: coarse), (max-width: 900px)');
   let pointer=null, shown=false,lastTouch=null;
   function stop(){
     game.touchSprint?.(false);
+    if(sprint){
+      if(sprint.getAttribute('aria-pressed')!=='false')sprint.setAttribute('aria-pressed','false');
+      if(sprint.textContent!=='Chạy')sprint.textContent='Chạy';
+    }
     game.touchMove(0,0); knob.style.transform='translate(0px,0px)';
     stick.classList.remove('held');
     const id=pointer; pointer=null;
@@ -38,7 +43,7 @@
   window.addEventListener('resize',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   interact.onclick=()=>{stop();game.interact();};
-  if(sprint)sprint.onclick=()=>{if(game.touchState().canMove)game.touchSprint(!game.touchState().sprint);};
+  if(sprint)sprint.onclick=()=>{if(game.touchState().canMove)game.touchSprint(!game.touchState().sprint);sync();};
   const actions={map:()=>game.openMap(),bag:()=>$('bagBtn').click(),journal:()=>$('journalBtn').click(),pause:()=>game.pause()};
   controls.querySelectorAll('[data-mobile-action]').forEach(button=>{
     button.onclick=()=>{if(!game.canExplore())return;stop();closePanels();actions[button.dataset.mobileAction]();};
@@ -57,8 +62,13 @@
     const close=document.createElement('button');close.type='button';close.className='mobilePanelClose';close.textContent='Đóng';close.onclick=closePanels;
     panel.prepend(close);
   });
+  let lastSyncKey='';
   function sync(){
     const touch=mobile.matches,state=game.touchState(),visible=touch&&state.active;
+    if(pointer!==null&&!state.canMove)stop();
+    const key=JSON.stringify([touch,visible,state.canMove,state.interaction,!!state.sprint,state.stamina>0,state.zoom]);
+    if(key===lastSyncKey)return;lastSyncKey=key;
+    if(zoom){zoom.textContent=state.zoom>1?'Toàn phòng':'Phóng gần';zoom.setAttribute('aria-pressed',String(state.zoom>1));}
     if(lastTouch!==touch){
       const target=$(touch?'mobilePanelButtons':'explorePanelButtons');
       if(target)panels.forEach(([button])=>target.appendChild(button));

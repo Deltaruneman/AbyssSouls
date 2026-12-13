@@ -59,11 +59,14 @@ async function run(){
   // Start entirely from keyboard, including the name field and class quiz.
   await key('Enter');await waitFor(`document.activeElement.id==='playerNameInput'`);
   await send('Input.insertText',{text:'Người Lữ Hành'});await key('Enter');
-  await waitFor(`document.querySelector('#mgTitle').textContent.includes('TRẮC NGHIỆM')`);
-  for(let i=0;i<15;i++){
-    if(await evaluate(`document.querySelector('#mgTitle').textContent.includes('CLASS CỦA BẠN')`))break;
-    await key('1','Digit1');
+  await waitFor("document.querySelector('#classPicker')?.dataset.state==='deck'");
+  if(process.argv.includes('--class-picker-only')){
+    await require('./class_picker_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep,key,finishDialogue});
+    assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
   }
+  await key('Enter');
+  await waitFor("document.querySelector('#classPicker').dataset.state==='detail'");
+  await key('Tab');
   await key('Enter');await waitFor(`!document.querySelector('#vnOverlay').classList.contains('hidden')`);
   // Enter/Space must actually reveal/advance the IIFE-owned dialogue controller.
   const initial=await evaluate(`document.querySelector('#vnText').textContent`);
@@ -73,6 +76,18 @@ async function run(){
   assert(await evaluate(`!document.querySelector('#talentBtn,#talentBadge,[data-mobile-action="talent"]')`));
   await key('t','KeyT');assert(await evaluate(`TiuGame.canExplore()`),'Removed T shortcut still opens a menu');
   await screenshot('02-exploration');
+  if(process.argv.includes('--p2-only')){
+    await require('./p2_browser_checks.cjs')({evaluate,waitFor,send,sleep,screenshot,key});
+    assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
+  }
+  if(process.argv.includes('--performance-only')){
+    await require('./render_performance_checks.cjs')({evaluate,waitFor,send,sleep,output,screenshot});
+    assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
+  }
+  if(process.argv.includes('--atmosphere-only')){
+    await require('./atmosphere_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
+    assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
+  }
   await require('./tiu_chase_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
   await require('./room_tiles_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
   await require('./exploration_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep,key});

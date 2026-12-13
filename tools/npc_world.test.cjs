@@ -39,7 +39,7 @@ test('NPCs solve incidents with the player reward and contest simultaneous claim
   const before=RPG.get('WIBU').drl;step(f,15);assert(!f.s.activeEvents.A);assert.equal(RPG.get('WIBU').drl,before+6);assert.equal(RPG.get('WIBU').npcStats.events,1);
   assert.equal(f.world.rewardEvent(f.s,'A',['WIBU']),false,'Incident paid twice');
   const contested=fixture();contested.s.activeEvents.A={start:0,deadline:100};
-  const point=contested.world.eventGoal('A');for(const id of ['WIBU','LINH']){Object.assign(contested.s.worldActors[id],point);contested.s.npcWorld.tasks[id]={room:'A',progress:0};}
+  const point=contested.world.eventGoal('A');for(const id of ['TRONG','TOBY']){contested.s.npcRoom[id]='A';contested.s.worldActors[id]={room:'A',...point};contested.s.npcWorld.tasks[id]={room:'A',progress:0};}
   step(contested,1);assert.equal(contested.s.npcWorld.battles.length,1);assert.equal(contested.s.npcWorld.battles[0].reason,'incident');assert(contested.s.activeEvents.A);
   const cooperative=fixture();cooperative.s.activeEvents.A={start:0,deadline:100};const p=RPG.player().drl,n=RPG.get('WIBU').drl;
   cooperative.world.rewardEvent(cooperative.s,'A',['PLAYER','WIBU']);assert.equal(RPG.player().drl-p,3);assert.equal(RPG.get('WIBU').drl-n,3);

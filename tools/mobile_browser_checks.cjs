@@ -32,13 +32,19 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   // New game and class selection use actual taps. Text insertion represents the soft keyboard.
   await tap('#startBtn');await waitFor(`!!document.querySelector('#playerNameInput')`);
   await tap('#playerNameInput');await send('Input.insertText',{text:'Touch Player'});await tap('#mgFooter button');
-  for(let i=0;i<15;i++){
-    if(await evaluate(`document.querySelector('#mgTitle').textContent.includes('CLASS CỦA BẠN')`))break;
-    await tap('#mgFooter button');
-  }
-  await tap('#mgFooter button');await dialogue();await waitFor('TiuGame.canExplore()');
+  await waitFor("document.querySelector('#classPicker')?.dataset.state==='deck'");
+  await tap('.classCard[data-class="mage"]');
+  await waitFor("document.querySelector('#classPicker').dataset.state==='detail'");
+  await tap('#classConfirmBtn');await dialogue();await waitFor('TiuGame.canExplore()');
   assert(await evaluate(`!document.querySelector('#talentBtn,[data-mobile-action="talent"]') && document.querySelectorAll('#mobileShortcuts button').length===4`));
   await evaluate(`S.tiuOn=false;S.guardians={};S.activeEvents={}`);await layout('portrait');
+  const roomHeight=await evaluate("document.querySelector('#roomBanner').getBoundingClientRect().height");
+  assert(roomHeight>500,'Floating controls did not release room space');
+  await tap('#mobileZoomBtn');
+  assert(await evaluate("document.querySelector('#mobileZoomBtn').getAttribute('aria-pressed')==='true'&&TiuGame.touchState().zoom===1.6"),'Zoom did not activate');
+  await layout('portrait-zoom');
+  await tap('#mobileZoomBtn');
+  assert(await evaluate("TiuGame.touchState().zoom===1"),'Full-room view did not restore');
   const base=await evaluate(`JSON.parse(localStorage.getItem('uit_savegame_v2'))`);
   async function load(data){
     await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(JSON.stringify(data))})`);
@@ -69,6 +75,8 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(120);
   const rotated=await evaluate('S.tdX');await sleep(120);assert.equal(await evaluate('S.tdX'),rotated,'Rotation kept joystick held');
   await layout('landscape');
+  assert(await evaluate("document.querySelector('#roomBanner').getBoundingClientRect().height>240"),'Landscape room is too short');
+  await tap('#mobileZoomBtn');await layout('landscape-zoom');await tap('#mobileZoomBtn');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await sleep(100);
   for(const [action,title] of [['bag','TÚI ĐỒ'],['journal','NHẬT KÝ']]){
     await shortcut(action);assert(await evaluate(`document.querySelector('#mgTitle').textContent.includes(${JSON.stringify(title)})`));

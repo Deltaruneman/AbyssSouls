@@ -9,6 +9,15 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,key}){
     await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...p});
     await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...p});await sleep(80);
   }
+  const standingsBefore=await evaluate("RPG.aliveFighters().map(f=>({id:f.id,drl:f.drl,exp:f.exp}))");
+  await evaluate("RPG.aliveFighters().forEach(f=>{f.drl=30;f.exp=f.isPlayer?0:1;})");
+  await waitFor("document.querySelector('#nightBrief').textContent.includes('Hạng 5/5')&&document.querySelector('#nightBrief').textContent.includes('Nguy cơ bị loại')");
+  await key('q','KeyQ');
+  assert(await evaluate("document.querySelector('.journalNight').textContent.includes('Hạng 5/5')&&document.querySelector('.journalNight').textContent.includes('bốc thăm')"),'Journal and HUD must agree on EXP tiebreak');
+  await key('Escape');
+  await evaluate("RPG.aliveFighters().forEach(f=>{f.exp=0;})");
+  await waitFor("document.querySelector('#nightBrief').textContent.includes('Đồng hạng 1/5')&&document.querySelector('#nightBrief').textContent.includes('Nguy cơ bị loại')");
+  await evaluate('('+JSON.stringify(standingsBefore)+').forEach(saved=>Object.assign(RPG.get(saved.id),saved))');
   assert(await evaluate(`document.querySelector('#logToggleBtn').getAttribute('aria-expanded')==='false'`),'Log should start closed');
   assert(await evaluate(`document.querySelector('#hud').getBoundingClientRect().height<=80 && document.querySelector('#roomBanner').getBoundingClientRect().height>innerHeight*.7`),'HUD/room proportions');
   assert(await evaluate(`document.querySelectorAll('#miniMapSvgWrap .room-node').length===9 && !document.querySelector('#miniMapSvgWrap img')`),'Compact schematic must retain all rooms');

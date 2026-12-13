@@ -25,7 +25,7 @@ function atlas(id){
   const cw=a.image.naturalWidth/4,ch=a.image.naturalHeight/4;
   // Build-time bounds avoid pixel readback, including on file:// pages.
   a.rects=meta?meta.sprites:Array.from({length:16},(_,n)=>({x:(n%4)*cw,y:Math.floor(n/4)*ch,w:cw,h:ch}));
-  a.ready=true;
+  a.ready=true;window.dispatchEvent(new Event("room-visual-ready"));
  };
  a.image.onerror=()=>{a.error=true;};
  a.image.src=ROOT+FILES[id]+'.png';

@@ -57,7 +57,7 @@ function iconImg(src){
   let e = ICON_CACHE[src];
   if(!e){
     e = ICON_CACHE[src] = { img:new Image(), ok:false };
-    e.img.onload = ()=>{ e.ok = true; };
+    e.img.onload = ()=>{ e.ok = true;window.dispatchEvent(new Event("room-visual-ready")); };
     e.img.onerror = ()=>{ e.ok = false; };
     e.img.src = src;
   }
@@ -180,9 +180,9 @@ function isCanteenOpen(gmin){
   const t = ((S && S.nightStartClockMin) || 0) + gmin;
   return CANTEEN_WINDOWS.some(([a,b])=>t>=a && t<b);
 }
-function isRoomSafe(k){
+function isRoomSafe(k, gameMinutes = S ? S.gameMinutes : 0){
   if(!ROOM_DEF[k].safe) return false;
-  return isCanteenOpen(S ? S.gameMinutes : 0);
+  return isCanteenOpen(gameMinutes);
 }
 
 /* ---- Tiến trình: Chapter 1 = 3 đêm loại trừ; Chapter 2 = 2 đêm (chuẩn bị + trận cuối) ---- */
@@ -818,6 +818,9 @@ function refreshMapInto(prefix){
     const node = document.getElementById(prefix+'-node-'+k);
     if(!node) return;
     node.classList.remove('current-marker','reachable','tiu-alert');
+    const ambush=S.tiuHunt?.ambush,warning=ambush&&ambush.expires>S.gameMinutes&&ambush.room===k;
+    node.classList.toggle('ambush-warning',!!warning);
+    node.title=ROOM_DEF[k].name+(warning?' · Nghe tiếng cào cửa, có nguy cơ mai phục':'');
     node.classList.toggle('savezone', isRoomSafe(k));
     const badge = node.querySelector('.event-badge');
     if(badge) badge.remove();
@@ -838,7 +841,15 @@ function refreshMapInto(prefix){
     }
   });
 }
+let lastMapKey='',lastMapMini=null,lastMapModal=null;
 function refreshMap(){
+  const key=JSON.stringify([S.playerRoom,!!S.escapedRooftop,isRoomSafe('CANTEEN'),
+    S.tiuHunt?.ambush&&S.tiuHunt.ambush.expires>S.gameMinutes?[S.tiuHunt.ambush.room,S.gameMinutes>=S.tiuHunt.ambush.readyAt]:null,
+    Object.keys(S.activeEvents).sort(),RPG.NPC_ROSTER.map(n=>{const f=RPG.get(n.id);return [n.id,f?.alive,f?.inParty,!!S.scouted[n.id],S.npcRoom[n.id]];})]);
+  const mini=$('mini-node-A'),modal=$('modal-node-A');
+  if(key===lastMapKey&&mini===lastMapMini&&modal===lastMapModal)return;
+  lastMapKey=key;lastMapMini=mini;lastMapModal=modal;
+  RENDER_METRICS.mapPaints++;
   refreshMapInto('modal');
   refreshMapInto('mini');
   const location=$('miniMapLocation');
@@ -849,14 +860,24 @@ function refreshMap(){
 
 /* ============== HUD ============== */
 function tiuTraceText(){
-  if(S?.tiuOn&&S.tiuChase?.active)return 'Cắt đuôi: thêm '+Math.max(0,2-S.tiuChase.rooms)+' lần đổi phòng';
+  if(S?.tiuOn&&S.tiuChase?.active)return 'Cắt đuôi: thêm '+Math.max(0,window.TiuHunt.escapeRooms(S)-S.tiuChase.rooms)+' lần đổi phòng';
   if(!S.tiuOn)return 'Chưa tuần tra';
   if(S.mod==='fog')return 'Vị trí bị che bởi sương mù';
+  const hunt=S.tiuHunt;
+  if(hunt?.ambush&&hunt.ambush.expires>S.gameMinutes)return 'Có mai phục ở '+ROOM_DEF[hunt.ambush.room].name+' · '+Math.max(0,Math.ceil(hunt.ambush.readyAt-S.gameMinutes))+' phút chuẩn bị';
+  if(hunt?.heard&&hunt.heard.expires>S.gameMinutes)return 'Đang điều tra tiếng động tại '+ROOM_DEF[hunt.heard.room].name;
   if(!S.lastSeenRoom)return 'Chưa có dấu vết';
   const age=Number.isFinite(S.lastSeenAt)?Math.max(0,Math.floor(S.gameMinutes-S.lastSeenAt)):null;
   return ROOM_DEF[S.lastSeenRoom].name+' · '+(age===null?'thời điểm chưa rõ':age===0?'vừa thấy':age+' phút trước');
 }
+let lastHudKey='';
 function refreshHud(){
+  const meNow=S&&RPG.player();
+  const key=S?JSON.stringify([S.running,S.chapter,S.night,S.mod,S.ng,formatClock(S.gameMinutes),
+    meNow.classId,meNow.drl,meNow.level,meNow.exp,meNow.hp,meNow.maxHp,Math.round(S.stamina||0),
+    moveCost(),tiuTraceText(),!!S.tiuChase?.active,SETTINGS.shake]):'';
+  if(key===lastHudKey)return;
+  lastHudKey=key;RENDER_METRICS.hudPaints++;
   ['blackout','midterm','fog','bloodmoon'].forEach(m=>document.body.classList.toggle('mod-'+m, !!S && S.mod===m && S.running));
   if(!S) return;
   const me = RPG.player();
@@ -866,7 +887,9 @@ function refreshHud(){
 
   // Khối "HP" cũ -> ĐRL của người chơi
   const hpWrap = $('hpWrap');
-  hpWrap.innerHTML = `<span class="hud-value">${me.drl}</span>`;
+  let score=hpWrap.querySelector(".hud-value");
+  if(!score){score=document.createElement("span");score.className="hud-value";hpWrap.replaceChildren(score);}
+  if(score.textContent!==String(me.drl))score.textContent=String(me.drl);
   const hpLabel = hpWrap.parentElement && hpWrap.parentElement.querySelector('.hud-label');
   if(hpLabel) hpLabel.textContent = 'ĐRL';
 
@@ -914,6 +937,7 @@ function refreshHud(){
 let actionPaneDirty = true;
 let lastNpcSig = '';
 let lastExhausted = false;
+let lastSafeRoom = null;
 function markActionDirty(){ actionPaneDirty = true; scheduleAutoSave(); refreshBagBadge(); }
 
 function roomDescText(def){
@@ -1027,29 +1051,34 @@ function refreshActionPane(){
   refreshHiddenStats();
 }
 
+function standingText(me){
+  const s = RPG.standing(me);
+  return (s.tied > 1 ? 'Đồng hạng ' : 'Hạng ') + s.rank + '/' + s.total +
+    (s.atRisk ? ' · Nguy cơ bị loại' : '');
+}
+
 function refreshNightBrief(){
   const el=$('nightBrief');if(!el||!S)return;
-  const me=RPG.player(),alive=RPG.aliveFighters().slice().sort((a,b)=>b.drl-a.drl);
-  const rank=Math.max(1,alive.findIndex(f=>f.isPlayer)+1);
+  const me=RPG.player();
   const events=Object.keys(S.activeEvents||{}).map(room=>({room,distance:roomDistance(S.playerRoom,room),left:Math.max(0,Math.ceil(S.activeEvents[room].deadline-S.gameMinutes))})).sort((a,b)=>a.distance-b.distance||a.left-b.left);
   const next=events[0];
-  const goal=next?'Xử lý sự cố · '+ROOM_DEF[next.room].name:S.chapter===1?'Sống sót đến hết đêm':S.night===1?'Chuẩn bị cho trận quyết định':'Thắng trận cuối để tốt nghiệp';
-  const detail=next?'Còn '+next.left+' phút · '+(next.distance===0?'Ngay tại khu vực này':'Cách '+next.distance+' chặng'):'Hạng '+rank+'/'+alive.length+' · Q để mở Nhật ký';
-  el.classList.toggle('urgent',!!next&&next.left<=10);
+  const ambush=S.tiuHunt?.ambush&&S.tiuHunt.ambush.expires>S.gameMinutes?S.tiuHunt.ambush:null;
+  const goal=ambush?'Tránh lối có mai phục':next?'Xử lý sự cố · '+ROOM_DEF[next.room].name:S.chapter===1?'Sống sót đến hết đêm':S.night===1?'Chuẩn bị cho trận quyết định':'Thắng trận cuối để tốt nghiệp';
+  const detail=ambush?'Cảnh giác tại '+ROOM_DEF[ambush.room].name+' · Q xem cách thoát':next?'Còn '+next.left+' phút · '+(next.distance===0?'Ngay tại khu vực này':'Cách '+next.distance+' chặng'):standingText(me)+' · Q để mở Nhật ký';
+  el.classList.toggle('urgent',(!!next&&next.left<=10)||(S.chapter===1&&RPG.standing(me).atRisk));
   const html='<div class="briefCopy"><strong>'+escapeTutorialHtml(goal)+'</strong><span>'+escapeTutorialHtml(detail)+'</span></div><button type="button" title="Nhật ký [Q]" aria-label="Mở nhật ký">Q</button>';
   if(el.innerHTML!==html)el.innerHTML=html;
 }
 function nightBriefDetails(){
   if(!S) return '';
   const me = RPG.player();
-  const alive = RPG.aliveFighters().slice().sort((a,b)=>b.drl-a.drl);
-  const rank = Math.max(1, alive.findIndex(f=>f.isPlayer)+1);
+  const alive = RPG.aliveFighters();
   const unclaimed = Object.values(S.scavenge||{}).filter(isPieceScav).length;
   const events = Object.keys(S.activeEvents||{}).map(room=>({room, distance:roomDistance(S.playerRoom,room), left:Math.max(0,Math.ceil(S.activeEvents[room].deadline-S.gameMinutes))})).sort((a,b)=>a.distance-b.distance);
   let goal, detail;
   if(S.chapter===1){
     goal = 'Sống sót đến hết đêm';
-    detail = `Thứ hạng ĐRL: <b>${rank}/${alive.length}</b> · ${me.drl} ĐRL · còn ${alive.length} người`;
+    detail = `Thứ hạng ĐRL: <b>${standingText(me)}</b> · ${me.drl} ĐRL · ${me.exp} EXP<br>ĐRL bằng nhau xét EXP; bằng cả hai sẽ bốc thăm trong nhóm cuối.`;
   } else if(S.night===1){
     goal = 'Chuẩn bị cho trận quyết định';
     const foe = alive.find(f=>!f.isPlayer);
@@ -1066,7 +1095,7 @@ function nightBriefDetails(){
   const modTip = S.mod ? `${NIGHT_MODS[S.mod].icon} <b>${NIGHT_MODS[S.mod].name}</b> — ${NIGHT_MODS[S.mod].desc}` : '';
   const gRooms = Object.keys(S.guardians||{}).filter(r=>!S.guardians[r].defeated);
   const guardTip = gRooms.length ? `Mini-boss canh giữ: ${gRooms.map(r=>'<b>'+ROOM_DEF[r].name+'</b> ('+RPG.MOB_KINDS[S.guardians[r].kind].name+')').join(', ')}` : '';
-  return `<section class="journalNight"><h3>Mục tiêu · ${goal}</h3><div>${detail}</div>${eventTip?`<div>⚠ ${eventTip}</div>`:''}${peaceTip?`<div>💠 ${peaceTip}</div>`:''}${modTip?`<div>${modTip}</div>`:''}${guardTip?`<div>⚔ ${guardTip}</div>`:''}<div>${tiuTip}</div>${secretTip?`<div class="darkDetermination">✦ ${secretTip}</div>`:''}</section>`;
+  return `<section class="journalNight"><h3>Mục tiêu · ${goal}</h3><div>${detail}</div>${eventTip?`<div>⚠ ${eventTip}</div>`:''}${peaceTip?`<div>💠 ${peaceTip}</div>`:''}${modTip?`<div>${modTip}</div>`:''}${guardTip?`<div>⚔ ${guardTip}</div>`:''}<div>${tiuTip}</div>${S.chapter===1?'<div class="huntGuide">'+window.TiuHunt.description(S)+'</div>':''}${secretTip?`<div class="darkDetermination">✦ ${secretTip}</div>`:''}</section>`;
 }
 
 /* ---- Chỉ số ẩn (nút ⋮): Tin tưởng + thông tin đã dò được của NPC ---- */
@@ -1438,11 +1467,11 @@ function isExhausted(){ return !!(S && !S.final && (S.stamina||0) < moveCost());
 function movePlayer(dest, confirmed){
   if(!S || !S.running || S.paused) return false;
   if(TRAVEL.busy || !ROOM_DEF[dest] || !ROOM_DEF[S.playerRoom].connects.includes(dest)) return false;
-  if(isExhausted() && !confirmed && !isRoomSafe(dest)){
+  if(isExhausted() && !confirmed && !isRoomSafe(dest, S.gameMinutes + BASE_MOVE_COST_MIN)){
     const pct = Math.round(RPG.CFG.EXHAUST_HP_PCT*100);
     showModal('⚠ THỂ LỰC KHÔNG ĐỦ', `<p style="font-size:13px;">Thể lực còn <b>${Math.round(S.stamina||0)}</b>/${RPG.CFG.STAMINA_MAX} (cần ${moveCost()} để sang <b>${ROOM_DEF[dest].name}</b>).</p>
-      <p style="font-size:12px;color:var(--blood-bright);">Nếu cố đi, một người còn sống sẽ <b>đánh lén</b> bạn khi tới nơi: vào trận chỉ còn tối đa <b>${pct}% HP</b> và <b>toàn bộ skill đang hồi chiêu</b>.</p>
-      <p style="font-size:11px;color:var(--text-dim);">Vào Căn tin (khu an toàn) để đi mà không bị đánh lén, hoặc đứng nghỉ cho hồi thể lực.</p>`,
+      <p style="font-size:12px;color:var(--blood-bright);">Nếu cố đi, bạn có thể bị <b>đánh lén</b> khi tới nơi: vào trận chỉ còn tối đa <b>${pct}% HP</b> và <b>toàn bộ skill đang hồi chiêu</b>.</p>
+      <p style="font-size:11px;color:var(--text-dim);">Căn tin chỉ an toàn lúc 01:00–02:00 và 04:00–05:00. Chuyến đi mất 10 phút; cần đến nơi trong giờ an toàn, hoặc đứng nghỉ cho hồi thể lực.</p>`,
       [{ label:'Vẫn đi (chấp nhận rủi ro)', danger:true, onClick:()=>{ closeModal(); movePlayer(dest, true); } },
        { label:'Ở lại', primary:true, onClick:()=>closeModal() }]);
     return true;
@@ -1457,7 +1486,8 @@ function movePlayerNow(dest){
   if(!S.final) S.stamina = Math.max(0, (S.stamina||0) - moveCost());
   S.gameMinutes += BASE_MOVE_COST_MIN;
   S.playerRoom = dest;
-  if(WORLD_ACTORS.playerMoved(S))addLog('The TIU đã mất dấu sau hai lần đổi phòng.', 'good');
+  window.TiuHunt.enter(S,from,dest,ROOM_DEF,{safe:isRoomSafe,log:addLog});
+  if(WORLD_ACTORS.playerMoved(S))addLog('The TIU đã mất dấu sau '+window.TiuHunt.escapeRooms(S)+' lần đổi phòng.', 'good');
   tdEnterRoom(dest, from);
   addLog('Bạn di chuyển đến '+ROOM_DEF[dest].name+'.', '');
   markActionDirty();
@@ -1513,10 +1543,11 @@ function processPartyLeave(){
 
 /* ============== THẾ GIỚI: THỜI GIAN, NPC, THE TIU ============== */
 function advanceWorld(minutesPassed){
+  window.TiuHunt.advance(S,isRoomSafe);
   checkPartyLoyalty();
   // Hồi dần HP ngoài trận (mọi người còn sống)
   RPG.aliveFighters().forEach(f=>{if(!NPC_WORLD.fightFor(S,f.id))RPG.regen(f, f.maxHp * RPG.CFG.REGEN_PER_HOUR * minutesPassed / 60);});
-  NPC_WORLD.advance(S,minutesPassed,{log:addLog,dirty:scheduleAutoSave});
+  NPC_WORLD.advance(S,minutesPassed,{log:addLog,dirty:scheduleAutoSave,approach:id=>ambushBy(RPG.get(id),{opportunist:true})});
   if(!S.final){
     S.stamina = Math.min(RPG.CFG.STAMINA_MAX, (S.stamina||0) + RPG.CFG.STAMINA_REGEN_PER_MIN * minutesPassed);
   }
@@ -1634,8 +1665,10 @@ function moveMonster(){
   let opts = ROOM_DEF[from].connects.filter(r=>!isRoomSafe(r));
   if(opts.length===0) opts = ROOM_DEF[from].connects.slice();
   let next;
-  if(S.tiuLureRoom || Math.random() < TIU_CHASE_CHANCE){
-    const path = bfsPath(from, S.tiuLureRoom || S.playerRoom, true);
+  const huntTarget=S.tiuLureRoom||window.TiuHunt.target(S,ROOM_DEF,{safe:isRoomSafe,log:addLog});
+  if(huntTarget===from)return;
+  if(huntTarget || (window.TiuHunt.mode(S)===1&&Math.random() < TIU_CHASE_CHANCE)){
+    const path = bfsPath(from, huntTarget || S.playerRoom, true);
     next = (path && path.length>1) ? path[1] : pick(opts);
   } else next = pick(opts);
   WORLD_ACTORS.patrol(S,next,{player:{room:S.playerRoom,x:TD.x,y:TD.y},safe:isRoomSafe,onRoomChange:actorEnteredRoom});
@@ -1705,7 +1738,7 @@ function checkExhaustion(){
 function ambushBy(f, extra){
   extra = extra || {};
   ensureWorldActors();
-  S.npcApproach={id:f.id,exhausted:!!extra.exhausted,betrayal:!!extra.betrayal};
+  S.npcApproach={id:f.id,exhausted:!!extra.exhausted,betrayal:!!extra.betrayal,opportunist:!!extra.opportunist};
   S.paused=false;S.lastTick=performance.now();
   addLog('👣 '+f.name+' đang lần theo bạn...', 'warn');
   markActionDirty();
@@ -1713,6 +1746,9 @@ function ambushBy(f, extra){
 function checkNPCApproach(){
   const pending=S.npcApproach;if(!pending)return;
   const f=RPG.get(pending.id),a=S.worldActors?.[pending.id];
+  if(pending.opportunist&&(RPG.player().hp>RPG.player().maxHp*.65||(f?.trust||0)>=2||RPG.player().bonds?.[f?.id]||(f?.npcMemory?.helped||0)>(f?.npcMemory?.attacked||0))){
+    delete S.npcApproach;addLog(f.name+' bỏ ý định đánh lén khi thấy bạn đã hồi phục hoặc đủ tin cậy.','good');markActionDirty();return;
+  }
   if(!f||!f.alive||f.inParty){delete S.npcApproach;return;}
   if(NPC_WORLD.fightFor(S,f.id))return;
   if(!a||a.room!==S.playerRoom||Math.hypot(a.x-TD.x,a.y-TD.y)>1.1)return;
@@ -1793,7 +1829,8 @@ function openNPCMenu(meta){
     : '❓ Class và Lv chưa rõ (nói chuyện hoặc dùng Máy quay soi để biết)';
   const heldHtml = (f.pieces||[]).length ? `<br>💠 Đang giữ: <b style="color:var(--amber);">${f.pieces.map(k=>RPG.LAPEACE_PIECES[k].name).join(', ')}</b> (đánh bại để cướp)` : '';
   const hearts = '♥'.repeat(f.trust)+'♡'.repeat(Math.max(0,RPG.CFG.TRUST_MAX-f.trust));
-  const body = `<p style="font-size:13px;"><b>${f.name}</b><br><span style="color:var(--text-dim);font-size:12px;">${f.title}</span></p>
+  const personality=NPC_WORLD.personality(f.id);
+  const body = `<p class="npcPersonality"><b>${personality.name}</b> · ${personality.text}<br>${NPC_WORLD.memoryText(f)}</p><p style="font-size:13px;"><b>${f.name}</b><br><span style="color:var(--text-dim);font-size:12px;">${f.title}</span></p>
     <p style="font-size:12px;">${info}<br>Tin tưởng: <span style="color:var(--amber);">${hearts}</span>${heldHtml}</p>
     <p style="font-size:12px;color:var(--text-dim);">HP ${f.hp}/${f.maxHp} · EXP ${f.exp} · ĐRL ${f.drl}<br>Giao chiến: ${f.npcStats?.wins||0} thắng / ${f.npcStats?.losses||0} thua · Sự cố đã xử lý: ${f.npcStats?.events||0}</p>
     <p style="font-size:11px;color:var(--text-dim);">↑↓ chọn · Enter xác nhận · 1-4 chọn nhanh · Esc rời đi</p>`;
@@ -1880,8 +1917,8 @@ function npcActivityHtml(){
   const w=NPC_WORLD.ensure(S);
   return '<section class="npcActivity"><h3>Hoạt động NPC · dữ liệu đã lưu</h3>'+RPG.NPC_ROSTER.map(n=>{
     const f=RPG.get(n.id),fight=NPC_WORLD.fightFor(S,n.id),task=w.tasks[n.id];
-    const action=!f.alive?'Đã bị loại':f.inParty?'Đồng đội':fight?'⚔ Đang giao chiến':task?'🔧 Xử lý sự cố tại '+ROOM_DEF[task.room].name:'Đang khám phá';
-    return '<div class="npcActivityRow"><b>'+f.name+'</b><span>Lv'+f.level+' · EXP '+f.exp+' · HP '+f.hp+'/'+f.maxHp+' · '+f.drl+' ĐRL</span><small>'+action+' · '+(f.npcStats?.wins||0)+' thắng / '+(f.npcStats?.losses||0)+' thua · '+(f.npcStats?.events||0)+' sự cố</small></div>';
+    const action=!f.alive?'Đã bị loại':f.inParty?'Đồng đội':fight?'⚔ Đang giao chiến':NPC_WORLD.describeTask(S,f.id);
+    return '<div class="npcActivityRow"><b>'+f.name+'</b><span>Lv'+f.level+' · EXP '+f.exp+' · HP '+f.hp+'/'+f.maxHp+' · '+f.drl+' ĐRL</span><small>'+NPC_WORLD.personality(f.id).name+' · '+action+' · '+(f.npcStats?.wins||0)+' thắng / '+(f.npcStats?.losses||0)+' thua · '+(f.npcStats?.events||0)+' sự cố</small></div>';
   }).join('')+'</section>';
 }
 let incidentConsent=null;
@@ -1896,10 +1933,11 @@ function openIncidentContest(room,contenders){
 
 
 /* ============== TICK LOOP (thời gian thực) ============== */
+const RENDER_METRICS={frames:0,hudPaints:0,mapPaints:0,uiPasses:0,canvasPaints:0,resizes:0};
 let rafId = null;
 let lastActionRebuild = 0;
 function tick(now){
-  if(S && S.running && !S.paused && !document.hidden){
+  if(S && S.running && !S.paused && !document.hidden && !TRAVEL.busy){
     const dtReal = Math.min(1000, now - S.lastTick);
     S.lastTick = now;
     const dGameMin = dtReal / realMsPerGameMin();
@@ -1912,8 +1950,11 @@ function tick(now){
         checkExhaustion();
         processPartyLeave();
         processGuardian();
-        refreshHud();
-        refreshMap();
+        if(now-(tick.lastUi||0)>=100){
+          refreshHud();refreshMap();tick.lastUi=now;
+        }
+        const safeNow=isRoomSafe(S.playerRoom);
+        if(safeNow!==lastSafeRoom){lastSafeRoom=safeNow;actionPaneDirty=true;}
         const exNow = isExhausted();
         if(exNow !== lastExhausted){ lastExhausted = exNow; actionPaneDirty = true; }
         const sig = getRoomNPCs(S.playerRoom).map(n=>n.id).join(',');
@@ -1932,6 +1973,7 @@ function tick(now){
   } else if(S){
     S.lastTick = now;
   }
+  tdLoop(now);
   rafId = requestAnimationFrame(tick);
 }
 
@@ -2027,6 +2069,8 @@ function startBattle(opts){
   const aiL = aiLevelNow();
   enemies.forEach(f=>{   // NPC giữ cấp và EXP thực tế; không thay cấp theo người chơi hoặc theo đêm.
     if(f.tiu || f.mob || f.ghost || f.escapedOne) return;
+    if(opts.playerSneak||opts.gank)NPC_WORLD.remember(f.id,'attacked');
+    else if(opts.challenge)NPC_WORLD.remember(f.id,'challenged');
     NPC_WORLD.release(S,[f.id]);
     NPC_WORLD.ensure(S).cooldowns[f.id]=S.gameMinutes+opts.battleMinutes+30;
   });
@@ -2820,6 +2864,7 @@ function battleFinish(){
         S.invulnUntil = S.gameMinutes + opts.battleMinutes + rand(15,20);
       }
       spendTime(opts.battleMinutes, 'Trận đấu kéo dài '+opts.battleMinutes+' phút');
+      if(S.running&&!opts.escapedOne)window.TiuHunt.noise(S,S.playerRoom,'battle',ROOM_DEF,{safe:isRoomSafe,log:addLog});
       if(S.running){ refreshAll(); persistSave(); }
       if(won&&opts.incidentRoom&&S.running&&S.activeEvents[opts.incidentRoom]&&S.playerRoom===opts.incidentRoom){incidentConsent={room:opts.incidentRoom,shared:[]};startMinigame(opts.incidentRoom);}
     };
@@ -3066,6 +3111,7 @@ function beginNight(chapter, night, opts){
   S = freshState(night, chapter, {});
   if(RPG.getState()) RPG.healAll();   // nghỉ ngơi qua ngày: HP hồi đầy khi bắt đầu đêm mới
   addLog('Ca đêm '+nightName(chapter,night)+' bắt đầu lúc '+formatClock(0)+'. Bạn xuất phát tại '+ROOM_DEF[S.playerRoom].name+'.', '');
+  if(chapter===1)addLog('👁 '+window.TiuHunt.description(S),'warn');
   buildMap();
   refreshAll();
   hideAllOverlays();
@@ -3094,6 +3140,7 @@ function resumeNightScene(){
 }
 
 function hideAllOverlays(){
+  window.ClassPicker?.close();
   ['titleScreen','settingsScreen','gameOverScreen','winScreen'].forEach(id=>{
     const el = $(id); if(el) el.classList.add('hidden');
   });
@@ -3113,7 +3160,7 @@ function refreshContinueBtn(){
   $('continueSummary').textContent = data ? 'Hành trình đang dở · Chương '+data.state.chapter+' · '+nightName(data.state.chapter,data.state.night)+' · '+new Date(data.savedAt).toLocaleString('vi-VN') : 'Hành trình của bạn bắt đầu tại đây.';
 }
 
-/* ============== GAME MỚI: TÊN + TRẮC NGHIỆM CHỌN CLASS ============== */
+/* ============== GAME MỚI: TÊN + THẺ CHỌN CLASS ============== */
 function startNewGame(){
   stopBattleOst(false);
   hideAllOverlays();
@@ -3122,33 +3169,21 @@ function startNewGame(){
     <input id="playerNameInput" type="text" maxlength="24" placeholder="${RPG.DEFAULT_PLAYER_NAME}" style="width:100%;padding:8px;font-size:15px;background:#111;color:#eee;border:1px solid #555;border-radius:4px;">`,
     [{ label:'Tiếp tục', primary:true, onClick:()=>{
         const name = ($('playerNameInput').value||'').trim();
-        runClassQuiz(name);
+        openClassSelection(name);
       }},
      { label:'Quay lại', onClick:()=>{ closeModal(); showTitle(); } }]);
   setTimeout(()=>{ const i = $('playerNameInput'); if(i) i.focus(); }, 50);
 }
-function runClassQuiz(name){
-  const answers = [];
-  function ask(i){
-    if(i>=RPG.CLASS_QUIZ.length){ showClassResult(name, RPG.scoreQuiz(answers)); return; }
-    const q = RPG.CLASS_QUIZ[i];
-    showModal('TRẮC NGHIỆM '+(i+1)+'/'+RPG.CLASS_QUIZ.length, `<p style="font-size:14px;">${q.q}</p>`,
-      shuffle(q.a.slice()).map(opt=>({ label:opt.t, onClick:()=>{ answers.push(opt.c); ask(i+1); } })));
-  }
-  ask(0);
-}
-function showClassResult(name, classId){
-  const c = RPG.CLASSES[classId];
-  const skills = c.skills.map(s=>`<li>Lv${s.lvl} — <b>${s.name}</b>: ${s.desc}</li>`).join('');
-  showModal('CLASS CỦA BẠN: '+c.icon+' '+c.name.toUpperCase(),
-    `<div class="classReveal">${gameIcon('class',classId,c.icon,'hero')}<p style="font-size:12px;">HP ${c.base.hp} · ATK ${c.base.atk} · DEF ${c.base.def} · SPD ${c.base.spd}</p></div>
-     <ul style="font-size:12px;line-height:1.5;padding-left:18px;">${skills}<li>Ultimate (dùng được từ Lv1, cần đầy Nộ) — <b>${c.ultimate.name}</b>: ${c.ultimate.desc}</li></ul>`,
-    [{ label:'BẮT ĐẦU', primary:true, onClick:()=>{
-        closeModal(true);
-        RPG.init({ playerName:name, playerClass:classId });
-        resetStory();
-        beginNight(1, 1, {});
-      }}]);
+function openClassSelection(name){
+  closeModal(true);
+  window.ClassPicker.open({
+    onBack:()=>{startNewGame();$('playerNameInput').value=name;},
+    onSelect:classId=>{
+      RPG.init({playerName:name,playerClass:classId});
+      resetStory();
+      beginNight(1,1,{});
+    }
+  });
 }
 
 /* ============== CÀI ĐẶT ============== */
@@ -3313,6 +3348,7 @@ $('menuFromWin').onclick = showTitle;
 
 /* ============== PAUSE MENU (ESC) ============== */
 function isBlockingOverlayOpen(){
+  if(window.ClassPicker?.isActive())return true;
   if(window.TiuTutorial && window.TiuTutorial.isActive()) return true;
   return ['mgModal','mapModal','vnOverlay','jumpscareOverlay','gameOverScreen','winScreen','settingsScreen','battleOverlay','titleScreen']
     .some(id=>{ const el=$(id); return el && !el.classList.contains('hidden'); });
@@ -4281,7 +4317,8 @@ const TD_REACH = 1.7;   // khoảng cách tối đa (đơn vị ô) để bấm 
 const TD = { S:null, room:null, x:1.5, y:1.5, face:{x:0,y:1}, moving:false, keys:{}, lastTs:0,
              canvas:null, ctx:null, W:0, H:0, dpr:1, imgs:{}, debug:false, npcMeta:null, npcMetas:[], near:null };
 const WORLD_ACTORS = window.WorldActors.create({maps:window.TD_MAPS,rooms:ROOM_DEF});
-const NPC_WORLD = window.NPCWorld.create({RPG,Combat:RPGCombat,maps:window.TD_MAPS,rooms:ROOM_DEF});
+const NPC_WORLD = window.NPCWorld.create({RPG,Combat:RPGCombat,maps:window.TD_MAPS,rooms:ROOM_DEF,safe:isRoomSafe,
+  lootSpot:(state,room)=>{const m=tdMap(room),p=tdItemSpots(m,room)[0];return {x:p[0]+.5,y:p[1]+.5};}});
 function ensureWorldActors(){
   return WORLD_ACTORS.ensure(S,wanderingNPCs().map(f=>f.id));
 }
@@ -4376,7 +4413,7 @@ function tdInteractables(m){
     const a=S.worldActors && S.worldActors[meta.id];
     const pos=a && a.room===room ? [a.x-.5,a.y-.5] : tdNpcSpot(m,i);
     const fight=NPC_WORLD.fightFor(S,meta.id),task=NPC_WORLD.ensure(S).tasks[meta.id];
-    list.push({kind:'npc', pos, meta, task, fight, label:fight?'⚔ '+meta.name+' đang giao chiến':task?'🔧 '+meta.name+' đang xử lý sự cố':'💬 Gặp '+meta.name, act:()=>openNPCMenu(meta)});
+    list.push({kind:'npc', pos, meta, task, fight, label:fight?'⚔ '+meta.name+' đang giao chiến':task?NPC_WORLD.describeTask(S,meta.id):'💬 Gặp '+meta.name, act:()=>openNPCMenu(meta)});
   });
   const ev = S.activeEvents[room];
   if(ev){
@@ -4400,9 +4437,9 @@ function tdInteractables(m){
   });
   return list;
 }
-function tdNearest(m){
+function tdNearest(m,list=tdInteractables(m)){
   let best=null, bd=1e9;
-  tdInteractables(m).forEach(it=>{
+  list.forEach(it=>{
     if(!it.act) return;
     const d = Math.hypot(TD.x-(it.pos[0]+0.5), TD.y-(it.pos[1]+0.5));
     if(d<=TD_REACH && d<bd){ bd=d; best=it; }
@@ -4464,6 +4501,7 @@ function tdUpdate(m, dt){
   TD.moving=distance>0;TD.sprinting=sprint&&TD.moving;
   S.stamina=Math.max(0,(S.stamina||0)-distance*TD_STAMINA_PER_TILE*(sprint?2:1));
   if(S.stamina<=0)TD.touchSprint=false;
+  if(TD.sprinting&&typeof window!=='undefined'&&window.TiuHunt?.sprint(S,distance,ROOM_DEF,{safe:isRoomSafe,log:addLog}))scheduleAutoSave();
 }
 function tdInteract(){
   if(!tdCanControl()) return;
@@ -4474,13 +4512,16 @@ function tdInteract(){
 function tdImage(m, room){
   if(!m.image) return null;
   let im = TD.imgs[room];
-  if(!im){ im = new Image(); im.src = m.image; TD.imgs[room] = im; return null; }
+  if(!im){ im = new Image(); im.onload=()=>{TD.drawDirty=true;};im.src = m.image; TD.imgs[room] = im; return null; }
   return (im.complete && im.naturalWidth>0) ? im : null;
 }
 function tdResize(){
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  if(!TD.needsResize&&TD.dpr===ratio)return;
+  TD.needsResize=false;TD.drawDirty=true;RENDER_METRICS.resizes++;
   const b = document.getElementById('roomBanner'), c = TD.canvas;
   if(!b || !c) return;
-  const dpr = window.devicePixelRatio || 1, w = b.clientWidth, h = b.clientHeight;
+  const dpr = ratio, w = b.clientWidth, h = b.clientHeight;
   if(c.width!==Math.round(w*dpr) || c.height!==Math.round(h*dpr)){ c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); }
   TD.W = w; TD.H = h; TD.dpr = dpr;
 }
@@ -4556,9 +4597,16 @@ function tdIcon(ctx,ch,cx,cy,size){
   ctx.font = Math.round(size)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText(ch,cx,cy);
 }
-function tdPortrait(ctx,meta,cx,cy,tp,selected){
-  const r=tp*.36;
-  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy+tp*.28,tp*.3,tp*.12,0,0,Math.PI*2);ctx.fill();
+function tdPortrait(ctx,meta,cx,cy,tp,selected,motion={}){
+  const r=tp*.36,pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reducedMotion(),motion.phase||0)||{bob:0,step:0,lean:0};
+  ctx.save();
+  // Feet and ground shadows share the actor's real position.
+  ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath();ctx.ellipse(cx,cy+tp*.31,tp*(motion.moving ? .34 : .29),tp*.12,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=motion.player?'#c7c5af':'#6f8190';
+  ctx.fillRect(cx-tp*.16,cy+tp*(.21+pose.step),tp*.10,tp*.14);
+  ctx.fillRect(cx+tp*.06,cy+tp*(.21-pose.step),tp*.10,tp*.14);
+  cy-=pose.bob*tp;
+  cx+=pose.lean*tp;
   ctx.fillStyle=meta.avatarBg||'#242830';ctx.strokeStyle=selected?'#e2be78':'#85909c';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.stroke();
   const img=iconImg(meta.icon);
@@ -4567,6 +4615,7 @@ function tdPortrait(ctx,meta,cx,cy,tp,selected){
     ctx.save();ctx.beginPath();ctx.arc(cx,cy,r-1,0,Math.PI*2);ctx.clip();
     ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,cx-r,cy-r,r*2,r*2);ctx.restore();
   }else{ctx.fillStyle='#fff';tdIcon(ctx,meta.avatarText||'?',cx,cy,tp*.4);}
+  ctx.restore();
 }
 function tdDrawTiu(ctx,tp,ox,oy,t){
   const a=S.worldActors?.TIU;
@@ -4583,12 +4632,18 @@ function tdDrawTiu(ctx,tp,ox,oy,t){
   ctx.fillStyle='#d9b7ed';ctx.font='bold 11px Roboto, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
   ctx.fillText('THE TIU',cx,cy-tp*1.7+bob);ctx.restore();
 }
+function tdViewport(m,W,H,x,y,zoom=1){
+  const tp=Math.max(8,Math.floor(Math.min(W/m.cols,H/m.rows))*zoom);
+  const width=tp*m.cols,height=tp*m.rows;
+  return {tp,ox:Math.floor(width>W?Math.max(W-width,Math.min(0,W/2-x*tp)):(W-width)/2),
+    oy:Math.floor(height>H?Math.max(H-height,Math.min(0,H*.44-y*tp)):(H-height)/2)};
+}
 function tdDraw(m, ts){
   const ctx = TD.ctx, W = TD.W, H = TD.H, t = ts/1000;
   ctx.setTransform(TD.dpr,0,0,TD.dpr,0,0);
   ctx.fillStyle = '#070707'; ctx.fillRect(0,0,W,H);
-  const tp = Math.max(8, Math.floor(Math.min(W/m.cols, H/m.rows)));
-  const ox = Math.floor((W-tp*m.cols)/2), oy = Math.floor((H-tp*m.rows)/2);
+  const zoom=document.body.classList.contains('touch-ui')?(TD.viewZoom||1):1;
+  const {tp,ox,oy}=tdViewport(m,W,H,TD.x,TD.y,zoom);
   const skin = S.escapedRooftop && S.playerRoom==='E' ? 'E_ROOFTOP' : S.playerRoom;
   const skinned = !TD.testColors && window.RoomTiles && window.RoomTiles.draw(ctx,m,skin,tp,ox,oy);
   if(!skinned){
@@ -4596,9 +4651,14 @@ function tdDraw(m, ts){
     if(img){ ctx.save(); ctx.globalAlpha = TD_BG_ALPHA; ctx.drawImage(img, ox, oy, tp*m.cols, tp*m.rows); ctx.restore(); }
     tdDrawTiles(ctx,m,tp,ox,oy,!!img);
   }else if(TD.debug){ tdDrawTestTiles(ctx,m,tp,ox,oy,true); }
+  const atmosphere=window.RoomAtmosphere,ambience={x:TD.x,y:TD.y,time:t,reduced:reducedMotion(),flash:SETTINGS.flash,blackout:S.mod==='blackout'};
+  if(!TD.testColors&&atmosphere){
+    atmosphere.floor(ctx,m,skin,tp,ox,oy);
+    atmosphere.lighting(ctx,m,skin,tp,ox,oy,ambience);
+  }
   const C = (p)=>[ox+(p[0]+0.5)*tp, oy+(p[1]+0.5)*tp];
   const list = tdInteractables(m);
-  const near = tdNearest(m); TD.near = near;
+  const near = tdNearest(m,list); TD.near = near;
 
   list.forEach(it=>{
     const [cx,cy] = C(it.pos);
@@ -4627,18 +4687,25 @@ function tdDraw(m, ts){
       if(!skinned){ ctx.fillStyle = '#fff'; tdIcon(ctx,it.icon,cx,cy-tp*0.05,tp*0.55); }
     } else if(it.kind==='npc'){
       const mt = it.meta;
-      tdPortrait(ctx,mt,cx,cy,tp,selected);
+      tdPortrait(ctx,mt,cx,cy,tp,selected,{time:t,moving:S.worldActors?.[mt.id]?.moving,phase:tdHash(mt.id||'npc')%6});
       if(!selected&&!it.fight){
         ctx.fillStyle = '#c1cad4'; ctx.font = '11px Roboto, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-        ctx.fillText(mt.name+(it.fight?' ⚔':it.task?' 🔧':''), cx, cy-tp*0.5);
+        ctx.fillText(mt.name+(it.fight?' ⚔':it.task?({loot:' ◇',aid:' ♥',duel:' ⚔',retreat:' ↗'}[it.task.kind]||' 🔧'):''), cx, cy-tp*0.5);
       }
     }
   });
 
   tdDrawTiu(ctx,tp,ox,oy,t);
-  // Người chơi dùng cùng kiểu portrait với NPC.
-  const px = ox+TD.x*tp, py = oy+TD.y*tp, bob = TD.moving ? Math.sin(t*14)*tp*0.03 : 0;
-  tdPortrait(ctx,{icon:PLAYER_IMAGE,avatarBg:'#242830',avatarText:'👤'},px,py+bob,tp,TD.sprinting);
+  const px = ox+TD.x*tp, py = oy+TD.y*tp;
+  tdPortrait(ctx,{icon:PLAYER_IMAGE,avatarBg:'#242830',avatarText:'👤'},px,py,tp,TD.sprinting,
+    {time:t,moving:TD.moving,sprinting:TD.sprinting,player:true});
+  // Small facing marker separates the player from nearby NPCs.
+  ctx.save();ctx.strokeStyle='#e7cf91';ctx.lineWidth=Math.max(1,tp*.045);
+  const fx=px+TD.face.x*tp*.48,fy=py+TD.face.y*tp*.48;
+  ctx.beginPath();ctx.moveTo(fx-TD.face.y*tp*.08,fy+TD.face.x*tp*.08);
+  ctx.lineTo(fx+TD.face.x*tp*.09,fy+TD.face.y*tp*.09);
+  ctx.lineTo(fx+TD.face.y*tp*.08,fy-TD.face.x*tp*.08);ctx.stroke();ctx.restore();
+  if(!TD.testColors&&atmosphere)atmosphere.foreground(ctx,m,skin,tp,ox,oy,ambience);
 
   // Highlight the target; its action label is shown in the fixed interaction dock.
   if(near){
@@ -4647,26 +4714,32 @@ function tdDraw(m, ts){
   }
 }
 function syncTiuChaseFx(){
+  const key=JSON.stringify([!!S?.running,!!S?.tiuOn,!!S?.tiuChase?.active,!!S?.escapedRooftop,!!S?.paused,isBattleActive(),shakeFxAllowed(),SETTINGS.flash,reducedMotion()]);
+  if(syncTiuChaseFx.key===key)return;syncTiuChaseFx.key=key;
   const active=!!(S&&S.running&&S.tiuOn&&S.tiuChase?.active&&!S.escapedRooftop&&!isBattleActive());
   document.body.classList.toggle('tiu-chase-active',active);
   document.body.classList.toggle('tiu-chase-shake',active&&!S.paused&&shakeFxAllowed());
   document.body.classList.toggle('tiu-chase-glitch',active&&!S.paused&&SETTINGS.flash&&!reducedMotion());
 }
 function tdLoop(ts){
-  requestAnimationFrame(tdLoop);
   const dt = Math.min(0.05, Math.max(0, (ts-(TD.lastTs||ts))/1000)); TD.lastTs = ts;
   if(!TD.ctx){
     TD.canvas = document.getElementById('tdCanvas');
     TD.ctx = TD.canvas && TD.canvas.getContext && TD.canvas.getContext('2d');
     if(!TD.ctx) return;
+    TD.needsResize=true;TD.drawDirty=true;
+    new ResizeObserver(()=>{TD.needsResize=true;TD.drawDirty=true;}).observe(document.getElementById('roomBanner'));
   }
-  const active = tdActive();
-  document.getElementById('roomBanner').classList.toggle('td-on', active);
-  document.body.classList.toggle('td-mode', active);
-  if(window.MobileControls) window.MobileControls.sync();
-  if(window.ExplorationUI) window.ExplorationUI.sync();
-  syncTiuChaseFx();
-  if(!active) return;
+  if(document.hidden)return;
+  RENDER_METRICS.frames++;
+  const active = tdActive(),uiKey=String(window.TiuGame.canExplore())+':'+String(active)+':'+String(S?.paused);
+  if(TD.uiKey!==uiKey||TD.uiState!==S||ts-(TD.lastUi||0)>=100){
+    document.getElementById('roomBanner').classList.toggle('td-on', active);
+    document.body.classList.toggle('td-mode', active);
+    window.MobileControls?.sync();window.ExplorationUI?.sync();
+    TD.uiKey=uiKey;TD.uiState=S;TD.lastUi=ts;RENDER_METRICS.uiPasses++;
+  }
+  if(!active)return;
   tdSync();
   const m = tdMap(S.playerRoom);
   ensureWorldActors();
@@ -4682,7 +4755,17 @@ function tdLoop(ts){
   syncTiuChaseFx();
   S.tdX = Math.round(TD.x*100)/100; S.tdY = Math.round(TD.y*100)/100; S.tdRoom = S.playerRoom;
   tdResize();
-  tdDraw(m, ts);
+  if(tdCanControl())TD.sceneTime=(TD.sceneTime||0)+dt;
+  const drawKey=JSON.stringify([TD.room,TD.skin,TD.x,TD.y,TD.W,TD.H,TD.dpr,TD.testColors,TD.debug,TD.viewZoom,reducedMotion(),SETTINGS.flash,S.mod]);
+  const changed=TD.drawDirty||TD.drawKey!==drawKey||TD.drawState!==S;
+  const still=!tdCanControl();
+  const interval=document.body.classList.contains('touch-ui')?1000/30:1000/60;
+  const urgent=TD.drawDirty||TD.drawState!==S||TD.drawRoom!==TD.room,elapsed=ts-(TD.lastDraw||0);
+  if((!still||changed)&&(urgent||elapsed>=interval-.5)){
+    tdDraw(m,reducedMotion()?0:(TD.sceneTime||0)*1000);
+    TD.lastDraw=urgent?ts:(TD.lastDraw||ts)+interval*Math.max(1,Math.floor((elapsed+.5)/interval));
+    TD.drawDirty=false;TD.drawKey=drawKey;TD.drawState=S;TD.drawRoom=TD.room;RENDER_METRICS.canvasPaints++;
+  }
 }
 document.addEventListener('keydown', (e)=>{
   if(isTypingTarget(e.target)) return;
@@ -4698,7 +4781,8 @@ document.addEventListener('keydown', (e)=>{
 });
 document.addEventListener('keyup', (e)=>{ delete TD.keys[(e.key||'').toLowerCase()]; const code=e.code||''; if(/^Key[WASD]$/.test(code)) delete TD.keys[code.slice(3).toLowerCase()]; });
 window.addEventListener('blur', ()=>{ TD.keys = {}; });
-requestAnimationFrame(tdLoop);
+window.addEventListener("resize",()=>{TD.needsResize=true;TD.drawDirty=true;});
+window.addEventListener("room-visual-ready",()=>{TD.drawDirty=true;});
 
 /* ============== LOADING KHI ĐỔI PHÒNG ==============
    Phủ ảnh của phòng SẮP ĐẾN lên toàn màn hình, tới lúc đã kín mới chuyển phòng, rồi mờ dần.
@@ -4795,8 +4879,10 @@ window.closeModal = closeModal;
 window.isBattleActive = isBattleActive;
 Object.defineProperty(window, 'S', { configurable: true, get: ()=>S });
 window.TiuGame = {
+  renderStats:()=>({...RENDER_METRICS}),
+  toggleRoomZoom:()=>{TD.viewZoom=(TD.viewZoom||1)===1?1.6:1;TD.drawDirty=true;return TD.viewZoom;},
   nextDialogue:()=>VN_ACTIVE && VN_ACTIVE.next(),
-  touchState:()=>({active:window.TiuGame.canExplore(),canMove:tdCanControl(),sprint:!!TD.touchSprint,stamina:S?.stamina||0,interaction:TD.near&&TD.near.act?TD.near.label:''}),
+  touchState:()=>({active:window.TiuGame.canExplore(),canMove:tdCanControl(),sprint:!!TD.touchSprint,zoom:TD.viewZoom||1,stamina:S?.stamina||0,interaction:TD.near&&TD.near.act?TD.near.label:''}),
   touchSprint:on=>{TD.touchSprint=tdCanControl()&&!!on;},
   touchMove:(x,y)=>{TD.touch=tdCanControl()?{x:clamp(Number(x)||0,-1,1),y:clamp(Number(y)||0,-1,1)}:{x:0,y:0};},
   interact:tdInteract,

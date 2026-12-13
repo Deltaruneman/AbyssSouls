@@ -41,8 +41,8 @@
     DEFEND_ULT_RAGE: 25,       // đỡ đúng Ultimate: +25 Nộ thay vì +10
     FREEZE_MULT: 1.5,
     QTE_FAIL_BELOW: 0.4,
-    SUMMON_HP: { sword: 0.4, guard: 0.7 },
-    SWORD_ATK_PCT: 0.5, SWORDSMAN_ATK_PCT: 1.0,   // sức đánh của Ma Kiếm / Ma Kiếm Sĩ (theo ATK chủ)
+    SUMMON_HP: { sword: 0.6, guard: 0.85 },
+    SWORD_ATK_PCT: 0.7, SWORDSMAN_ATK_PCT: 1.2,   // sức đánh của Ma Kiếm / Ma Kiếm Sĩ (theo ATK chủ)
     SUMMON_DEF_PCT: 0.5,
     POISON_TURNS: 3, POISON_MAX_ULT: 6,
     SWORDSMAN_RAGE_ATTACK: 15, SWORDSMAN_ULT_POWER: 2.0,
@@ -862,11 +862,11 @@
   function beginRound(B) {
     B.round++;
     B.units.forEach(function (u) { u.action = null; });
-    // Khóa hành động AI của địch ngay đầu lượt để người chơi có thể đọc ý đồ
-    // và chọn phòng thủ/khống chế trước khi các đơn vị ra tay.
-    B.units.forEach(function (u) {
-      if (u.alive && u.side === "E" && u.controller === "ai" && !u.isSummon && !u.st.paralyze && !u.st.stun) u.action = aiChoose(B, u);
-    });
+    // Plan both sides from the same start-of-round state, then commit together.
+    // Enemy intent stays visible while the player chooses a command.
+    const plans = B.units.filter(u => u.alive && u.controller === "ai" &&
+      !u.isSummon && !u.st.paralyze && !u.st.stun).map(u => [u, aiChoose(B, u)]);
+    plans.forEach(([u, action]) => { u.action = action; });
     const pending = B.units.filter(function (u) {
       return u.alive && !u.isSummon && u.controller === "player" && !u.st.paralyze && !u.st.stun;
     }).map(function (u) { return u.uid; });
@@ -1009,7 +1009,8 @@
     B.units.forEach(u=>{
       u.f=u.fighterId?RPG.get(u.fighterId):null;delete u.fighterId;
       if(u.f){
-        const maxHp=RPG.getStats(u.f).hp;
+        const stats=RPG.getStats(u.f),maxHp=stats.hp;
+        u.base={atk:stats.atk,def:stats.def,spd:stats.spd};
         if(u.maxHp!==maxHp){u.hp=clamp(Math.round(u.hp/u.maxHp*maxHp),u.alive?1:0,maxHp);u.maxHp=maxHp;}
       }
     });

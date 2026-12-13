@@ -14,7 +14,7 @@ Game là ứng dụng web tĩnh, không cần cài gói hay chạy bước build
    ```
 
    Sau đó mở <http://localhost:8000>. Nếu lệnh `py` không có, thử `python -m http.server 8000`.
-3. Chọn **HÀNH TRÌNH MỚI**, nhập tên (Enter để xác nhận), rồi làm bài trắc nghiệm chọn Class. Chọn **TIẾP TỤC HÀNH TRÌNH** để tải bản lưu.
+3. Chọn **HÀNH TRÌNH MỚI**, nhập tên (Enter để xác nhận), rồi chọn một trong năm lá bài Class. Bấm lá bài để đọc chỉ số, cách chiến đấu, kỹ năng và tương khắc. Chọn **Không chọn** để xem lá khác hoặc **Chọn Class này** để vào game. **Ngẫu nhiên** cho các lá bài xoay quanh nhau rồi mở thông tin Class được chọn, chờ bạn xác nhận. Chọn **TIẾP TỤC HÀNH TRÌNH** để tải bản lưu.
 4. Mở **CÀI ĐẶT** để điều chỉnh âm lượng, rung/chớp màn hình, nhịp khám phá và tốc độ hiển thị lời thoại.
 
 Tiến trình được lưu lâu dài trong trình duyệt trên thiết bị này, không cần tài khoản hoặc dịch vụ máy chủ. Dùng cùng trình duyệt và địa chỉ mở game để tìm lại bản lưu. Font trực tuyến có phông hệ thống thay thế khi mất mạng. NPC, đồng đội AI và các cuộc đối đầu trong cốt truyện vẫn thuộc chiến dịch chơi đơn.
@@ -56,7 +56,7 @@ Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, t
 
 - Mỗi đêm kéo dài từ 00:00 đến 07:30 theo giờ trong game. Mặc định **Nhịp khám phá chậm** cho mỗi phút game tương ứng 1,5 giây thực; tắt tùy chọn này để dùng nhịp gốc 1 giây. Chi phí di chuyển và chiến đấu không đổi.
 - Khám phá các tòa nhà, nói chuyện hoặc thách đấu NPC, nhặt linh kiện và xử lý sự cố để kiếm tài nguyên và ĐRL.
-- Cuối đêm, sinh viên còn sống có ĐRL thấp nhất bị loại. Nếu người chơi bị loại, có thể thử lại đêm đó từ checkpoint.
+- Cuối đêm, sinh viên còn sống có ĐRL thấp nhất bị loại. Nếu bằng ĐRL, người có EXP thấp hơn bị loại; bằng cả hai sẽ bốc thăm trong nhóm cuối. HUD và nhật ký hiển thị đồng hạng và cảnh báo nguy cơ bị loại. Nếu người chơi bị loại, có thể thử lại đêm đó từ checkpoint.
 - Theo dõi **Mục tiêu đêm**, bản đồ và nhật ký để biết thứ hạng, sự cố, mini-boss và vị trí The TIU nhìn thấy gần nhất.
 
 ### Chapter 2 — Chuẩn bị và đại chiến
@@ -68,13 +68,16 @@ Sau ba đêm đầu, Chapter 2 có một đêm chuẩn bị và một trận cu�
 ### Khám phá và sinh tồn
 
 - Khuôn viên có bản đồ các phòng nối với nhau; bản đồ nhỏ và bản đồ lớn cho phép đi sang phòng liền kề. Mở bản đồ lớn để tạm dừng và lên kế hoạch; chọn phòng bằng mũi tên rồi Enter, hoặc bấm trực tiếp.
-- Di chuyển giữa hai phòng tốn 10 phút game và 20 thể lực. Thể lực tối đa là 100 và hồi theo thời gian.
+- Di chuyển giữa hai phòng tốn 10 phút game và 10 thể lực ở nhịp thường; biến cố có thể tăng chi phí thể lực. Đồng hồ dừng trong màn chuyển cảnh. Cảnh báo kiệt sức xét giờ đến nơi, gồm cả 10 phút di chuyển, khi kiểm tra giờ an toàn Căn tin. Thể lực tối đa là 100 và hồi theo thời gian.
 - Trong phòng, đi bộ tốn 0,6 thể lực mỗi ô; giữ **Shift** tăng tốc từ 4,4 lên 7,26 ô/giây và tốn 1,2 thể lực mỗi ô. Đứng yên hoặc bị vật cản chặn không tiêu thể lực. Hết thể lực sẽ trở lại đi bộ.
 - Nếu tiếp tục đi khi thiếu thể lực, bạn có thể bị phục kích khi đến nơi. Phục kích khiến trận bắt đầu với tối đa 50% HP và kỹ năng đang hồi chiêu.
 - Căn tin bán vật phẩm suốt đêm. Trong Chapter 1, đây là nơi an toàn để nghỉ từ 01:00–02:00 và 04:00–05:00. Nghỉ một giờ hồi HP cho bạn/đồng đội và hồi thể lực.
 - Player dùng ảnh `assets/images/icons/player.png` trong khung icon giống các NPC. NPC đi quanh phòng và tới cửa trước khi sang phòng khác; tương tác đi theo vị trí thực của họ. Vị trí nhân vật được giữ trong bản lưu.
 - Hao thể lực di chuyển giảm 50%: đổi phòng tốn 10 TL (15 khi trăng máu); đi trong phòng tốn 0,3 TL/ô. Chạy vẫn tốn gấp đôi đi bộ trên cùng quãng đường.
-- The TIU giữ nhịp tuần tra cũ (28–40 / 16–26 / 11–19 phút theo đêm; 35% chọn đường về phía người chơi). Khi ở ngoài phòng người chơi, nó đổi phòng theo đồng hồ thế giới; khi hai bên gặp nhau mới hiện chuyển động trực tiếp, đi qua cửa, tránh vật cản và chỉ bắt khi chạm người chơi. Chạy qua **hai cửa sang hai phòng tiếp theo** sẽ cắt đuôi và đưa nó về tuần tra. Nếu quay lại phòng đang có The TIU, nó đuổi tiếp ngay, bắt đầu lại bộ đếm hai lần đổi phòng. Glitch, rung màn hình và viền đỏ kéo dài suốt cuộc đuổi bắt, kể cả khi vừa rời phòng có TIU; HUD hiện số lần đổi phòng còn cần. Tắt rung/chớp hoặc bật giảm chuyển động sẽ bỏ phần chuyển động tương ứng, vẫn giữ viền cảnh báo.
+- **Đêm 1 – Tuần tra** giữ nhịp 28–40 phút game và 35% chọn đường về phía người chơi. Cắt đuôi sau hai lần đổi phòng.
+- **Đêm 2 – Lắng nghe** giữ nhịp 16–26 phút. Chạy đủ hai ô tạo tiếng động trong phạm vi hai cửa, giao tranh thu hút trong phạm vi ba cửa. Đi bộ giúp giữ yên lặng. Dấu âm thanh tồn tại 35 phút, mỗi lần ghi nhận cách nhau ít nhất 12 phút. Cắt đuôi sau hai lần đổi phòng.
+- **Đêm 3 – Chặn đường** giữ nhịp 11–19 phút, nghe thêm tiếng cửa và dự đoán một lối ra khác để mai phục. HUD, Nhật ký và bản đồ báo trước 12 phút game. The TIU tự tìm đường tới cửa được báo. Mai phục hết hạn sau 60 phút, hai kế hoạch cách nhau ít nhất 90 phút. Khi người chơi bước vào phòng mai phục có hai phút game để phản ứng. Cắt đuôi sau ba lần đổi phòng.
+- The TIU chỉ bắt khi chạm người chơi. Căn tin trong giờ an toàn không tạo dấu âm thanh hoặc điểm mai phục. Glitch, rung màn hình và viền đỏ kéo dài suốt cuộc đuổi bắt. Tắt rung/chớp hoặc bật giảm chuyển động vẫn giữ cảnh báo tĩnh. Chapter 2 giữ cơ chế tuần tra.
 
 ### Sự cố và mini-boss
 
@@ -82,11 +85,12 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 
 ### NPC và đồng đội
 
+- **Wibu thận trọng** ưu tiên La Peace, đồ nhặt và tránh nguy hiểm. **Lính bảo vệ** dùng Bim bim đang sở hữu để giúp người bị thương. **Trọng hiếu chiến** tìm đối thủ mạnh khi đủ HP. **Toby cơ hội** săn đối thủ yếu và có thể lần theo người chơi yếu máu chưa đủ Tin tưởng. NPC bị thương nặng hoặc gặp The TIU sẽ rút lui. Hợp tác và đánh lén để lại ký ức, ảnh hưởng quyết định sau đó. Xem quy tắc cụ thể trong [P2 hành vi NPC và săn đuổi](docs/p2-behavior.md).
 - NPC có thể di chuyển giữa các phòng. Chọn phản hồi tích cực trong hội thoại để tăng Tin tưởng; đạt ngưỡng cần thiết để mời họ vào đội hoặc nhận nhiệm vụ riêng.
 - Người chơi và toàn bộ NPC bắt đầu **Lv1, EXP0** ở hành trình mới. NPC giữ cấp đã kiếm; không tăng cấp theo đêm hoặc bị đặt lại cấp ngẫu nhiên trước trận. Thắng đối thủ mạnh nhận nhiều EXP hơn, thắng đối thủ yếu nhận ít hơn. Sự cố cho tổng 12 EXP và 6/8/10 ĐRL theo đêm.
-- NPC tự tìm đường tới sự cố, làm việc trong 15 phút game và nhận thưởng. Nếu hai người cùng tranh một sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
+- NPC tự tìm đường tới sự cố, làm việc trong 15 phút game và nhận thưởng. Wibu và Lính cùng chia công việc và tổng phần thưởng. Khi có Trọng hoặc Toby tranh sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
 - NPC có thể tự đánh nhau khi gặp nhau, kể cả đã từng bị bạn khiêu chiến. Trận diễn ra một lượt mỗi 4 phút game bằng combat engine thật; bản đồ hiện cả hai icon và dấu **⚔ ĐANG GIAO CHIẾN**. Đến gần để **Úp sọt cả hai**; họ giữ HP, TL chiến đấu, Nộ, hồi chiêu, trạng thái và triệu hồi đang có, rồi cùng đối đầu người chơi.
-- Khiêu chiến thường chỉ một lần/NPC/đêm; **thắng khiêu chiến giảm 1 Tin tưởng**, thấp nhất 0. Đây là hành động khác với đánh lén NPC đang sửa sự cố. NPC vừa thua nghỉ 65 phút game trước khi tự tìm hoạt động mới; người thắng nghỉ 35 phút (vẫn được tiếp tục sự cố vừa giành). Giao chiến ngẫu nhiên cùng một cặp giới hạn hai lần/đêm để hạn chế tăng trưởng quá nhanh.
+- Khiêu chiến thường chỉ một lần/NPC/đêm; **thắng khiêu chiến giảm 1 Tin tưởng**, thấp nhất 0. Đây là hành động khác với đánh lén NPC đang sửa sự cố. NPC vừa thua nghỉ 65 phút game trước khi tự tìm hoạt động mới; người thắng nghỉ 35 phút (vẫn được tiếp tục sự cố vừa giành). Giao chiến tự động cùng một cặp giới hạn hai lần/đêm để hạn chế tăng trưởng quá nhanh.
 - **Q / Nhật ký** hiển thị cấp, EXP, HP, ĐRL, hoạt động, số trận thắng/thua và số sự cố của từng NPC. Đồ, trang bị, sức mạnh La Peace và lịch sử hoạt động cũng nằm trong dữ liệu NPC đã lưu.
 - Đội hình gồm người chơi và tối đa một đồng đội. Đồng đội tự hành động trong chiến đấu.
 - Đồng đội thường cần bạn duy trì ĐRL để tiếp tục ở lại. Hoàn thành nhiệm vụ riêng sẽ tạo Gắn bó, giúp mở thêm lựa chọn ở phần kết.
@@ -104,6 +108,8 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 - HP được giữ lại giữa các trận; nhân vật thua còn ít nhất 1 HP. Đầu đêm mới, đội hình hồi phục. Thắng trận có thể cho EXP, ĐRL, linh kiện hoặc vật phẩm.
 - Có năm Class: Đấu Sĩ, Sát Thủ, Pháp Sư, Dược Sư và Triệu Hồi. Class quyết định chỉ số, hệ cơ bản, kỹ năng và Ultimate. Cấp tối đa là 8.
 - Sát Thủ có chỉ số gốc 60 ATK, 70 SPD; Trace on tăng 10 ATK trong 2 lượt.
+- Pháp Sư có 100 HP và 25 DEF gốc. Triệu Hồi Sư có 120 HP, 40 ATK và 30 SPD gốc. Ma Kiếm có 60% HP và 70% ATK của chủ, Hộ Vệ có 85% HP của chủ, Ma Kiếm Sĩ có 120% ATK của chủ.
+- Độc dược gây độc với hệ số 0,4 mỗi tầng. Đại dịch hạch đặt hai tầng, tối đa ba tầng thường. Chi tiết phép đo trước và sau nằm trong [báo cáo cân bằng](docs/combat-balance.md).
 - AI trong trận thường đánh giá sát thương theo DEF và hệ, ưu tiên kết liễu, tránh mục tiêu miễn nhiễm, chọn hồi phục/thanh tẩy khi cần và giữ TL khi đòn thường hiệu quả hơn. AI dùng chuỗi đánh, ấn phép, triệu hồi/hợp thể và Ultimate theo tình trạng hiện tại; áp dụng cho địch, đồng đội và các trận NPC tự đánh nhau.
 
 ### Túi đồ, chế tạo và La Peace
@@ -137,6 +143,7 @@ Sau cả hai kết quả, thang máy đưa bạn về tòa E. Cuộc gặp chỉ
 - `index.html`: điểm vào game; giữ ở thư mục gốc để host tĩnh phục vụ game trực tiếp.
 - `src/`: mã gameplay, RPG, chiến đấu, bản đồ, thoại, tutorial, lưu game và điều khiển bàn phím.
 - `src/world_actors.js`: tìm đường, đi qua cửa, tuần tra NPC và truy đuổi TIU; tọa độ được lưu trong `state.worldActors`.
+- `src/tiu_hunt.js` giữ luật nghe tiếng động, cảnh báo mai phục và điều kiện cắt đuôi theo đêm.
 - `src/npc_world.js`: quyết định hoạt động NPC, sự cố/tranh chấp và giao chiến tự động. `state.npcWorld` lưu trận đang diễn ra, việc đang làm và thời gian nghỉ; `rpg.fighters` giữ cấp, EXP, HP, đồ, thống kê và lịch sử của mỗi NPC.
 - `styles/style.css`: giao diện chung; `styles/exploration.css` và `src/exploration_ui.js`: bố cục khám phá, menu tiện ích, nhãn tương tác và thông báo; `styles/battle.css`: bố cục chiến đấu; `styles/menus.css`: menu dùng chung và túi đồ với vùng cuộn, nút đóng cố định trên desktop/mobile.
 - `assets/`: ảnh, bản đồ, nhạc, âm thanh và gói VFX.
@@ -147,6 +154,10 @@ Sau cả hai kết quả, thang máy đưa bạn về tòa E. Cuộc gặp chỉ
 
 Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh như hướng dẫn đầu README.
 
+Phòng có ánh sáng riêng theo khu vực, cửa sổ, biển phòng, giấy rơi và bóng đổ đồ đạc. Thư viện và Căn tin thiên về ánh sáng ấm, phòng học và phòng máy dùng sắc lạnh, ngoài trời có mưa nhẹ. Vùng sáng quanh người chơi bị tường và vật cản che khuất nhưng nền phòng vẫn đủ sáng để thấy đường. Người chơi và NPC dùng ảnh hiện có cùng hoạt ảnh bước chân, chuyển động khi đứng yên và dấu hướng nhìn của người chơi.
+
+Module `src/room_atmosphere.js` dựng lớp trang trí có bộ nhớ đệm và mặt nạ ánh sáng ở nửa độ phân giải. Mỗi phòng có tối đa 14 hạt bụi hoặc 22 vệt mưa, dùng chung vòng vẽ khám phá. Tạm dừng sẽ ngừng hoạt ảnh. Giảm chuyển động giữ ánh sáng tĩnh và tắt mưa, bụi cùng chuyển động nhân vật. Tắt chớp màn hình cũng ngừng biến thiên cường độ đèn. Các chi tiết mới không thay đổi va chạm hoặc vị trí tương tác.
+
 ## Kiểm tra hồi quy
 
 Cần Node.js 22 trở lên (không phải cài gói npm):
@@ -155,6 +166,11 @@ Cần Node.js 22 trở lên (không phải cài gói npm):
 node --test tools/*.test.cjs
 node tools/browser_smoke.cjs
 node tools/browser_smoke.cjs --mobile-only
+node tools/browser_smoke.cjs --atmosphere-only
+node tools/browser_smoke.cjs --class-picker-only
+node tools/browser_smoke.cjs --performance-only
+node tools/browser_smoke.cjs --p2-only
+node tools/combat_balance.cjs --trials 100
 ```
 
 Bộ kiểm tra lõi bao gồm lưu/tải, bản dự phòng, dữ liệu hỏng, hết dung lượng, di chuyển bản lưu cũ và 120 mô phỏng chiến đấu thường/The TIU cho năm Class ở cấp 1/3/5/8, 15 mô phỏng The Escaped One và kiểm tra điều kiện mở khóa, hệ số sát thương, phần thưởng một lần, dữ liệu lưu của nhánh bí mật. Kiểm tra trình duyệt mặc định dùng Microsoft Edge trên Windows với hồ sơ tạm riêng; có thể đặt biến môi trường BROWSER_PATH trỏ đến Chromium khác. Ảnh kiểm tra giao diện được lưu trong thư mục tạm và đường dẫn in ra khi chạy. Kiểm tra trình duyệt còn đi qua hai kết quả thắng/thua trên sân thượng, trang bị lại vũ khí và tải lại mốc an toàn. Các kiểm tra này không thay thế việc chơi thử toàn bộ nhánh cốt truyện hoặc cân bằng độ khó.
@@ -182,3 +198,9 @@ Tin tưởng nằm trong khoảng 0–3, cần 2 để mời đồng đội/nh�
 Thắng một trận **khiêu chiến thường** giảm đúng 1 Tin tưởng với đối thủ, thấp nhất 0. Cam kết trong trận khiêu chiến không thưởng Tin tưởng, nên không bù lại khoản giảm này. Thua trận không áp dụng khoản giảm Tin tưởng này.
 
 Ngoài các trận khiêu chiến và đánh lén, hội thoại cam kết vẫn có thử thách một lần: thắng và giữ đúng lời nhận +1; thắng còn tối đa 35% HP, không bỏ QTE sau lời hứa có thể thêm +1. Phá lời có thể mất 1 điểm. Đánh lén NPC đang sửa sự cố không có lựa chọn cam kết đấu công bằng. Điểm và dữ liệu Tin tưởng của NPC cũ được giữ khi tải lại.
+
+Công cụ combat_balance đo tỷ lệ thắng theo Class, cấp và cặp đấu, gồm AI NPC và AUTO của người chơi. Các trận dùng cùng điều kiện khởi đầu và nguồn ngẫu nhiên có thể lặp lại. Dùng --seed 918273 để kiểm tra bằng một bộ số ngẫu nhiên khác. Thêm --json để lấy kết quả chi tiết và số trận thua ngay lượt đầu. Đây là phép đo hành vi AI, cần kết hợp chơi thử thủ công trước khi điều chỉnh chỉ số.
+
+Menu chọn Class nằm trong src/class_picker.js và styles/class_picker.css. Phím mũi tên hoặc WASD di chuyển giữa các thẻ, Enter/Space mở thẻ, 1–5 chọn nhanh, Tab chuyển nút và Esc quay lại. Cảm ứng dùng cùng luồng xem và xác nhận. Chế độ giảm chuyển động mở thông tin trực tiếp, bỏ hiệu ứng xoay. Đổi kích thước trong lúc xoay hoặc Esc sẽ hủy animation an toàn, không tự bắt đầu hành trình.
+
+Điều khiển mobile dùng joystick và các nút nổi để dành thêm không gian cho phòng. Nút Phóng gần chuyển sang camera 1,6× bám theo người chơi, còn Toàn phòng trở về góc nhìn đầy đủ. Khám phá dùng một vòng khung hình chung, phần vẽ giới hạn 30 FPS trên mobile và 60 FPS trên desktop, canvas tối đa DPR 2. Xử lý di chuyển và thời gian game theo nhịp trình duyệt. HUD, bản đồ và nút cảm ứng chỉ ghi lại khi dữ liệu đổi. [Báo cáo mobile và render](docs/mobile-render-performance.md) có số liệu trước và sau cùng điều kiện đo.

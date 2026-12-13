@@ -33,7 +33,10 @@ document.addEventListener('keydown',e=>{
   if(buttons[next]){e.preventDefault();e.stopImmediatePropagation();buttons[next].focus();}
  }
 },true);
+let lastSyncKey='';
 function sync(){
+ const key=JSON.stringify([innerWidth<=1100,document.body.classList.contains('touch-ui'),game.canExplore(),game.touchState().interaction,$('tiuLastSeen').textContent]);
+ if(key===lastSyncKey)return;lastSyncKey=key;
  const small=innerWidth<=1100||document.body.classList.contains('touch-ui');
  if(compact!==small){compact=small;closeMenu();if(small)menu.insertBefore(bag,menu.firstChild);else hud.insertBefore(bag,trigger);updateHeight();}
  const active=game.canExplore();document.body.classList.toggle('exploring',active);

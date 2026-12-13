@@ -5,6 +5,7 @@
   const rooms = ['A','B','C','D','E','LIB','CANTEEN','PARK','FIELD'];
   const object = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const NPCWorld=global.NPCWorld||(typeof require!=='undefined'?require('./npc_world.js'):null);
+  const Hunt=global.TiuHunt||(typeof require!=='undefined'?require('./tiu_hunt.js'):null);
   function valid(data){
     if(!object(data) || data.v !== 2 || !object(data.state) || !object(data.rpg)) return false;
     if(!Number.isFinite(data.savedAt))return false;
@@ -33,6 +34,7 @@
       if(f.trustRewards !== undefined && (!object(f.trustRewards) ||
         !Object.entries(f.trustRewards).every(([k,v])=>['understanding','battlePromise','battleMastery'].includes(k) && v===true)))return false;
       if(f.dialogueTrustStages!==undefined&&(!object(f.dialogueTrustStages)||!Object.entries(f.dialogueTrustStages).every(([k,v])=>/^[1-9]\d*$/.test(k)&&Number(k)<=100000&&v===true)))return false;
+      if(f.npcMemory!==undefined&&(!object(f.npcMemory)||!Object.entries(f.npcMemory).every(([k,v])=>['helped','attacked','challenged'].includes(k)&&Number.isInteger(v)&&v>=0&&v<=999)))return false;
       if(f.npcStats!==undefined&&(!object(f.npcStats)||!['wins','losses','events'].every(k=>Number.isInteger(f.npcStats[k])&&f.npcStats[k]>=0)))return false;
       if(f.activityLog!==undefined&&(!Array.isArray(f.activityLog)||f.activityLog.length>40||!f.activityLog.every(e=>object(e)&&typeof e.text==='string'&&Number.isFinite(e.at)&&Number.isInteger(e.chapter)&&Number.isInteger(e.night))))return false;
       if(f.combatMemory!==undefined&&(!object(f.combatMemory)||!Number.isFinite(f.combatMemory.sp)||!Number.isFinite(f.combatMemory.rage)||!object(f.combatMemory.cds)||!Object.values(f.combatMemory.cds).every(n=>Number.isFinite(n)&&n>=0)||!object(f.combatMemory.statuses)))return false;
@@ -51,11 +53,13 @@
         Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.y>=0&&a.x<100&&a.y<100&&
         (a.to==null||rooms.includes(a.to))&&['gx','gy','idle'].every(k=>a[k]===undefined||Number.isFinite(a[k]))))return false;
     }
+    if(s.tiuHunt!==undefined&&(!Hunt||!Hunt.valid(s.tiuHunt,rooms)))return false;
     if(s.tiuLureRoom !== undefined && !rooms.includes(s.tiuLureRoom))return false;
-    if(s.tiuChase!==undefined&&(!object(s.tiuChase)||typeof s.tiuChase.active!=='boolean'||!Number.isInteger(s.tiuChase.rooms)||s.tiuChase.rooms<0||s.tiuChase.rooms>2||!Number.isFinite(s.tiuChase.cooldownUntil)))return false;
+    if(s.tiuChase!==undefined&&(!object(s.tiuChase)||typeof s.tiuChase.active!=='boolean'||!Number.isInteger(s.tiuChase.rooms)||s.tiuChase.rooms<0||s.tiuChase.rooms>3||!Number.isFinite(s.tiuChase.cooldownUntil)))return false;
     if(s.npcWorld!==undefined&&(!NPCWorld||!NPCWorld.valid(s.npcWorld,ids.filter(id=>id!=='PLAYER'),rooms)))return false;
     if(s.npcApproach !== undefined && (!object(s.npcApproach)||!ids.filter(id=>id!=='PLAYER').includes(s.npcApproach.id)||
       typeof s.npcApproach.exhausted!=='boolean'||typeof s.npcApproach.betrayal!=='boolean'))return false;
+    if(s.npcApproach?.opportunist!==undefined&&typeof s.npcApproach.opportunist!=='boolean')return false;
     if(s.lastSeenRoom && !rooms.includes(s.lastSeenRoom)) return false;
     if(s.mod && !['blackout','midterm','fog','bloodmoon'].includes(s.mod)) return false;
     if(s.guardians && (!object(s.guardians) || !Object.entries(s.guardians).every(([k,g])=>rooms.includes(k)&&object(g)&&global.RPG.MOB_KINDS[g.kind]))) return false;

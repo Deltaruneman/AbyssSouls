@@ -1,6 +1,7 @@
 /* Continuous room actors. Room ownership changes only after walking to a door. */
 (function(root){
   'use strict';
+  const Hunt=root.TiuHunt||(typeof require!=='undefined'?require('./tiu_hunt.js'):null);
   const walkable=tile=>[0,2,4,9,10].includes(tile);
   function create({maps,rooms,rng=Math.random}){
     const cache=new WeakMap();
@@ -106,13 +107,18 @@
         const a=actors[id];if(!a)continue;
         a.moving=false;
         const tiu=id==='TIU',hunting=tiu?!!s.tiuChase?.active&&s.gameMinutes>=s.invulnUntil&&!safe(player.room):s.npcApproach?.id===id;
-        if(tiu&&!hunting&&a.room!==player.room)continue;
+        if(tiu&&!hunting&&a.room!==player.room&&!(s.tiuHunt?.ambush?.room===a.room&&s.tiuHunt.ambush.expires>s.gameMinutes))continue;
         if(!tiu&&s.npcWorld?.battles?.some(b=>b.ids.includes(id)))continue;
         if(hunting&&a.room===player.room){a.to=null;delete a.gx;delete a.gy;}
         else if(hunting&&!a.to){
           const next=roomStep(a.room,player.room,tiu?safe:()=>false);if(next)plan(s,id,next);
         }
         let target;
+        const ambush=tiu&&!hunting&&s.tiuHunt?.ambush;
+        if(ambush&&ambush.room===a.room&&ambush.expires>s.gameMinutes){
+          const door=map(a.room)?.exits?.find(e=>e.to===ambush.from);
+          if(door){a.to=null;target={x:door.x+.5,y:door.y+.5};}
+        }
         if(hunting&&a.room===player.room)target=player;
         const goal=!tiu&&!hunting?npcGoal(id):null;
         if(goal){
@@ -148,20 +154,20 @@
     }
     function detect(s,player,safe=()=>false){
       const a=s.worldActors?.TIU;
-      if(s.tiuOn&&a?.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&
-        !s.tiuChase?.active)s.tiuChase={active:true,rooms:0,cooldownUntil:0};
+      if(s.tiuOn&&Hunt.canDetect(s)&&a?.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&
+        !s.tiuChase?.active){s.tiuChase={active:true,rooms:0,cooldownUntil:0};Hunt.detected(s);}
     }
     function playerMoved(s){
       if(!s.tiuChase?.active)return false;
       s.tiuChase.rooms++;
-      if(s.tiuChase.rooms<2)return false;
-      s.tiuChase.active=false;s.tiuChase.cooldownUntil=0;
+      if(s.tiuChase.rooms<Hunt.escapeRooms(s))return false;
+      s.tiuChase.active=false;s.tiuChase.cooldownUntil=0;Hunt.lost(s);
       const a=s.worldActors?.TIU;if(a){a.to=null;delete a.gx;delete a.gy;cache.delete(a);}
       return true;
     }
     function touching(s,player,safe=()=>false){
       const a=s.worldActors?.TIU;
-      return !!(s.tiuOn&&s.tiuChase?.active&&a&&a.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&Math.hypot(a.x-player.x,a.y-player.y)<.7);
+      return !!(s.tiuOn&&Hunt.canDetect(s)&&s.tiuChase?.active&&a&&a.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&Math.hypot(a.x-player.x,a.y-player.y)<.7);
     }
     return {ensure,plan,patrol,update,touching,path,roomStep,detect,playerMoved};
   }

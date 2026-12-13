@@ -7,7 +7,6 @@
      1) CFG            — mọi hằng số cân bằng (sửa số ở đây là đủ)
      2) CLASSES        — 5 Class, chỉ số gốc, kỹ năng Lv1/3/5 + Ultimate (dạng DỮ LIỆU;
                          module 2 "combat engine" sẽ đọc `effects` để thực thi)
-     3) CLASS_QUIZ     — bộ trắc nghiệm chọn Class
      4) ITEMS/RECIPES  — vật phẩm hỗ trợ combat + công thức chế tạo
      5) Fighter / EXP / Level (tối đa Lv5)
      6) ĐRL            — cướp/trừ 50%, loại người thấp nhất, TIU phạt
@@ -193,7 +192,7 @@
 
     mage: {
       id: "mage", name: "Pháp Sư", icon: "🔮",
-      base: { hp: 80, atk: 50, def: 20, spd: 50 },
+      base: { hp: 100, atk: 50, def: 25, spd: 50 },
       skills: [
         { id: "fireball", lvl: 1, name: "Hỏa cầu thuật", target: "aoe",
           desc: "Gây sát thương, 30% tỉ lệ gây hiệu ứng Cháy (DoT).",
@@ -224,7 +223,7 @@
       skills: [
         { id: "poison", lvl: 1, name: "Độc dược", target: "aoe",
           desc: "Gây độc (DoT) lên toàn bộ kẻ địch, cộng dồn tối đa 3 stack trên mỗi mục tiêu.",
-          effects: [{ type: "poisonStack", amount: 1, max: 3, dotPower: 0.5 }] },
+          effects: [{ type: "poisonStack", amount: 1, max: 3, dotPower: 0.4 }] },
         { id: "blessing", lvl: 3, name: "Phước lành dược sư", target: "self",
           desc: "Hồi 25% HP tối đa.",
           effects: [{ type: "healPct", pct: 0.25 }] },
@@ -232,8 +231,8 @@
           desc: "Gây sát thương Độc lên toàn bộ mục tiêu.",
           effects: [{ type: "poisonDamage", powerPerStack: 0.6, baseStacks: 1 }] },
         { id: "plague", lvl: 7, name: "Đại dịch hạch", target: "single",
-          desc: "Chồng ngay 3 tầng độc lên 1 mục tiêu (độc mạnh hơn).",
-          effects: [{ type: "poisonStack", amount: 3, max: 3, dotPower: 0.7 }] }
+          desc: "Chồng 2 tầng độc lên 1 mục tiêu, tối đa 3 tầng.",
+          effects: [{ type: "poisonStack", amount: 2, max: 3, dotPower: 0.4 }] }
       ],
       ultimate: { id: "bitterMedicine", name: "Thuốc đắng giã tật", target: "aoe",
         desc: "Gây sát thương tức thì theo số stack độc hiện có, sau đó nhân đôi stack độc trên kẻ địch.",
@@ -242,15 +241,15 @@
 
     summoner: {
       id: "summoner", name: "Triệu Hồi Sư", icon: "👁️",
-      base: { hp: 110, atk: 30, def: 40, spd: 20 },
+      base: { hp: 120, atk: 40, def: 40, spd: 30 },
       skills: [
         { id: "summonSword", lvl: 1, name: "Triệu hồi Ma Kiếm", target: "summon",
-          desc: "Tạo đồng minh đánh kế tiếp, gây sát thương = 50% ATK Triệu Hồi Sư.",
-          effects: [{ type: "summon", summon: "sword", atkPct: 0.5 }] },
+          desc: "Tạo Ma Kiếm có HP bằng 60% HP tối đa của chủ, sức đánh bằng 70% ATK của chủ và bắt đầu đánh từ lượt sau.",
+          effects: [{ type: "summon", summon: "sword", atkPct: 0.7 }] },
         { id: "summonGuard", lvl: 3, name: "Triệu hồi Hộ Vệ", target: "summon",
-          desc: "Tạo đồng minh có Taunt. Nếu đang có Ma Kiếm: hợp thể thành Ma Kiếm Sĩ (sát thương 100%, có Taunt).",
+          desc: "Tạo Hộ Vệ có HP bằng 85% HP tối đa của chủ và Taunt. Nếu có Ma Kiếm: hợp thể thành Ma Kiếm Sĩ với sức đánh bằng 120% ATK của chủ, có Taunt.",
           effects: [{ type: "summon", summon: "guard", taunt: true },
-                    { type: "fuse", from: ["sword", "guard"], into: "swordsman", atkPct: 1.0 }] },
+                    { type: "fuse", from: ["sword", "guard"], into: "swordsman", atkPct: 1.2 }] },
         { id: "manaTransfer", lvl: 5, name: "Truyền Mana", target: "summon",
           desc: "Hồi máu cho các vật triệu hồi.",
           effects: [{ type: "healSummons", pct: 0.4 }] },
@@ -265,41 +264,6 @@
     }
   };
   const CLASS_IDS = Object.keys(CLASSES);
-
-  /* ============================ 3) TRẮC NGHIỆM CLASS ============================ */
-  // Mỗi đáp án cộng 1 điểm cho class tương ứng. UI nên xáo trộn thứ tự đáp án.
-  const CLASS_QUIZ = [
-    { q: "Deadline còn 3 tiếng nữa, bạn làm gì?",
-      a: [{ t: "Thức trắng cày một mạch tới sáng", c: "fighter" },
-          { t: "Tập trung làm gọn trong đúng 1 tiếng", c: "assassin" },
-          { t: "Nghĩ ra một giải pháp thần kỳ chưa ai dùng", c: "mage" },
-          { t: "Pha cà phê, chia bánh cho cả nhóm cùng cố", c: "healer" },
-          { t: "Giao việc cho cả hội và điều phối", c: "summoner" }] },
-    { q: "Bạn hay ngồi ở đâu trong giảng đường?",
-      a: [{ t: "Hàng đầu, chắc chắn và vững vàng", c: "fighter" },
-          { t: "Cuối lớp, lặng lẽ quan sát", c: "assassin" },
-          { t: "Cạnh cửa sổ, thả hồn theo mây", c: "mage" },
-          { t: "Cạnh bạn đang mệt để chăm sóc", c: "healer" },
-          { t: "Giữa đám bạn thân", c: "summoner" }] },
-    { q: "Bị trừ ĐRL oan, bạn phản ứng thế nào?",
-      a: [{ t: "Cãi tới cùng, không lùi bước", c: "fighter" },
-          { t: "Âm thầm tìm cách lấy lại đúng lúc", c: "assassin" },
-          { t: "Dùng lý lẽ sắc bén thuyết phục", c: "mage" },
-          { t: "Thông cảm, nói chuyện nhẹ nhàng", c: "healer" },
-          { t: "Rủ cả hội đi giải quyết cùng", c: "summoner" }] },
-    { q: "Trong balo của bạn luôn có gì?",
-      a: [{ t: "Chai nước lớn, sẵn sàng chịu đựng", c: "fighter" },
-          { t: "Đúng một cây bút, gọn nhẹ", c: "assassin" },
-          { t: "Sổ ghi đầy công thức và hình vẽ", c: "mage" },
-          { t: "Túi thuốc, bánh kẹo để chia bạn", c: "healer" },
-          { t: "Danh bạ đầy người sẵn sàng giúp", c: "summoner" }] },
-    { q: "Bạn muốn nổi bật trong trận chiến này nhờ điều gì?",
-      a: [{ t: "Đứng vững tới người cuối cùng", c: "fighter" },
-          { t: "Một đòn chí mạng bất ngờ", c: "assassin" },
-          { t: "Sức mạnh quét sạch diện rộng", c: "mage" },
-          { t: "Làm đối thủ kiệt sức dần", c: "healer" },
-          { t: "Điều khiển đồng đội của riêng mình", c: "summoner" }] }
-  ];
 
   /* ============================ 4) VẬT PHẨM HỖ TRỢ COMBAT ============================ */
   // usable: nơi dùng được. target: 'self' | 'enemy' | 'allEnemies' | 'room' | 'none'
@@ -637,9 +601,16 @@
     return state.order.map(function (id) { return state.fighters[id]; }).filter(function (f) { return f.alive; });
   }
   /* Thứ tự từ yếu -> mạnh: ĐRL thấp, rồi EXP thấp, rồi ngẫu nhiên */
+  function compareStanding(a, b) { return (a.drl - b.drl) || (a.exp - b.exp); }
+  function standing(f) {
+    const alive = aliveFighters();
+    const tied = alive.filter(other => compareStanding(other, f) === 0).length;
+    return { rank: 1 + alive.filter(other => compareStanding(other, f) > 0).length,
+      tied, total: alive.length, atRisk: alive.length > 2 && !alive.some(other => compareStanding(other, f) < 0) };
+  }
   function rankAscending() {
     return shuffle(aliveFighters()).sort(function (a, b) {
-      return (a.drl - b.drl) || (a.exp - b.exp);
+      return compareStanding(a, b);
     });
   }
   /* Cuối đêm Chapter 1: loại người có ĐRL thấp nhất. Người gọi tự xử lý nếu playerEliminated. */
@@ -821,16 +792,6 @@
   }
 
   /* ============================ KHỞI TẠO / LƯU ============================ */
-  function scoreQuiz(answers) {
-    // answers: mảng các classId đã chọn (mỗi câu 1 đáp án) -> classId nhiều điểm nhất, hoà thì ngẫu nhiên
-    const score = {};
-    CLASS_IDS.forEach(function (c) { score[c] = 0; });
-    answers.forEach(function (c) { if (score[c] != null) score[c]++; });
-    const max = Math.max.apply(null, CLASS_IDS.map(function (c) { return score[c]; }));
-    const top = CLASS_IDS.filter(function (c) { return score[c] === max; });
-    return top[Math.floor(rng() * top.length)];
-  }
-
   function init(opts) {
     opts = opts || {};
     if (opts.rng) setRng(opts.rng);
@@ -865,7 +826,7 @@
       if(!f.dialogueTrustStages)f.dialogueTrustStages=f.trustRewards?.understanding?{'2':true}:{};
       if (!f.pieces) { f.pieces = []; for (let i = 0; i < (f.laPeace || 0) && i < LAPEACE_ORDER.length; i++) f.pieces.push(LAPEACE_ORDER[i]); }
       syncPieces(f);
-      if (legacyTalents) {
+      if (legacyTalents || f.maxHp !== getStats(f).hp) {
         const ratio = f.maxHp > 0 ? f.hp / f.maxHp : 1;
         f.maxHp = getStats(f).hp;
         f.hp = Math.min(f.maxHp, Math.max(f.hp > 0 ? 1 : 0, Math.round(f.maxHp * ratio)));
@@ -877,17 +838,17 @@
   /* ============================ XUẤT RA NGOÀI ============================ */
   const RPG = {
     recordFirstNightWins, awardDarkCore, canMeetEscapedOne, equipEscapedWill, resolveEscapedOne, makeEscapedOne,
-    CFG: CFG, CLASSES: CLASSES, CLASS_IDS: CLASS_IDS, CLASS_QUIZ: CLASS_QUIZ,
+    CFG: CFG, CLASSES: CLASSES, CLASS_IDS: CLASS_IDS,
     ITEMS: ITEMS, RELICS: RELICS, LAPEACE_PIECES: LAPEACE_PIECES, LAPEACE_ORDER: LAPEACE_ORDER, COMPONENTS: COMPONENTS, RECIPES: RECIPES, NPC_ROSTER: NPC_ROSTER,
     DEFAULT_PLAYER_NAME: DEFAULT_PLAYER_NAME,
-    setRng: setRng, scoreQuiz: scoreQuiz, init: init, get: get, player: player,
+    setRng: setRng, init: init, get: get, player: player,
     getState: getState, serialize: serialize, load: load,
     getStats: getStats, getSkills: getSkills, getUltimate: getUltimate,
     addRage: addRage, rageOnAttack: rageOnAttack, rageOnSkill: rageOnSkill, canUseUltimate: canUseUltimate,
     heal: heal, healPct: healPct, regen: regen, healAll: healAll,
     expToNext: expToNext, expForWin: expForWin, addExp: addExp,
     resolveDuel: resolveDuel, setLevel: setLevel, scaleOpponents: scaleOpponents, tiuPenalty: tiuPenalty, makeTiu: makeTiu, TIU_VARIANTS: TIU_VARIANTS, makeMob: makeMob, makeMobGroup: makeMobGroup, MOB_KINDS: MOB_KINDS, EQUIPMENT: EQUIPMENT, EQUIP_SLOTS: EQUIP_SLOTS, equipBonus: equipBonus, canCraftEquip: canCraftEquip, craftEquip: craftEquip, forceLevel: forceLevel, ultAwakened: ultAwakened, ELEMENTS: ELEMENTS, SKILL_ELEMENT: SKILL_ELEMENT, affinityOf: affinityOf, basicElement: basicElement, elementLabel: elementLabel, addTainted: addTainted, aliveFighters: aliveFighters,
-    rankAscending: rankAscending, eliminateLowest: eliminateLowest,
+    standing: standing, rankAscending: rankAscending, eliminateLowest: eliminateLowest,
     addLaPeace: addLaPeace, hasPiece: hasPiece, pieceOwner: pieceOwner, unownedPieces: unownedPieces,
     transferPieces: transferPieces, giveToRandomOpponent: giveToRandomOpponent, syncPieces: syncPieces,
     grantTrust: grantTrust, dialogueTrust: dialogueTrust, talk: talk, partyAllies: partyAllies, canRecruit: canRecruit, recruit: recruit, dismiss: dismiss,

@@ -137,3 +137,7 @@ body:not(.exploring) #exploreToast{display:none;}
  .touch-ui #explorationBar{min-height:42px;flex-basis:42px;}.touch-ui #roomTitle{font-size:13px;}.touch-ui .briefCopy span{display:none;}
  #mobileTiuTrace{display:none;}
 }
+
+.room-node.ambush-warning .room-box{border:2px solid #e89469!important;color:#ffceac!important;}
+.room-node.ambush-warning::after{content:"⚠";position:absolute;right:-6px;bottom:-7px;color:#ffc08b;font-size:12px;line-height:1;pointer-events:none;}
+.npcPersonality,.huntGuide{padding:10px 12px;border-left:2px solid #b79d69;background:#b79d690c;color:#d1c3a7;}

@@ -21,8 +21,8 @@ function fixture(){
       setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id),
       getBoundingClientRect:()=>({left:0,top:0,width:116,height:116}),appendChild(){},prepend(){},querySelectorAll:()=>[]};
   }
-  for(const id of ['mobileControls','mobileStick','mobileStickKnob','mobileInteract','mobileInteractHint','mobilePanelButtons','mapToggleBtn','miniMapWrap','logToggleBtn','logPane'])nodes.set(id,element(id));
-  const game={touchMove:(x,y)=>lastMove=[x,y],touchState:()=>state,canExplore:()=>state.active};
+  for(const id of ['mobileControls','mobileStick','mobileStickKnob','mobileInteract','mobileInteractHint','mobileSprint','mobileZoomBtn','mobilePanelButtons','mapToggleBtn','miniMapWrap','logToggleBtn','logPane'])nodes.set(id,element(id));
+  const game={touchSprint:on=>state={...state,sprint:!!on},toggleRoomZoom:()=>{state={...state,zoom:state.zoom>1?1:1.6};},touchMove:(x,y)=>lastMove=[x,y],touchState:()=>state,canExplore:()=>state.active};
   const root={TiuGame:game,matchMedia:()=>({matches:true,addEventListener(){}}),addEventListener:(name,fn)=>windowEvents[name]=fn};
   const doc={hidden:false,body:element(),getElementById:id=>nodes.get(id),createElement:()=>element(),addEventListener:(name,fn)=>documentEvents[name]=fn};
   vm.runInNewContext(fs.readFileSync(require.resolve('../src/mobile_controls.js'),'utf8'),{window:root,document:doc,Math});
@@ -47,4 +47,13 @@ test('joystick releases on menus, blur, resize and leaving the app; blocked stat
   h.dispatch('pointerdown');h.setState({active:false,canMove:false});h.root.MobileControls.sync();
   assert.deepEqual(h.move,[0,0]);assert(h.nodes.get('mobileControls').classList.contains('hidden'));
   h.dispatch('pointerdown');assert.deepEqual(h.move,[0,0]);
+});
+
+test('run and zoom feedback updates immediately without waiting for a UI frame',()=>{
+ const h=fixture(),run=h.nodes.get('mobileSprint'),zoom=h.nodes.get('mobileZoomBtn');
+ run.onclick();assert.equal(run.getAttribute('aria-pressed'),'true');
+ h.dispatch('pointerdown');h.dispatch('pointercancel');
+ assert.equal(run.getAttribute('aria-pressed'),'false');assert.equal(run.textContent,'Chạy');
+ zoom.onclick();assert.equal(zoom.getAttribute('aria-pressed'),'true');assert.equal(zoom.textContent,'Toàn phòng');
+ zoom.onclick();assert.equal(zoom.getAttribute('aria-pressed'),'false');
 });

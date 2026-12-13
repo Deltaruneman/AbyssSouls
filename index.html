@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="styles/battle.css">
 <link rel="stylesheet" href="styles/menus.css">
 <link rel="stylesheet" href="styles/game_assets.css">
+<link rel="stylesheet" href="styles/class_picker.css">
+<link rel="stylesheet" href="styles/mobile.css">
 </head>
 <body>
 <div id="tiuChaseFx" aria-hidden="true"></div>
@@ -115,7 +117,7 @@
   <div id="mobileActions">
     <div class="mobileActionRow"><button id="mobileInteract" type="button">Tương tác</button><button id="mobileSprint" type="button" aria-pressed="false" title="Chạy nhanh · tốn ×2 thể lực">Chạy</button></div>
     <span id="mobileInteractHint">Đến gần vật thể để tương tác</span>
-    <div id="mobilePanelButtons"><span id="mobileTiuTrace"></span></div>
+    <div id="mobilePanelButtons"><span id="mobileTiuTrace"></span><button type="button" id="mobileZoomBtn" aria-pressed="false">Phóng gần</button></div>
   </div>
   <div id="mobileShortcuts">
     <button type="button" data-mobile-action="map">🗺 <span>Bản đồ</span></button>
@@ -256,6 +258,7 @@
 
 <script src="src/dialogue.js"></script>
 <script src="src/map.js"></script>
+<script src="src/tiu_hunt.js"></script>
 <script src="src/world_actors.js"></script>
 <script src="src/rpg_core.js"></script>
 <script src="src/game_assets.js"></script>
@@ -268,6 +271,8 @@
 <script src="src/combat_audio.js"></script>
 <script src="assets/tiles/uit/manifest.js"></script>
 <script src="src/room_tiles.js"></script>
+<script src="src/room_atmosphere.js"></script>
+<script src="src/class_picker.js"></script>
 <script src="src/script.js"></script>
 <script src="src/kbnav.js"></script>
 <script src="src/tutorial.js"></script>
