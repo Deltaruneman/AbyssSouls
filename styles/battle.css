@@ -57,10 +57,8 @@
 .npReady .pkRageRow:has(.pkRageFill){color:#f6d283;}.npReady .pkRageFill{box-shadow:0 0 8px #e2b65c80;}
 .duelCard.npReady::before{content:'ULT SẴN SÀNG';top:-15px;font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:4px;white-space:nowrap;}
 .pkSt{font-size:12px;max-width:95%;background:#101620d9;border:0;border-radius:3px;padding:3px 5px;cursor:help;}
-.pkThreat{font-size:9px;}.dcIntent{border-top:1px solid #ffffff1c;padding-top:7px;display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.35;}
-.dcIntent[hidden],.dcAffinity[hidden]{display:none;}
-.intentPrefix{color:#d7a3a3;font-size:9px;font-weight:700;letter-spacing:1px;}
-.intentMove{color:#f1dde0;overflow-wrap:anywhere;}.dcIntent.ultimate .intentMove{color:#ffb4a1;font-weight:700;}
+.pkThreat{font-size:9px;}
+.dcAffinity[hidden]{display:none;}
 .dcAffinity{font-size:10px;line-height:1.35;color:#c1c9d4;overflow-wrap:anywhere;}
 .duelCard.targeted{outline:2px solid #f1c976;outline-offset:3px;}.duelCard.targeted::after{font-size:20px;top:-23px;}
 #pkTurn{top:22px;left:28px;right:auto;width:auto;display:flex;gap:18px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;font-size:12px;background:#0d121bd9;}
@@ -85,7 +83,7 @@
 #battleOverlay #pkTextBox{top:auto;left:28px;right:28px;bottom:20px;transform:none;width:auto;max-height:88px;min-height:42px;padding:13px 34px 13px 18px;background:#0d1420e8;border:1px solid #aeb9ce26;border-radius:8px;text-align:left;font-size:15px;line-height:1.5;}
 #pkText{overflow-wrap:anywhere;}
 @media(min-width:761px) and (max-height:700px){
- .duelCard{--w:160px;padding:8px;gap:5px;font-size:12px;}.dcArt{height:84px;}.pkName{font-size:13px;}.dcIntent{font-size:10px;padding-top:5px;}.intentPrefix{font-size:8px;}.dcAffinity{font-size:9px;}.dcBars{gap:5px;}
+ .duelCard{--w:160px;padding:8px;gap:5px;font-size:12px;}.dcArt{height:84px;}.pkName{font-size:13px;}.dcAffinity{font-size:9px;}.dcBars{gap:5px;}
  #pkEnemyZone{top:70px;}#pkAllyZone{bottom:108px;}#pkTurn{top:14px;}#battleControls{top:14px;}#pkSB{top:60px;}
  #pkMenu{max-height:calc(100dvh - 145px);}#pkMenu .pkBtn{min-height:45px;padding:8px 12px;font-size:14px;}#pkMenu .pkDetail{min-height:40px;padding:8px 12px;}
 }
@@ -98,7 +96,7 @@
  .pkSprites{padding:14px 3px 6px;gap:8px;max-width:100%;}.duelCard{--w:clamp(128px,40vw,176px);padding:8px;gap:6px;font-size:12px;border-radius:7px;}
  .duelCard.summon{--w:92px;padding:6px;}.dcArt{height:88px;}.duelCard.summon .dcArt{height:54px;}
  .pkName{font-size:13px;}.dcSide{font-size:8px;padding:2px 4px;letter-spacing:.2px;}.dcText,.pkLv{font-size:10px;}.pkHpLbl,.pkMini{font-size:9px;width:17px;}.pkNum{font-size:10px;}.pkPct,.pkSpNum{font-size:9px;min-width:22px;}.dcBars{gap:5px;}
- .dcIntent{font-size:10px;padding-top:5px;}.intentPrefix{font-size:8px;}.dcAffinity{font-size:9px;}.pkSt{font-size:10px;}
+ .dcAffinity{font-size:9px;}.pkSt{font-size:10px;}
  #pkMenu{display:flex;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;width:auto;max-height:36dvh;border-radius:8px;}
  #pkMenu[data-mode=main]{display:grid;grid-template-columns:1fr 1fr;align-content:start;}
  #pkMenu[data-mode=main] .fgoTalk{grid-column:1/-1;}
@@ -112,7 +110,7 @@
  #battleOverlay:not(:has(#pkMenu:not(:empty))) #pkTextBox{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:10px;right:10px;transform:none;width:auto;max-height:18dvh;min-height:0;padding:10px 28px 10px 12px;font-size:13px;}
 }
 @media(max-width:760px) and (max-height:650px){
- #pkEnemyZone{top:60px;}#pkAllyZone{top:82px;}.dcArt{height:62px;}.duelCard{padding:6px;gap:4px;}.dcBars{gap:3px;}.dcIntent{font-size:9px;}.intentPrefix{display:none;}.dcAffinity{font-size:8px;}
+ #pkEnemyZone{top:60px;}#pkAllyZone{top:82px;}.dcArt{height:62px;}.duelCard{padding:6px;gap:4px;}.dcBars{gap:3px;}.dcAffinity{font-size:8px;}
  #pkMenu{max-height:34dvh;}#pkMenu .pkBtn{min-height:39px;padding:5px 8px;font-size:11px;}.touch-ui #pkMenu[data-mode=main] .pkTouchHint{display:none;}
  #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox{top:51dvh;max-height:9dvh;padding:5px 24px 5px 8px;font-size:11px;}
 }
@@ -120,7 +118,7 @@
  #battleOverlay{--menu-width:285px;}
  #pkTurn{left:12px;top:10px;padding:5px 8px;gap:12px;}#battleControls{top:8px;right:12px;}#battleControls button{min-height:34px;padding:5px 10px;font-size:10px;}#pkSB{top:47px;right:12px;font-size:8px;}
  #pkEnemyZone{top:60px;left:calc((100% - 320px)/2);right:320px;justify-content:flex-end;}#pkAllyZone{top:72px;bottom:auto;left:12px;right:calc(320px + (100% - 320px)/2);justify-content:flex-start;}
- .duelCard{--w:128px;padding:6px;gap:4px;}.duelCard.summon{--w:78px;}.dcArt{height:58px;}.pkName{font-size:12px;}.dcBars{gap:3px;}.pkHpLbl,.pkMini,.pkPct,.pkSpNum{font-size:9px;}.pkNum{font-size:10px;}.dcIntent{font-size:9px;padding-top:4px;}.intentPrefix{display:none;}.dcAffinity{font-size:8px;}
+ .duelCard{--w:128px;padding:6px;gap:4px;}.duelCard.summon{--w:78px;}.dcArt{height:58px;}.pkName{font-size:12px;}.dcBars{gap:3px;}.pkHpLbl,.pkMini,.pkPct,.pkSpNum{font-size:9px;}.pkNum{font-size:10px;}.dcAffinity{font-size:8px;}
  #pkMenu,#pkMenu[data-mode=main]{display:flex;left:auto;right:12px;top:62px;bottom:12px;width:285px;max-height:none;transform:none;}
  #pkMenu .pkBtn{min-height:38px;padding:6px 10px;font-size:12px;}#pkMenu .pkDetail{display:none;}.touch-ui #pkMenu .pkTouchHint{display:none;}
  #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox,#battleOverlay:not(:has(#pkMenu:not(:empty))) #pkTextBox{top:auto;bottom:10px;left:12px;right:320px;width:auto;max-height:54px;padding:6px 24px 6px 9px;font-size:11px;min-height:0;}

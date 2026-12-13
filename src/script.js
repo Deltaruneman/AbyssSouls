@@ -2213,8 +2213,7 @@ function pkSay(text, done){
 function pkPrompt(text){            // dòng nhắc (không gõ chữ, không tự chuyển)
   if(BATTLE){ clearTimeout(BATTLE.sayTimer); BATTLE.say = null; }
   $('pkArrow').classList.remove('on');
-  const intent = BATTLE && BATTLE.intentText;
-  $('pkText').textContent = text + (intent && text.indexOf(intent)<0 ? '\n'+intent : '');
+  $('pkText').textContent = text;
 }
 $('pkTextBox').onclick = ()=>{
   const s = BATTLE && BATTLE.say;
@@ -2275,18 +2274,6 @@ document.addEventListener('keydown',e=>{
 },true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BATTLE&&BATTLE.auto)queueBattleAuto();});
 
-function battleIntentLabel(u){
-  const a=u.action;
-  if(!a)return u.st.stun?'Choáng · mất lượt':u.st.paralyze?'Tê liệt · mất lượt':'Chưa lộ ý định';
-  let move='Tấn công thường';
-  if(a.type==='defend')move='Phòng thủ';
-  else if(a.type==='ultimate')move='ULT · '+RPG.getUltimate(u.f).name;
-  else if(a.type==='skill'){const s=RPG.getSkills(u.f).find(s=>s.id===a.id);move=s?s.name:'Kỹ năng';}
-  else if(a.type==='item')move='Dùng vật phẩm';
-  const target=a.target?RPGCombat.unit(BATTLE.B,a.target):null;
-  return move+(target?' → '+(target.f&&target.f.isPlayer?'Bạn':target.name):'');
-}
-
 /* ---- Sân đấu: sprite + hộp thông tin HP ---- */
 function ensureUnitView(u){
   const bt = BATTLE;
@@ -2306,7 +2293,7 @@ function ensureUnitView(u){
       ${u.isSummon && !u.hasRage ? '' : '<div class="pkRageRow"><span class="pkMini">NỘ</span><div class="pkTrack thin"><div class="pkRageFill"></div></div><span class="pkPct">0%</span></div>'}
       ${(u.isSummon || (u.f && u.f.tiu)) ? '' : '<div class="pkRageRow"><span class="pkMini">TL</span><div class="pkTrack thin"><div class="pkTrack" style="background:transparent"><div class="pkSpFill"></div></div></div><span class="pkSpNum"></span></div>'}
     </div>
-    ${enemy&&!u.isSummon?'<div class="dcIntent"><span class="intentPrefix">Ý ĐỊNH LƯỢT NÀY</span><span class="intentMove"></span></div><div class="dcAffinity"></div>':''}`;
+    ${enemy&&!u.isSummon?'<div class="dcAffinity"></div>':''}`;
   (enemy ? $('pkEnemySprites') : $('pkAllySprites')).appendChild(card);
   bt.sprites[u.uid] = card; bt.boxes[u.uid] = card;
   setTimeout(()=>card.classList.remove('enter'), 450);
@@ -2369,12 +2356,8 @@ function updateUnitView(u){
   }
   spr.classList.toggle('faint', gone && hp<=0);
   box.classList.toggle('dead', gone && hp<=0);
-  const intent=box.querySelector('.dcIntent');
-  if(intent){
-    intent.hidden=!u.alive;
-    intent.classList.toggle('ultimate',!!(u.action&&u.action.type==='ultimate'));
-    intent.querySelector('.intentMove').textContent=battleIntentLabel(u);
-    const affinity=box.querySelector('.dcAffinity');
+  const affinity=box.querySelector('.dcAffinity');
+  if(affinity){
     affinity.textContent=bt.B.known[u.f.id]?elAffinityText(u).replace(u.name+': ',''):'Hệ chưa rõ · dùng Máy quay soi';
     affinity.title=elAffinityText(u);affinity.hidden=!u.alive;
   }
@@ -2636,7 +2619,6 @@ function showBattleMenu(uid){
   const B = BATTLE.B, u = RPGCombat.unit(B, uid), op = RPGCombat.options(B, u);
   const ult = op.ultimate;
   const scene = u === B.playerUnit ? RPGCombat.dialogue(B) : null;
-  BATTLE.intentText = '';
   pkPrompt(u.name+' · Chọn hành động cho lượt '+B.round+'.');
   pkActive(uid);
   pkMenuSet('main', [
