@@ -26,6 +26,7 @@ function setState(next){
 }
 function stop(){
  session++;animations.forEach(a=>a.cancel());animations=[];
+ cards.forEach(card=>{card.querySelector('.classCardFlip').style.transform='';});
 }
 function transform(x,y,angle=0,scale=1,flip=0){
  return 'translate(-50%,-50%) translate('+x+'px,'+y+'px) rotate('+angle+'deg) rotateY('+flip+'deg) scale('+scale+')';
@@ -34,7 +35,7 @@ function placement(index,detail=false){
  const w=stage.clientWidth,h=stage.clientHeight,cw=cards[0].offsetWidth;
  if(detail){
   if(root.innerWidth<=680)return transform(0,-h/2+86,0,.78);
-  return transform(-w*.335,0,-3,Math.min(1.15,(h-32)/(cw*1.68)));
+  return transform(-w*.335,0,-3,Math.min(1.15,(h-32)/(cw*16/9)));
  }
  if(root.innerWidth<=680&&h>330){
   const top=index<3,slot=top?index-1:index-3.5,gap=top?Math.min(cw*1.14,(w-cw*1.3)/2):cw*1.3;
@@ -84,7 +85,12 @@ async function preview(id,fromRandom=false){
   const start=card.style.transform,target=placement(i,card.dataset.class===id);
   card.style.transform=target;card.style.opacity=card.dataset.class===id?'1':'0';
   card.style.zIndex=card.dataset.class===id?'10':'1';
-  if(card.dataset.class===id)return play(card,[{transform:start,opacity:1},{transform:target,opacity:1}],520);
+  if(card.dataset.class===id){
+   const flip=card.querySelector('.classCardFlip');flip.style.transform='';
+   const turns=fromRandom?[{transform:'rotateY(180deg)'},{transform:'rotateY(360deg)'}]:
+    [{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)',offset:.45},{transform:'rotateY(360deg)'}];
+   return Promise.all([play(card,[{transform:start,opacity:1},{transform:target,opacity:1}],640),play(flip,turns,640)]);
+  }
   return play(card,[{transform:start,opacity:1},{transform:transform((i-2)*150,60,20*(i-2),.75),opacity:0}],340);
  });
  await Promise.all(work);
@@ -106,9 +112,10 @@ async function randomPick(){
    frames.push({transform:transform(Math.cos(angle)*rx,Math.sin(angle)*ry,Math.sin(angle)*12,.82+Math.sin(angle)*.06),offset:.10+progress*.78});
   }
   frames.push({transform:placement(i),offset:1});
+  const flip=card.querySelector('.classCardFlip');flip.style.transform='rotateY(180deg)';
   return Promise.all([
    play(card,frames,2200),
-   play(card.querySelector('.classCardFlip'),[{transform:'rotateY(0deg)',offset:0},{transform:'rotateY(180deg)',offset:.10},{transform:'rotateY(180deg)',offset:.88},{transform:'rotateY(360deg)',offset:1}],2200)
+   play(flip,[{transform:'rotateY(0deg)',offset:0},{transform:'rotateY(180deg)',offset:.12},{transform:'rotateY(180deg)',offset:1}],2200)
   ]);
  }));
  if(token!==session||state!=='shuffling')return;
@@ -137,7 +144,7 @@ function create(){
  host=document.createElement('section');host.id='classPicker';host.className='classPicker hidden';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-labelledby','classPickerTitle');
  host.innerHTML='<header class="classPickerHeader"><button type="button" id="classBackBtn" class="classTextButton">← QUAY LẠI</button><div><p class="classEyebrow">THE TIU · KHỞI ĐẦU HÀNH TRÌNH</p><h1 id="classPickerTitle">CHỌN Ý CHÍ CỦA BẠN</h1><p id="classPickerSubtitle">Năm lá bài. Năm cách sống sót. Chạm một lá để khám phá.</p></div><span class="classEdition" aria-hidden="true">UIT<br>01 / 05</span></header>'+
  '<main id="classStage" class="classStage"><div class="classOrbit" aria-hidden="true"></div>'+
- root.RPG.CLASS_IDS.map((id,i)=>'<button type="button" class="classCard classCard--'+id+'" data-class="'+id+'" aria-label="Xem Class '+escape(root.RPG.CLASSES[id].name)+'"><span class="classCardFlip"><span class="classCardFront"><span class="classCardNumber">0'+(i+1)+' <span>UIT</span></span><span class="classCardOrnament" aria-hidden="true">✧</span><span class="classCardArt">'+root.GameAssets.html('class',id,root.RPG.CLASSES[id].icon,'hero')+'</span><span class="classCardRule"></span><strong>'+escape(root.RPG.CLASSES[id].name)+'</strong><span class="classCardTag">'+traits[id].tag+'</span><span class="classCardPrompt">KHÁM PHÁ CLASS</span></span><span class="classCardBack" aria-hidden="true"><span>THE<br>TIU</span><i>✧</i><small>Ý CHÍ TẠO NÊN SỨC MẠNH</small></span></span></button>').join('')+
+ root.RPG.CLASS_IDS.map((id,i)=>'<button type="button" class="classCard classCard--'+id+'" data-class="'+id+'" aria-label="Xem Class '+escape(root.RPG.CLASSES[id].name)+'"><span class="classCardFlip"><span class="classCardFront"><span class="classCardNumber"><span>0'+(i+1)+'</span><span>THE TIU</span></span><span class="classCardOrnament" aria-hidden="true">◈</span><span class="classCardArt">'+root.GameAssets.html('class',id,root.RPG.CLASSES[id].icon,'hero')+'</span><span class="classCardRule"></span><strong>'+escape(root.RPG.CLASSES[id].name)+'</strong><span class="classCardTag">'+traits[id].tag+'</span><span class="classCardStats"><span><small>HP</small><b>'+root.RPG.CLASSES[id].base.hp+'</b></span><span><small>ATK</small><b>'+root.RPG.CLASSES[id].base.atk+'</b></span></span><span class="classCardPrompt">KHÁM PHÁ Ý CHÍ <span aria-hidden="true">↗</span></span></span><span class="classCardBack" aria-hidden="true"><img class="classSleeveImage" src="assets/images/sleeve.png" alt="" width="1440" height="2560" draggable="false" decoding="async"></span></span></button>').join('')+
  '<article id="classDetails" class="classDetails" hidden aria-labelledby="classDetailName"><div class="classInfoScroll" tabindex="0" aria-label="Thông tin và kỹ năng Class"><p id="classDetailTag" class="classEyebrow"></p><h2 id="classDetailName"></h2><p id="classDescription"></p><p id="classPassive" hidden></p><h3>CHỈ SỐ KHỞI ĐẦU · LV1</h3><dl id="classStats" class="classStats"></dl><h3>TƯƠNG KHẮC</h3><div class="classAffinity"><span>Hệ đánh <b id="classBasicElement"></b></span><span>Yếu trước <b id="classWeak"></b></span><span>Kháng <b id="classResist"></b></span></div><h3>CÁCH CHIẾN ĐẤU</h3><p id="classAttackStyle"></p><h3>KỸ NĂNG & ULTIMATE</h3><ul id="classSkills" class="classSkills"></ul></div><footer class="classDetailFooter"><button type="button" id="classDeclineBtn">KHÔNG CHỌN</button><button type="button" id="classConfirmBtn">CHỌN CLASS NÀY <span aria-hidden="true">→</span></button></footer></article></main>'+
  '<footer id="classDeckFooter" class="classDeckFooter"><button type="button" id="classRandomBtn"><span aria-hidden="true">⟳</span> NGẪU NHIÊN</button><p>Chọn một lá để xem chỉ số, kỹ năng và tương khắc.<small>← → di chuyển · Enter mở thẻ · Esc quay lại</small></p></footer><p id="classStatus" class="classStatus" role="status" aria-live="polite"></p>';
  document.body.appendChild(host);stage=host.querySelector('#classStage');panel=host.querySelector('#classDetails');cards=Array.from(host.querySelectorAll('.classCard'));

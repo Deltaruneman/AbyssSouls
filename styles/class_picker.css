@@ -1,76 +1,87 @@
-/* Five collectible cards, with a persistent preview before campaign confirmation. */
-.classPicker{--card-w:clamp(108px,13vw,178px);--class-accent:#d8b572;position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:28px 44px 22px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 42%,#202a30 0,#11171e 40%,#070b10 80%);color:#e9e5d9;font-family:Roboto,sans-serif;overflow:hidden;isolation:isolate}
+/* Class cards share the sleeve's obsidian, silver and violet geometry. */
+.classPicker{--card-w:clamp(108px,13vw,178px);--class-accent:#b8a3e7;position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:28px 44px 22px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 42%,#262039 0,#11101e 45%,#07070d 82%);color:#e5e3ef;font-family:Roboto,sans-serif;overflow:hidden;isolation:isolate}
 .classPicker[aria-hidden="true"]{display:none}
-.classPicker::before{content:'';position:absolute;inset:12px;border:1px solid #d8b57224;pointer-events:none;z-index:-1}
+.classPicker::before{content:'';position:absolute;inset:12px;border:1px solid #a8a2c524;pointer-events:none;z-index:-1}
 .classPickerHeader{display:grid;grid-template-columns:150px 1fr 150px;align-items:start;gap:20px;text-align:center}
-.classPickerHeader h1{font:700 clamp(24px,3vw,42px)/1.2 'Chakra Petch',sans-serif;letter-spacing:2px;margin:12px 0;color:#efdfb7}
-.classEyebrow{font-size:10px;letter-spacing:2.4px;font-weight:700;color:#b9a070;margin:0}
-#classPickerSubtitle{color:#99a4af;font-size:13px;line-height:1.5;margin:0}
-.classTextButton{background:none;border:0;border-bottom:1px solid #74634266;color:#c6ba9f;font:600 11px Roboto,sans-serif;letter-spacing:1px;padding:12px 0;text-align:left;cursor:pointer;min-height:44px}
-.classEdition{text-align:right;color:#927e58;letter-spacing:4px;font-size:11px;line-height:1.7}
+.classPickerHeader h1{font:700 clamp(24px,3vw,42px)/1.2 'Chakra Petch',sans-serif;letter-spacing:2px;margin:12px 0;color:#eeebf7}
+.classEyebrow{font-size:10px;letter-spacing:2.4px;font-weight:700;color:#b8a3dd;margin:0}
+#classPickerSubtitle{color:#a5a1b7;font-size:13px;line-height:1.5;margin:0}
+.classTextButton{background:none;border:0;border-bottom:1px solid #8c7cb566;color:#c6bed9;font:600 11px Roboto,sans-serif;letter-spacing:1px;padding:12px 0;text-align:left;cursor:pointer;min-height:44px}
+.classEdition{text-align:right;color:#9a8db5;letter-spacing:4px;font-size:11px;line-height:1.7}
 .classStage{position:relative;min-height:0;width:100%;perspective:1200px}
-.classOrbit{position:absolute;left:50%;top:50%;width:76%;height:58%;border:1px solid #c8a86b16;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 75px #e7b75208,inset 0 0 70px #e7b75205;pointer-events:none}
-.classCard{position:absolute;left:50%;top:50%;width:var(--card-w);aspect-ratio:1/1.68;padding:0;border:0;background:transparent;color:#e5d5b4;cursor:pointer;appearance:none;-webkit-appearance:none;display:block;overflow:visible;transform-style:preserve-3d;font-family:Roboto,sans-serif;will-change:transform,opacity;outline:none}
-.classCard--fighter{--class-accent:#d3b97e;--card-ink:#353c36}
-.classCard--assassin{--class-accent:#c6a1db;--card-ink:#31283c}
-.classCard--mage{--class-accent:#87c9da;--card-ink:#203a48}
-.classCard--healer{--class-accent:#a4c796;--card-ink:#2b3b30}
-.classCard--summoner{--class-accent:#bfafec;--card-ink:#32304e}
+.classOrbit{position:absolute;left:50%;top:50%;width:76%;height:58%;border:1px solid #b29cdb1c;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 75px #a274e80a,inset 0 0 70px #a274e808;pointer-events:none}
+.classCard{position:absolute;left:50%;top:50%;width:var(--card-w);aspect-ratio:9/16;padding:0;border:0;background:transparent;color:#e5dfef;cursor:pointer;appearance:none;-webkit-appearance:none;display:block;overflow:visible;transform-style:preserve-3d;font-family:Roboto,sans-serif;will-change:transform,opacity;outline:none}
+.classCard--fighter{--class-accent:#dbc392;--card-ink:#4d443c}
+.classCard--assassin{--class-accent:#e5a3bd;--card-ink:#4c293e}
+.classCard--mage{--class-accent:#9ecfef;--card-ink:#263c58}
+.classCard--healer{--class-accent:#add3b4;--card-ink:#2c4943}
+.classCard--summoner{--class-accent:#c4aff4;--card-ink:#493463}
 .classCardFlip{position:absolute;inset:0;display:block;transform-style:preserve-3d}
-.classCardFront,.classCardBack{position:absolute;inset:0;display:flex;align-items:center;flex-direction:column;box-sizing:border-box;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--class-accent);border-radius:9px;background:linear-gradient(155deg,var(--card-ink),#10151c 75%);box-shadow:0 16px 40px #0009,inset 0 0 0 5px #151a21,inset 0 0 0 6px #b8a67845;overflow:hidden}
-.classCardFront::before,.classCardBack::before{content:'';position:absolute;inset:12px;border:1px solid #bba56b30;border-radius:45% 45% 3px 3px;pointer-events:none}
-.classCardNumber{align-self:stretch;display:flex;justify-content:space-between;padding:16px 16px 0;font-size:9px;letter-spacing:2px;color:var(--class-accent)}
-.classCardNumber span{font-size:8px}
-.classCardOrnament{color:var(--class-accent);font-size:20px;margin-top:6px}
-.classCardArt{display:grid;place-items:center;width:76%;aspect-ratio:1;margin:4px 0;background:radial-gradient(circle,#e9dabc13,transparent 67%);border:1px solid #c8bb9a20;border-radius:50%}
-.classCardArt .gameAssetIcon.hero{width:60%;height:60%;display:block}
+.classCardFront,.classCardBack{position:absolute;inset:0;box-sizing:border-box;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px;box-shadow:0 16px 40px #000b;overflow:hidden;background:#030307}
+.classCardFront{display:flex;align-items:center;flex-direction:column;padding:0 7%;isolation:isolate}
+.classCardFront::before{content:'';position:absolute;inset:3.8% 6.5%;z-index:-2;border:1px solid #45405e;background:linear-gradient(133deg,#babac7 0 5%,#4d485e 5% 8%,transparent 8% 92%,#4d485e 92% 95%,#babac7 95% 100%),radial-gradient(ellipse at 50% 38%,var(--card-ink),#151025 57%,#0c0b1d 100%);pointer-events:none}
+.classCardFront::after{content:'';position:absolute;inset:6.5% 10%;z-index:-1;border:1px solid #a8a2c329;clip-path:polygon(0 14%,22% 0,100% 0,100% 86%,78% 100%,0 100%);background:linear-gradient(133deg,transparent 50%,#c7c5e008 50% 63%,transparent 63%);pointer-events:none}
+.classCardNumber{align-self:stretch;display:flex;justify-content:space-between;padding:10% 8% 0;font-size:clamp(6px,calc(var(--card-w)*.047),9px);line-height:1;letter-spacing:1.4px;color:#b9b3ce}
+.classCardNumber>span{font-size:clamp(5px,calc(var(--card-w)*.039),7px);letter-spacing:1.3px}
+.classCardNumber>span:first-child{color:#100d1c;background:#b9b3c9;padding:1px 3px;letter-spacing:.5px}
+.classCardNumber>span:last-child{text-shadow:0 1px 3px #000,0 0 4px #000}
+.classCardOrnament{position:absolute;top:13%;right:16%;font-size:clamp(9px,calc(var(--card-w)*.08),14px);color:var(--class-accent);opacity:.7}
+.classCardArt{position:relative;display:grid;place-items:center;flex-shrink:0;width:74%;aspect-ratio:1;margin:12% 0 5%;background:radial-gradient(circle,color-mix(in srgb,var(--class-accent) 18%,transparent),transparent 68%)}
+.classCardArt::before,.classCardArt::after{content:'';position:absolute;inset:17%;transform:rotate(45deg);pointer-events:none}
+.classCardArt::before{border:1px solid color-mix(in srgb,var(--class-accent) 55%,#464056);background:linear-gradient(145deg,#d3cce31a,#060512c9);box-shadow:0 0 0 5px #aea0c409,0 0 0 6px #b0a0d31c,0 8px 20px #0008}
+.classCardArt::after{inset:25%;border:1px solid color-mix(in srgb,var(--class-accent) 30%,transparent)}
+.classCardArt .gameAssetIcon.hero{position:relative;z-index:1;width:58%;height:58%;display:block;filter:drop-shadow(0 5px 5px #000a)}
 .classCardArt .gameAssetIcon.hero .gameAssetImage{width:100%;height:100%;image-rendering:pixelated}
-.classCardArt .gameAssetFallback{font-size:50px}
-.classCardRule{width:32%;height:1px;background:var(--class-accent);opacity:.5;margin:6px 0 13px}
-.classCard strong{font-family:'Chakra Petch',sans-serif;font-size:clamp(14px,1.5vw,21px);font-weight:700;line-height:1.2;color:#f1e8d2}
-.classCardTag{margin-top:9px;font-size:8px;letter-spacing:.7px;color:var(--class-accent);padding:0 10px;text-align:center;line-height:1.6}
-.classCardPrompt{margin-top:auto;padding:10px 3px 16px;font-size:8px;color:#929b9e;letter-spacing:1px}
-.classCardBack{transform:rotateY(180deg);justify-content:center;background:repeating-linear-gradient(45deg,#ffffff03 0 1px,transparent 1px 9px),linear-gradient(150deg,#26333a,#12161f)}
-.classCardBack>span{font:700 32px/.95 'Chakra Petch',sans-serif;text-align:center;letter-spacing:6px;color:var(--class-accent)}
-.classCardBack>i{font-size:54px;line-height:1.5;font-style:normal;color:var(--class-accent)}
-.classCardBack>small{font-size:7px;letter-spacing:1px;color:#ac9d7e}
-.classCard:hover .classCardFront,.classCard:focus-visible .classCardFront{box-shadow:0 18px 65px #000b,0 0 24px color-mix(in srgb,var(--class-accent) 25%,transparent),inset 0 0 0 5px #151a21,inset 0 0 0 7px var(--class-accent)}
-.classPicker button:focus-visible{outline:2px solid #efd295;outline-offset:5px}
+.classCardArt .gameAssetFallback{font-size:clamp(28px,calc(var(--card-w)*.28),50px)}
+.classCardRule{flex-shrink:0;width:27%;height:1px;background:linear-gradient(90deg,transparent,var(--class-accent),transparent);margin:0 0 6%}
+.classCard strong{font-family:'Chakra Petch',sans-serif;font-size:clamp(11px,calc(var(--card-w)*.115),21px);font-weight:700;line-height:1.2;color:#f1eef9;text-align:center;white-space:nowrap;letter-spacing:.2px}
+.classCardTag{margin-top:5%;font-size:clamp(5.5px,calc(var(--card-w)*.043),8px);letter-spacing:.5px;color:var(--class-accent);padding:0 5%;text-align:center;line-height:1.6}
+.classCardStats{display:grid;grid-template-columns:1fr 1fr;width:72%;gap:8px;margin-top:8%;padding-top:6%;border-top:1px solid #bcb2d12b}
+.classCardStats>span{display:flex;justify-content:center;align-items:baseline;gap:5px}
+.classCardStats small{font-size:clamp(5.5px,calc(var(--card-w)*.039),7px);color:#a6a0ba;letter-spacing:.5px}
+.classCardStats b{font:600 clamp(10px,calc(var(--card-w)*.085),15px)/1 'Chakra Petch',sans-serif;color:#dcd7e8}
+.classCardPrompt{margin-top:auto;padding:6% 0 12%;font-size:clamp(5px,calc(var(--card-w)*.037),7px);color:#aaa1be;letter-spacing:.9px}
+.classCardPrompt>span{color:var(--class-accent);margin-left:4px}
+.classCardBack{transform:rotateY(180deg)}
+.classSleeveImage{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.classCard:hover .classCardFront,.classCard:focus-visible .classCardFront{box-shadow:0 18px 65px #000b,0 0 24px color-mix(in srgb,var(--class-accent) 25%,transparent)}
+.classCard:hover .classCardFront::before,.classCard:focus-visible .classCardFront::before{border-color:var(--class-accent)}
+.classPicker button:focus-visible{outline:2px solid #cfb7f4;outline-offset:5px}
 .classDeckFooter{display:flex;justify-content:space-between;align-items:center;gap:28px;min-height:74px}
 .classDeckFooter[hidden],.classDetails[hidden]{display:none}
-#classRandomBtn,.classDetailFooter button{font:700 12px Roboto,sans-serif;letter-spacing:1px;padding:15px 24px;min-height:48px;border:1px solid #8d774b;border-radius:4px;background:#d0ad6910;color:#e5cf9e;cursor:pointer}
+#classRandomBtn,.classDetailFooter button{font:700 12px Roboto,sans-serif;letter-spacing:1px;padding:15px 24px;min-height:48px;border:1px solid #9584b5;border-radius:4px;background:#b08ee812;color:#ded2f1;cursor:pointer}
 #classRandomBtn{display:flex;align-items:center;gap:12px}
 #classRandomBtn>span{font-size:25px;font-weight:400;line-height:1}
-.classDeckFooter>p{font-size:12px;line-height:1.7;text-align:right;color:#b3b3a8;margin:0}
-.classDeckFooter small{display:block;font-size:10px;color:#75818d}
-.classStatus{font-size:11px;line-height:1.5;text-align:center;color:#a19477;margin:10px 0 0;min-height:17px}
+.classDeckFooter>p{font-size:12px;line-height:1.7;text-align:right;color:#b9b2c6;margin:0}
+.classDeckFooter small{display:block;font-size:10px;color:#91889f}
+.classStatus{font-size:11px;line-height:1.5;text-align:center;color:#a99bbc;margin:10px 0 0;min-height:17px}
 .classPicker button:disabled{cursor:default}
 #classRandomBtn:disabled{opacity:.45}
-.classDetails{position:absolute;left:35%;right:2%;top:20px;bottom:15px;border:1px solid #9c875d6b;border-radius:8px;background:linear-gradient(140deg,#1e252bfa,#10161cfa);display:flex;flex-direction:column;box-shadow:0 20px 65px #0005;overflow:hidden;animation:classPanelIn .34s ease both}
-.classInfoScroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:26px 30px;scrollbar-width:thin;scrollbar-color:#706145 #171c22}
-.classDetails h2{font:700 clamp(25px,3vw,36px)/1.15 'Chakra Petch',sans-serif;color:#f0e4c8;margin:10px 0}
-.classDetails p{font-size:13px;line-height:1.65;color:#b6b9b9;margin:8px 0 18px}
+.classDetails{position:absolute;left:35%;right:2%;top:20px;bottom:15px;border:1px solid #8f7caf6b;border-radius:6px;background:linear-gradient(140deg,#252130fa,#11101dfa);display:flex;flex-direction:column;box-shadow:0 20px 65px #0005;overflow:hidden;animation:classPanelIn .34s ease both}
+.classInfoScroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:26px 30px;scrollbar-width:thin;scrollbar-color:#78638f #171320}
+.classDetails h2{font:700 clamp(25px,3vw,36px)/1.15 'Chakra Petch',sans-serif;color:#efebf6;margin:10px 0}
+.classDetails p{font-size:13px;line-height:1.65;color:#bcb7c9;margin:8px 0 18px}
 .classDetails .classEyebrow{font-size:10px;color:var(--class-accent);letter-spacing:1.6px;margin:0}
-.classDetails h3{font-size:10px;letter-spacing:1.6px;color:#cfba8c;margin:24px 0 9px}
+.classDetails h3{font-size:10px;letter-spacing:1.6px;color:#c9b5df;margin:24px 0 9px}
 .classStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:15px 0;margin:0}
-.classStats>div{background:#080e142e;border:1px solid #a9a2811c;padding:10px}
-.classStats dt{font-size:9px;color:#8c98a2;letter-spacing:2px}
-.classStats dd{font:500 27px 'Chakra Petch',sans-serif;color:#e7dcc5;margin:4px 0 8px}
-.classStatBar{display:block;height:2px;background:#34414b}
+.classStats>div{background:#0807122e;border:1px solid #b0a4c51c;padding:10px}
+.classStats dt{font-size:9px;color:#a49ab4;letter-spacing:2px}
+.classStats dd{font:500 27px 'Chakra Petch',sans-serif;color:#e4dced;margin:4px 0 8px}
+.classStatBar{display:block;height:2px;background:#3c324e}
 .classStatBar i{display:block;height:100%;background:var(--class-accent)}
-.classAffinity{display:flex;flex-wrap:wrap;gap:10px 20px;padding:12px 0;border-bottom:1px solid #bda87924;color:#909ba5;font-size:11px}
-.classAffinity b{color:#c9d5d8;font-weight:500;margin-left:4px}
+.classAffinity{display:flex;flex-wrap:wrap;gap:10px 20px;padding:12px 0;border-bottom:1px solid #b3a0d024;color:#a69bb8;font-size:11px}
+.classAffinity b{color:#d2c9e1;font-weight:500;margin-left:4px}
 .classSkills{list-style:none;padding:0;margin:0}
-.classSkills li{display:flex;gap:13px;padding:13px 0;border-top:1px solid #b7b5a315}
-.classSkills li>span{font-size:9px;color:#b5a276;background:#d8b5720c;border:1px solid #a18c663a;padding:5px 6px;align-self:start;white-space:nowrap}
-.classSkills strong{font-size:12px;color:#d4dcd9}
-.classSkills p{font-size:12px;margin:5px 0 0;color:#929ea4}
-.classSkills small{font-size:10px;color:#c7ad78;display:block;margin-top:7px}
-.classUltimate strong{color:#dec58c}
-.classDetailFooter{display:flex;justify-content:space-between;gap:15px;flex-shrink:0;padding:16px 25px;background:#0b1017;border-top:1px solid #9c875d42}
-#classDeclineBtn{background:transparent;color:#aab3b9;border-color:#39444e}
-#classConfirmBtn{background:#d3af71;color:#171b21;border-color:#d3af71}
-#classConfirmBtn:hover{background:#ead1a0}
+.classSkills li{display:flex;gap:13px;padding:13px 0;border-top:1px solid #b7a3ce15}
+.classSkills li>span{font-size:9px;color:#c1a9da;background:#b193d40c;border:1px solid #a18bbd3a;padding:5px 6px;align-self:start;white-space:nowrap}
+.classSkills strong{font-size:12px;color:#d9d2e3}
+.classSkills p{font-size:12px;margin:5px 0 0;color:#a69caf}
+.classSkills small{font-size:10px;color:#baa4d3;display:block;margin-top:7px}
+.classUltimate strong{color:#d5bbee}
+.classDetailFooter{display:flex;justify-content:space-between;gap:15px;flex-shrink:0;padding:16px 25px;background:#0e0c17;border-top:1px solid #947cab42}
+#classDeclineBtn{background:transparent;color:#b0a7bd;border-color:#494051}
+#classConfirmBtn{background:#c0a0e8;color:#1b1425;border-color:#c0a0e8}
+#classConfirmBtn:hover{background:#d9bff7}
 @keyframes classPanelIn{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:none}}
 @media(max-width:680px){
  .classPicker{padding:18px 16px 13px;--card-w:clamp(100px,28vw,138px)}
@@ -81,13 +92,6 @@
  .classPickerHeader h1{font-size:24px;letter-spacing:.7px;margin:7px 0}
  .classEyebrow{font-size:8px;letter-spacing:1.5px}
  #classPickerSubtitle{font-size:11px}
- .classCardNumber{padding:12px 12px 0;font-size:7px}
- .classCardOrnament{font-size:12px;margin-top:3px}
- .classCardArt{margin:2px 0}
- .classCardRule{margin:4px 0 8px}
- .classCard strong{font-size:14px}
- .classCardTag{font-size:6px;margin-top:6px;padding:0 8px}
- .classCardPrompt{font-size:6px;padding:8px 0 12px;letter-spacing:.5px}
  .classDeckFooter{flex-direction:column;justify-content:center;gap:10px;padding:8px 0}
  .classDeckFooter>p{text-align:center;font-size:10px}
  .classDeckFooter small{font-size:9px}
@@ -104,19 +108,13 @@
  .classStatus{font-size:10px;margin-top:8px}
 }
 @media(max-height:560px) and (min-width:681px){
- .classPicker{padding:16px 28px 12px;--card-w:clamp(94px,14vw,125px)}
+ .classPicker{padding:16px 28px 12px;--card-w:clamp(86px,25vh,125px)}
  .classPickerHeader h1{font-size:25px;margin:6px 0}
  .classPickerHeader{grid-template-columns:120px 1fr 120px}
  .classPickerHeader>div>.classEyebrow,.classEdition{display:none}
  #classPickerSubtitle{font-size:11px}
  .classDeckFooter{min-height:45px}
  #classRandomBtn{padding:8px 16px;min-height:42px;font-size:11px}
- .classCardNumber{padding:12px 12px 0;font-size:7px}
- .classCardOrnament{font-size:13px;margin-top:3px}
- .classCardRule{margin:4px 0 8px}
- .classCardTag,.classCardPrompt{font-size:6px}
- .classCard strong{font-size:14px}
- .classCardPrompt{padding-bottom:10px}
  .classDetails{top:6px;bottom:5px}
  .classInfoScroll{padding:17px 22px}
  .classDetailFooter{padding:10px 17px}
