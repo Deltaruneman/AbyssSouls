@@ -718,6 +718,7 @@ function showModal(title, html, buttons){
   TD.keys = {};
   modal.dataset.kb = '';
   modal.dataset.minigame = '';
+  delete modal.dataset.menu;
   KB.cur = null;
   modal.classList.remove('hidden');
   $('mgTitle').textContent = title;
@@ -752,6 +753,7 @@ function showModal(title, html, buttons){
 function closeModal(keepPaused){
   $('mgModal').classList.add('hidden');
   $('mgModal').dataset.kb = '';
+  delete $('mgModal').dataset.menu;
   KB.cur = null;
   if(S && !keepPaused && !isBattleActive() && !VN_ACTIVE){
     S.paused = false;
@@ -1827,34 +1829,70 @@ function getRoomNPCs(room){
 function openNPCMenu(meta){
   const activeFight=NPC_WORLD.fightFor(S,meta.id);if(activeFight){openNpcBattle(activeFight.id);return;}
   const f = RPG.get(meta.id), me = RPG.player();
+  const esc = escapeTutorialHtml;
   const known = f.trust>=1 || S.scouted[f.id];
+  const trust = Math.max(0,Math.min(RPG.CFG.TRUST_MAX,Math.floor(f.trust||0)));
+  const hpPercent = Math.max(0,Math.min(100,f.maxHp>0?f.hp/f.maxHp*100:0));
+  const personality = NPC_WORLD.personality(f.id);
+  const working = NPC_WORLD.contenders(S,S.playerRoom).some(n=>n.id===f.id);
   const info = known
-    ? `${RPG.CLASSES[f.classId].icon} ${RPG.CLASSES[f.classId].name} · Lv${f.level}`
-    : '❓ Class và Lv chưa rõ (nói chuyện hoặc dùng Máy quay soi để biết)';
-  const heldHtml = (f.pieces||[]).length ? `<br>💠 Đang giữ: <b style="color:var(--amber);">${f.pieces.map(k=>RPG.LAPEACE_PIECES[k].name).join(', ')}</b> (đánh bại để cướp)` : '';
-  const hearts = '♥'.repeat(f.trust)+'♡'.repeat(Math.max(0,RPG.CFG.TRUST_MAX-f.trust));
-  const personality=NPC_WORLD.personality(f.id);
-  const body = `<p class="npcPersonality"><b>${personality.name}</b> · ${personality.text}<br>${NPC_WORLD.memoryText(f)}</p><p style="font-size:13px;"><b>${f.name}</b><br><span style="color:var(--text-dim);font-size:12px;">${f.title}</span></p>
-    <p style="font-size:12px;">${info}<br>Tin tưởng: <span style="color:var(--amber);">${hearts}</span>${heldHtml}</p>
-    <p style="font-size:12px;color:var(--text-dim);">HP ${f.hp}/${f.maxHp} · EXP ${f.exp} · ĐRL ${f.drl}<br>Giao chiến: ${f.npcStats?.wins||0} thắng / ${f.npcStats?.losses||0} thua · Sự cố đã xử lý: ${f.npcStats?.events||0}</p>
-    <p style="font-size:11px;color:var(--text-dim);">↑↓ chọn · Enter xác nhận · 1-4 chọn nhanh · Esc rời đi</p>`;
+    ? gameIcon('class',f.classId,RPG.CLASSES[f.classId].icon)+'<span>'+esc(RPG.CLASSES[f.classId].name)+' <b>Lv'+f.level+'</b></span>'
+    : '<span class="npcUnknownMark" aria-hidden="true">?</span><span>Chưa rõ Class &amp; cấp độ<small>Nói chuyện hoặc dùng Máy quay soi để tìm hiểu.</small></span>';
+  const heldHtml = (f.pieces||[]).length
+    ? '<div class="npcHeld"><span class="npcSectionLabel">MẢNH LA PEACE</span><p>'+f.pieces.map(k=>esc(RPG.LAPEACE_PIECES[k].name)).join(' · ')+'</p><small>Đánh bại để đoạt mảnh.</small></div>' : '';
+  const body = '<section class="npcProfile" aria-label="Hồ sơ nhân vật">'+
+    '<div class="npcIdentity"><div class="npcPortrait" aria-hidden="true"><span>'+esc(f.name.slice(0,1))+'</span>'+iconTag(NPC_META[f.id],'npcPortraitImage')+'</div>'+
+    '<div><span class="npcSectionLabel">'+(f.inParty?'ĐỒNG ĐỘI':'NGƯỜI SỐNG SÓT')+'</span><h2>'+esc(f.name)+'</h2><p class="npcTitle">'+esc(f.title)+'</p></div></div>'+
+    '<div class="npcClassInfo'+(known?'':' is-unknown')+'">'+info+'</div>'+
+    '<div class="npcVitals"><div class="npcHealth"><div><span>Sinh lực</span><b>'+f.hp+' <span>/ '+f.maxHp+'</span></b></div><div class="npcHealthTrack" role="meter" aria-label="Sinh lực" aria-valuemin="0" aria-valuemax="'+f.maxHp+'" aria-valuenow="'+Math.max(0,Math.min(f.maxHp,f.hp))+'"><span class="'+(hpPercent<=25?'is-low':'')+'" style="width:'+hpPercent+'%"></span></div></div>'+
+    '<div class="npcTrust"><div><span>Tin tưởng</span><b>'+trust+' <span>/ '+RPG.CFG.TRUST_MAX+'</span></b></div><div class="npcTrustMarks" aria-hidden="true">'+Array.from({length:RPG.CFG.TRUST_MAX},(_,i)=>'<span class="'+(i<trust?'is-filled':'')+'">◆</span>').join('')+'</div></div></div>'+
+    '<dl class="npcStats"><div><dt>ĐRL</dt><dd>'+f.drl+'</dd></div><div><dt>EXP</dt><dd>'+f.exp+'</dd></div><div><dt>Thắng / Thua</dt><dd>'+(f.npcStats?.wins||0)+' <span>/ '+(f.npcStats?.losses||0)+'</span></dd></div><div><dt>Sự cố đã xử lý</dt><dd>'+(f.npcStats?.events||0)+'</dd></div></dl>'+
+    '<div class="npcPersonality"><span class="npcSectionLabel">TÍNH CÁCH · '+esc(personality.name)+'</span><p>'+esc(personality.text)+'</p></div>'+
+    '<div class="npcMemory"><span class="npcSectionLabel">KÝ ỨC VỀ BẠN</span><p>'+esc(NPC_WORLD.memoryText(f))+'</p></div>'+heldHtml+'</section>';
   const rc = RPG.canRecruit(f);
-  const recruitLabel = rc.ok ? '🤝 Mời vào đội'
-    : rc.reason==='trust' ? '🤝 Mời vào đội (cần Tin tưởng '+RPG.CFG.RECRUIT_TRUST+')'
-    : rc.reason==='full' ? '🤝 Đội đã đầy' : '🤝 Đã trong đội';
-  const working=NPC_WORLD.contenders(S,S.playerRoom).some(n=>n.id===f.id);
-  showModal('💬 '+f.name, body+(working?'<p>NPC đang mất cảnh giác khi sửa sự cố. Đánh lén khiến họ mất 25% HP hiện tại và giảm 25% Công/Thủ trong 2 lượt đầu.</p>':''), [
-    { label: S.talked[f.id] ? '💬 Nói chuyện (hôm nay đã nói)' : '💬 Nói chuyện', primary:true, disabled:!!S.talked[f.id],
-      onClick:()=> npcTalk(f) },
-    { label:working?'🗡 Đánh lén':S.duelDone[f.id]?'⚔ Khiêu chiến (hôm nay đã đấu)':'⚔ Khiêu chiến', danger:true,disabled:!working&&!!S.duelDone[f.id],
-      onClick:()=> working?npcSneakAttack([f.id],S.playerRoom):npcChallenge(f) },
-    { label: recruitLabel, disabled:!rc.ok, onClick:()=> npcRecruit(f) },
-    { label: (me.bonds && me.bonds[f.id]) ? '📜 Nhiệm vụ (đã Gắn bó)' : (f.trust>=QUEST_TRUST ? '📜 Nhiệm vụ riêng' : '📜 Nhiệm vụ (cần Tin tưởng '+QUEST_TRUST+')'), disabled:!(f.trust>=QUEST_TRUST && QUESTS[f.id]), onClick:()=>{ closeModal(true); openQuestModal(f); } },
-    ...(working?[{label:'🔧 Tranh chấp sự cố',onClick:()=>startMinigame(S.playerRoom)}]:[]),
-    { label:'Rời đi', onClick:()=>closeModal() }
-  ]);
-  $('mgModal').dataset.kb = '1';
-  Array.from($('mgFooter').querySelectorAll('button')).forEach(b=>b.addEventListener('mouseenter', ()=>kbSelect(b,'mouse')));
+  const paths = {
+    talk:'<path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/>',
+    duel:'<path d="m4 3 8 8m8-8-8 8M3 3l1 5 4-4-5-1Zm18 0-1 5-4-4 5-1ZM5 15l4 4m6-4 4 4M3 21l7-7m11 7-7-7"/>',
+    recruit:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m4-12v8m-4-4h8"/>',
+    quest:'<path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/>',
+    incident:'<path d="m14 4 6 6M4 20l8-8m-2-7a6 6 0 0 0 8 8l4-4-5 1-3-3 1-5-5 3Z"/>'
+  };
+  const actions = [
+    {id:'talk',label:'Nói chuyện',sub:S.talked[f.id]?'Hôm nay đã trò chuyện':'Tìm hiểu đối phương · tăng Tin tưởng',primary:true,disabled:!!S.talked[f.id],onClick:()=>npcTalk(f)},
+    {id:'duel',label:working?'Đánh lén':'Khiêu chiến',sub:working?'Giảm 25% HP địch · suy yếu 2 lượt':S.duelDone[f.id]?'Hôm nay đã khiêu chiến':'Thắng trận sẽ giảm 1 Tin tưởng',danger:true,disabled:!working&&!!S.duelDone[f.id],onClick:()=>working?npcSneakAttack([f.id],S.playerRoom):npcChallenge(f)},
+    {id:'recruit',label:'Mời vào đội',sub:rc.ok?'Cùng khám phá và chiến đấu':rc.reason==='trust'?'Cần Tin tưởng '+RPG.CFG.RECRUIT_TRUST+' / '+RPG.CFG.TRUST_MAX:rc.reason==='full'?'Đội hình đã đầy':'Đã trong đội hình',disabled:!rc.ok,onClick:()=>npcRecruit(f)},
+    {id:'quest',label:'Nhiệm vụ riêng',sub:(me.bonds&&me.bonds[f.id])?'Đã Gắn bó':!QUESTS[f.id]?'Chưa có nhiệm vụ riêng':f.trust>=QUEST_TRUST?'Tìm hiểu câu chuyện của nhân vật':'Cần Tin tưởng '+QUEST_TRUST+' / '+RPG.CFG.TRUST_MAX,disabled:!(f.trust>=QUEST_TRUST&&QUESTS[f.id]),onClick:()=>{closeModal(true);openQuestModal(f);}},
+    ...(working?[{id:'incident',label:'Tranh chấp sự cố',sub:'Tham gia xử lý sự cố tại đây',onClick:()=>startMinigame(S.playerRoom)}]:[])
+  ];
+  showModal('GẶP GỠ · '+ROOM_DEF[S.playerRoom].name,body,actions.concat({label:'Rời đi',back:true,onClick:()=>closeModal()}));
+  const modal=$('mgModal'),footer=$('mgFooter');
+  modal.dataset.menu='npc';
+  const buttons=Array.from(footer.querySelectorAll('button'));
+  const list=document.createElement('div');
+  list.className='npcActionList';
+  actions.forEach((action,i)=>{
+    const button=buttons.find(b=>b.textContent===action.label);
+    button.classList.add('npcAction');
+    button.dataset.npcAction=action.id;
+    button.innerHTML='<span class="npcActionIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+paths[action.id]+'</svg></span><span class="npcActionText"><strong>'+esc(action.label)+'</strong><small>'+esc(action.sub)+'</small></span><kbd aria-hidden="true">'+(i+1)+'</kbd>';
+    list.appendChild(button);
+  });
+  const back=buttons.find(b=>b.dataset.back==='1');
+  back.classList.add('npcLeave');
+  back.innerHTML='<span>Rời đi</span><kbd aria-hidden="true">Esc</kbd>';
+  footer.innerHTML='<div class="npcActionHeading"><span class="npcSectionLabel">CHỌN TƯƠNG TÁC</span><span>'+(working?'Đang xử lý sự cố':'')+'</span></div>';
+  if(working){
+    const warning=document.createElement('p');
+    warning.className='npcIncidentNote';
+    warning.textContent='Đối phương đang mất cảnh giác. Đánh lén làm giảm 25% HP hiện tại và 25% Công/Thủ trong 2 lượt đầu.';
+    footer.appendChild(warning);
+  }
+  footer.appendChild(list);
+  const hint=document.createElement('p');
+  hint.className='npcKeyHint';
+  hint.innerHTML='<span><kbd>↑</kbd><kbd>↓</kbd> Chọn</span><span><kbd>Enter</kbd> Xác nhận</span><span><kbd>1–'+actions.length+'</kbd> Chọn nhanh</span>';
+  footer.appendChild(hint);
+  footer.appendChild(back);
   kbReset('modal');
 }
 /* Chọn cảnh nói chuyện: 4 cảnh chính theo thứ tự cốt truyện, sau đó xoay vòng TALK_REPEAT */
@@ -3723,6 +3761,7 @@ function startMinigame(room){
   const ev = ROOM_DEF[room].event;
   const isGridEvent = false;
   const modal = document.getElementById('mgModal');
+  delete modal.dataset.menu;
   modal.dataset.minigame='1';
   modal.dataset.kb = ROOM_DEF[room].event==='wibu' ? 'sequence' : '1';
   KB.cur=null;
