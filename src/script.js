@@ -4511,6 +4511,7 @@ function tdUpdate(m, dt){
   const ny = TD.y + dy*step; if(!tdCollides(m,TD.x,ny)) TD.y = ny;
   const distance=Math.hypot(TD.x-oldX,TD.y-oldY);
   TD.moving=distance>0;TD.sprinting=sprint&&TD.moving;
+  if(TD.moving)TD.face={x:(TD.x-oldX)/distance,y:(TD.y-oldY)/distance};
   S.stamina=Math.max(0,(S.stamina||0)-distance*TD_STAMINA_PER_TILE*(sprint?2:1));
   if(S.stamina<=0)TD.touchSprint=false;
   if(TD.sprinting&&typeof window!=='undefined'&&window.TiuHunt?.sprint(S,distance,ROOM_DEF,{safe:isRoomSafe,log:addLog}))scheduleAutoSave();
@@ -4610,15 +4611,16 @@ function tdIcon(ctx,ch,cx,cy,size){
   ctx.fillText(ch,cx,cy);
 }
 function tdPortrait(ctx,meta,cx,cy,tp,selected,motion={}){
-  const r=tp*.36,pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reducedMotion(),motion.phase||0)||{bob:0,step:0,lean:0};
+  const r=tp*.36,pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reducedMotion(),motion.phase||0,motion.facing||{x:0,y:1})||{bob:0,step:0,leanX:0,leanY:0,heading:0};
   ctx.save();
-  // Feet and ground shadows share the actor's real position.
-  ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath();ctx.ellipse(cx,cy+tp*.31,tp*(motion.moving ? .34 : .29),tp*.12,0,0,Math.PI*2);ctx.fill();
+  // Rotate the gait around the actor, keeping portrait artwork upright.
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(pose.heading);
+  ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath();ctx.ellipse(0,tp*.28,tp*(motion.moving ? .34 : .29),tp*.12,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=motion.player?'#c7c5af':'#6f8190';
-  ctx.fillRect(cx-tp*.16,cy+tp*(.21+pose.step),tp*.10,tp*.14);
-  ctx.fillRect(cx+tp*.06,cy+tp*(.21-pose.step),tp*.10,tp*.14);
-  cy-=pose.bob*tp;
-  cx+=pose.lean*tp;
+  ctx.fillRect(-tp*.18,tp*(.26+pose.step),tp*.10,tp*.18);
+  ctx.fillRect(tp*.08,tp*(.26-pose.step),tp*.10,tp*.18);ctx.restore();
+  cy+=(pose.leanY-pose.bob)*tp;
+  cx+=pose.leanX*tp;
   ctx.fillStyle=meta.avatarBg||'#242830';ctx.strokeStyle=selected?'#e2be78':'#85909c';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.stroke();
   const img=iconImg(meta.icon);
@@ -4685,7 +4687,13 @@ function tdDraw(m, ts){
       ctx.globalAlpha = 0.55+0.35*Math.sin(t*3);
       ctx.strokeRect(cx-tp/2+2, cy-tp/2+2, tp-4, tp-4);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = it.locked ? '#e6293f' : '#3ddc84'; tdIcon(ctx, it.locked?'🔒':'➜', cx, cy, tp*0.45);
+      ctx.fillStyle = it.locked ? '#e6293f' : '#3ddc84';
+      if(it.locked)tdIcon(ctx,'🔒',cx,cy,tp*.45);
+      else{
+        const facing=window.RoomTiles?.doorFacing(m,it.pos[0],it.pos[1])||'south';
+        const angle={south:-Math.PI/2,north:Math.PI/2,east:Math.PI,west:0}[facing];
+        ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);tdIcon(ctx,'➜',0,0,tp*.45);ctx.restore();
+      }
     } else if(it.kind==='event'){
       const pulse = 0.5+0.5*Math.sin(t*5);
       const g = ctx.createRadialGradient(cx,cy,2,cx,cy,tp*(1.1+0.4*pulse));
@@ -4699,7 +4707,7 @@ function tdDraw(m, ts){
       if(!skinned){ ctx.fillStyle = '#fff'; tdIcon(ctx,it.icon,cx,cy-tp*0.05,tp*0.55); }
     } else if(it.kind==='npc'){
       const mt = it.meta;
-      tdPortrait(ctx,mt,cx,cy,tp,selected,{time:t,moving:S.worldActors?.[mt.id]?.moving,phase:tdHash(mt.id||'npc')%6});
+      tdPortrait(ctx,mt,cx,cy,tp,selected,{time:t,moving:S.worldActors?.[mt.id]?.moving,facing:{x:S.worldActors?.[mt.id]?.faceX||0,y:S.worldActors?.[mt.id]?.faceY??1},phase:tdHash(mt.id||'npc')%6});
       if(!selected&&!it.fight){
         ctx.fillStyle = '#c1cad4'; ctx.font = '11px Roboto, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
         ctx.fillText(mt.name+(it.fight?' ⚔':it.task?({loot:' ◇',aid:' ♥',duel:' ⚔',retreat:' ↗'}[it.task.kind]||' 🔧'):''), cx, cy-tp*0.5);
@@ -4710,7 +4718,7 @@ function tdDraw(m, ts){
   tdDrawTiu(ctx,tp,ox,oy,t);
   const px = ox+TD.x*tp, py = oy+TD.y*tp;
   tdPortrait(ctx,{icon:PLAYER_IMAGE,avatarBg:'#242830',avatarText:'👤'},px,py,tp,TD.sprinting,
-    {time:t,moving:TD.moving,sprinting:TD.sprinting,player:true});
+    {time:t,moving:TD.moving,sprinting:TD.sprinting,player:true,facing:TD.face});
   // Small facing marker separates the player from nearby NPCs.
   ctx.save();ctx.strokeStyle='#e7cf91';ctx.lineWidth=Math.max(1,tp*.045);
   const fx=px+TD.face.x*tp*.48,fy=py+TD.face.y*tp*.48;

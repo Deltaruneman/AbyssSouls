@@ -1,0 +1,83 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
+const sandbox={window:{dispatchEvent(){}},Event:class{},Image:class{
+ constructor(){this.naturalWidth=1024;this.naturalHeight=1024;}
+ set src(v){this.onload?.();}
+}};
+sandbox.window.UIT_TILE_ATLASES={areas:{A:{sprites:Array.from({length:16},()=>({x:0,y:0,w:200,h:80}))}}};
+vm.createContext(sandbox);
+for(const file of ['map','room_tiles','room_atmosphere'])vm.runInContext(fs.readFileSync(require.resolve('../src/'+file+'.js'),'utf8'),sandbox);
+const {TD_MAPS:maps,RoomTiles:tiles,RoomAtmosphere:art}=sandbox.window;
+
+test('all solid furniture outside the stage and elevators has an explicit valid map orientation',()=>{
+ for(const [id,m]of Object.entries(maps))for(let y=0;y<m.tiles.length;y++)for(let x=0;x<m.tiles[y].length;x++){
+  if(m.tiles[y][x]!==8||(id==='A'&&y<=3)||(id==='E'&&x>=15&&x<=17&&y<=2))continue;
+  assert(m.decor.some(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h),'Missing layout '+id+' '+x+','+y);
+  const spec=tiles.decorAt(m,id,x,y);assert(['north','east','south','west'].includes(spec.facing));
+  assert(Number.isInteger(spec.sprite)&&spec.sprite>=0&&spec.sprite<16);
+ }
+});
+test('auditorium seating faces the stage and opposing desks, partitions, shelves and parking rows face their aisles',()=>{
+ assert.equal(tiles.decorAt(maps.A,'A',5,7).facing,'north');
+ assert.equal(tiles.decorAt(maps.C,'C',6,3).facing,'west');
+ assert.equal(tiles.decorAt(maps.C,'C',7,3).facing,'east');
+ assert.equal(tiles.decorAt(maps.E,'E',12,8).facing,'east');
+ assert.equal(tiles.decorAt(maps.E,'E',15,8).facing,'west');
+ assert.equal(tiles.decorAt(maps.LIB,'LIB',3,7).facing,'north');
+ assert.equal(tiles.decorAt(maps.PARK,'PARK',3,3).turn,0);
+ assert.equal(tiles.decorAt(maps.PARK,'PARK',3,6).turn,Math.PI);
+ for(const [x,y,want]of [[0,5,'east'],[19,6,'west'],[9,0,'south'],[7,11,'north']])assert.equal(tiles.doorFacing({cols:20,rows:12},x,y),want);
+});
+test('rotated rectangular sprites stay inside their original solid cell at every quarter turn',()=>{
+ for(const angle of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+  let drawn;
+  const c={save(){},restore(){},translate(){},rotate(){},drawImage(...args){drawn=args;}};
+  assert(tiles.sprite(c,'A',0,0,0,46,47,angle));
+  const [w,h]=drawn.slice(-2),cos=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
+  assert(w*cos+h*sin<=46+1e-8);assert(w*sin+h*cos<=47+1e-8);
+ }
+});
+test('gait headings and sideways body sway follow all eight directions without rotating idle artwork',()=>{
+ for(const [x,y]of [[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){
+  const p=art.pose(.1,true,false,false,0,{x,y}),len=Math.hypot(x,y);
+  assert(Math.abs(-Math.sin(p.heading)-x/len)<1e-8);
+  assert(Math.abs(Math.cos(p.heading)-y/len)<1e-8);
+  assert(Math.abs(p.leanX*x+p.leanY*y)<1e-8);
+  assert.deepEqual(art.pose(1,true,true,true,0,{x,y}),art.pose(99,true,true,true,0,{x,y}));
+ }
+ assert(Math.abs(art.pose(0,false,false,false,0,{x:0,y:0}).heading)<1e-8);
+});
+test('portrait renderer rotates both feet along travel while keeping the face image upright',()=>{
+ const c={window:{RoomAtmosphere:art},reducedMotion:()=>false,iconImg:()=>({naturalWidth:32,naturalHeight:32}),Math};
+ vm.createContext(c);vm.runInContext(source.slice(source.indexOf('function tdPortrait('),source.indexOf('function tdDrawTiu(')),c);
+ for(const facing of [{x:0,y:1},{x:1,y:0},{x:0,y:-1},{x:-1,y:0},{x:1,y:-1}]){
+  let angle=0;const stack=[],feet=[],images=[];
+  const ctx={save(){stack.push(angle);},restore(){angle=stack.pop();},translate(){},rotate(a){angle+=a;},beginPath(){},ellipse(){},fill(){},arc(){},stroke(){},clip(){},
+   fillRect(){feet.push(angle);},drawImage(){images.push(angle);}};
+  c.tdPortrait(ctx,{},0,0,40,false,{time:.1,moving:true,facing});
+  const want=art.pose(.1,true,false,false,0,facing).heading;
+  assert.equal(feet.length,2);assert(feet.every(a=>Math.abs(a-want)<1e-8));assert.deepEqual(images,[0]);
+ }
+});
+test('player facing uses actual diagonal and wall-slide displacement and never animates against a blocked wall',()=>{
+ const c={TD:{x:2,y:2,keys:{d:true,w:true}},S:{stamina:100},TD_SPEED:4.4,TD_SPRINT_MULT:1.65,TD_STAMINA_PER_TILE:.3,tdCollides:()=>false,Math};
+ vm.createContext(c);vm.runInContext(source.slice(source.indexOf('function tdUpdate('),source.indexOf('function tdInteract()')),c);
+ c.tdUpdate({},.05);assert(Math.abs(c.TD.face.x-Math.SQRT1_2)<1e-8);assert(Math.abs(c.TD.face.y+Math.SQRT1_2)<1e-8);
+ c.tdCollides=(_m,x)=>x>c.TD.x;c.tdUpdate({},.05);assert.equal(c.TD.face.x,0);assert.equal(c.TD.face.y,-1);
+ c.tdCollides=()=>true;c.tdUpdate({},.05);assert(!c.TD.moving);assert(!c.TD.sprinting);
+});
+test('NPC facing tracks actual path segments and survives stopping and serialization',()=>{
+ const Actors=require('../src/world_actors.js'),RPG=require('../src/rpg_core.js'),Saves=require('../src/save_store.js');
+ const roomSource=source.slice(source.indexOf('const ROOM_DEF ='),source.indexOf('const ROOM_KEYS'));
+ const rooms=vm.runInNewContext(roomSource+';ROOM_DEF'),engine=Actors.create({maps,rooms,rng:()=>.5});
+ RPG.init({playerClass:'fighter',rng:()=>.5});
+ const s={chapter:1,night:1,gameMinutes:20,playerRoom:'A',monsterRoom:'E',tiuOn:false,invulnUntil:0,npcRoom:{WIBU:'A',LINH:'C',TRONG:'D',TOBY:'B'},
+  activeEvents:{},scavenge:{},log:[],talked:{},duelDone:{},scouted:{},traps:{},npcDebuff:{}};
+ engine.ensure(s,['WIBU']);const a=s.worldActors.WIBU;Object.assign(a,{x:8.5,y:4.5,idle:0});
+ engine.update(s,.05,{ids:['WIBU'],player:{room:'A',x:18.5,y:4.5},npcGoal:()=>({room:'A',x:11.5,y:4.5})});
+ assert(a.x>8.5);assert.equal(a.faceX,1);assert.equal(a.faceY,0);
+ const facing=[a.faceX,a.faceY];engine.update(s,0,{ids:['WIBU'],player:{room:'A',x:18.5,y:4.5}});assert.deepEqual([a.faceX,a.faceY],facing);
+ const data={v:2,savedAt:100,state:JSON.parse(JSON.stringify(s)),rpg:RPG.serialize()};assert(Saves.valid(data));
+ const old=JSON.parse(JSON.stringify(data));for(const actor of Object.values(old.state.worldActors)){delete actor.faceX;delete actor.faceY;}assert(Saves.valid(old));
+ data.state.worldActors.WIBU.faceX=2;assert(!Saves.valid(data));
+});

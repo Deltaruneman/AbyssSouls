@@ -150,9 +150,12 @@ function foreground(ctx,m,id,tp,ox,oy,o){
  }
  ctx.restore();
 }
-function pose(time,moving,sprinting,reduced,phase=0){
+function pose(time,moving,sprinting,reduced,phase=0,facing={x:0,y:1}){
  const t=reduced?0:time,step=moving&&!reduced?Math.sin(t*(sprinting?19:12)+phase):0;
- return {bob:moving?Math.abs(step)*.045:Math.sin(t*2+phase)*.012,step:step*.13,lean:moving?step*.025:0};
+ const length=Math.hypot(facing.x,facing.y),valid=Number.isFinite(length)&&length>1e-8;
+ const x=valid?facing.x/length:0,y=valid?facing.y/length:1,lean=moving?step*.025:0;
+ return {bob:moving?Math.abs(step)*.045:Math.sin(t*2+phase)*.012,step:step*.13,lean,
+  heading:Math.atan2(-x,y),leanX:y*lean,leanY:-x*lean};
 }
 root.RoomAtmosphere={floor,lighting,foreground,pose,visibility,status:()=>({...last})};
 })(typeof window!=='undefined'?window:globalThis);

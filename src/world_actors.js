@@ -19,7 +19,10 @@
       const initialDoor=id==='TIU'?m?.exits?.[0]:null;
       const p=door?{x:door.x+.5,y:door.y+.5}:initialDoor?{x:initialDoor.x+.5,y:initialDoor.y+.5}:
         pool.find(p=>p.tile===(id==='TIU'?9:2))||central[2]||pool[0]||{x:1.5,y:1.5};
-      return {room,x:p.x,y:p.y,to:null,idle:2.5};
+      const entry=door||initialDoor;
+      const faceX=entry?.x===0?1:entry?.x===m.tiles[0].length-1?-1:0;
+      const faceY=faceX?0:entry?.y===m.tiles.length-1?-1:1;
+      return {room,x:p.x,y:p.y,to:null,idle:2.5,faceX,faceY};
     }
     function ensure(s,ids){
       if(!s.worldActors||typeof s.worldActors!=='object'||Array.isArray(s.worldActors))s.worldActors={};
@@ -95,7 +98,7 @@
         }
         const dx=step.x-a.x,dy=step.y-a.y,len=Math.hypot(dx,dy);
         if(len<1e-7){cache.delete(a);if(Math.hypot(a.x-target.x,a.y-target.y)<1e-7)break;continue;}
-        const d=Math.min(distance,len);a.x+=dx/len*d;a.y+=dy/len*d;distance-=d;moved=true;
+        const d=Math.min(distance,len);a.faceX=dx/len;a.faceY=dy/len;a.x+=a.faceX*d;a.y+=a.faceY*d;distance-=d;moved=true;
         if(d===len)cache.delete(a);
       }
       return moved;

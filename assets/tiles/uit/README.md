@@ -8,6 +8,10 @@
 
 `src/room_tiles.js` dựng sàn, tường, nội thất và ánh sáng từ atlas. Lưới trong `src/map.js` tiếp tục quyết định va chạm; sprite được đặt trong footprint của ô vật cản. Cửa, NPC, vật phẩm và các điểm tương tác vẫn do gameplay quản lý. Hai thang máy tòa E là nội thất; không tự thêm chức năng di chuyển mới.
 
+Hướng nội thất được khai báo theo vùng trong `TD_DECOR_LAYOUTS` ở `src/map.js`. Mỗi vùng có `sprites`, `facing` và tùy chọn `sourceFacing` theo north/east/south/west. Ghế hội trường hướng về sân khấu, bàn máy và vách theo dãy dọc, kệ theo lối đi, hai dãy xe quay đối nhau. Sprite gốc mặc định nhìn về south, xe nhìn về north. Renderer tính lại kích thước sau khi xoay để toàn bộ hình vẫn nằm trong ô vật cản. Cửa quay vào phòng và mũi tên chỉ ra ngoài.
+
+Hoạt ảnh chân của người chơi và NPC dùng hướng dịch chuyển thực tế. Khi trượt dọc vật cản, chân theo trục còn di chuyển. Ảnh chân dung giữ thẳng, tùy chọn giảm chuyển động vẫn có hiệu lực. Bản lưu cũ không có hướng NPC vẫn tải được.
+
 F3 chồng lưới va chạm lên đồ họa; F4 chuyển về màu kiểm tra. Nếu atlas không tải được, renderer dùng phần hiển thị dự phòng.
 
 Sau khi thay atlas hoặc prompt, dựng lại metadata và kiểm tra:
@@ -16,6 +20,7 @@ Sau khi thay atlas hoặc prompt, dựng lại metadata và kiểm tra:
 node tools/build_tile_atlases.cjs
 node tools/browser_smoke.cjs
 node tools/browser_smoke.cjs --mobile-only
+node tools/browser_smoke.cjs --direction-only
 ```
 
 Kiểm tra trình duyệt tải đủ atlas, chụp 10 phòng và giữ phím di chuyển vào đồ vật để xác nhận va chạm. Các sprite xuất thêm có thể được chọn bằng chỉ số trong manifest khi mở rộng nội thất.

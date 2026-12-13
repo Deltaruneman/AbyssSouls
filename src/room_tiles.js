@@ -34,7 +34,8 @@ function atlas(id){
 function sprite(ctx,id,n,x,y,w,h,turn){
  const a=atlas(id);if(!a.ready)return false;
  const r=a.rects[n];if(!r)return false;
- const scale=Math.min(w/r.w,h/r.h),dw=r.w*scale,dh=r.h*scale;
+ const angle=turn||0,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+ const scale=Math.min(w/(r.w*c+r.h*s),h/(r.w*s+r.h*c)),dw=r.w*scale,dh=r.h*scale;
  ctx.save();
  ctx.translate(x+w/2,y+h/2);
  if(turn)ctx.rotate(turn);
@@ -48,6 +49,21 @@ function floor(ctx,index,x,y,tp){
  ctx.drawImage(a.image,sx,sy,cw*.54,ch*.54,x,y,tp,tp);
 }
 function cell(m,x,y){return m.tiles[y]&&m.tiles[y][x];}
+const FACINGS={south:0,west:1,north:2,east:3};
+function rotation(facing,source='south'){return ((FACINGS[facing]-FACINGS[source]+4)%4)*Math.PI/2;}
+function decorAt(m,id,x,y){
+ const zone=m.decor?.find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h);
+ const sprites=zone?.sprites||THEMES[id]?.decor||[0];
+ const n=sprites[zone?((x-zone.x)+(y-zone.y))%sprites.length:(x+y)%sprites.length];
+ const facing=zone?.facing||'south',source=zone?.sourceFacing||'south';
+ return {sprite:n,facing,turn:rotation(facing,source)};
+}
+function doorFacing(m,x,y){
+ if(x===0)return 'east';
+ if(x===m.cols-1)return 'west';
+ if(y===m.rows-1)return 'north';
+ return 'south';
+}
 function wall(ctx,m,x,y,tp,outdoor){
  const px=x*tp,py=y*tp;
  ctx.fillStyle=outdoor?'#303b39':'#363c40';ctx.fillRect(px,py,tp,tp);
@@ -98,15 +114,15 @@ function build(m,id,tp,dpr){
     if(x===10&&y===2)sprite(ctx,'A',7,px,py,tp,tp);
    }else{
     ctx.fillStyle='rgba(8,11,14,.23)';ctx.fillRect(px+tp*.04,py+tp*.10,tp*.92,tp*.86);
-    const n=id==='FIELD'?((x+y)%2?6:3):theme.decor[(x*3+y)%theme.decor.length];
-    sprite(ctx,id,n,px+tp*.04,py+tp*.02,tp*.92,tp*.94);
+    const decor=decorAt(m,id,x,y);
+    sprite(ctx,id,decor.sprite,px+tp*.04,py+tp*.02,tp*.92,tp*.94,decor.turn);
    }
   }else if(v===10){
-   const turn=x===0?Math.PI/2:x===m.cols-1?-Math.PI/2:0;
+   const facing=doorFacing(m,x,y),turn=rotation(facing);
    sprite(ctx,id,theme.door,px,py,tp,tp,turn);
    ctx.fillStyle='rgba(232,185,103,.9)';
    if(x===0||x===m.cols-1)ctx.fillRect(px+tp*.44,py+tp*.15,tp*.08,tp*.7);
-   else ctx.fillRect(px+tp*.15,py+tp*.79,tp*.7,tp*.06);
+   else ctx.fillRect(px+tp*.15,py+tp*(facing==='north'?.15:.79),tp*.7,tp*.06);
   }else if(v===3){sprite(ctx,id,theme.event,px+tp*.05,py+tp*.05,tp*.9,tp*.9);
   }else if(v===5){sprite(ctx,'CANTEEN',3,px,py,tp,tp);
   }else if(v===6){sprite(ctx,'CANTEEN',6,px,py,tp,tp);
@@ -147,7 +163,7 @@ function draw(ctx,m,id,tp,ox,oy){
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(layer.canvas,ox,oy,m.cols*tp,m.rows*tp);ctx.restore();
  renderedFrames++;lastRoom=id;return true;
 }
-window.RoomTiles={draw,sprite,
+window.RoomTiles={draw,sprite,decorAt,doorFacing,
  preload:ids=>{atlas('TERRAIN');(ids||Object.keys(THEMES)).forEach(id=>{if(THEMES[id])atlas(id);});},
  status:()=>({renderedFrames,lastRoom,atlases:Object.fromEntries(Object.entries(atlases).map(([k,a])=>[k,{ready:a.ready,error:a.error,width:a.image.naturalWidth,height:a.image.naturalHeight,tiles:a.rects.length}]))})
 };

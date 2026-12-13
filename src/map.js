@@ -22,6 +22,8 @@
              nên hãy vẽ ảnh đúng tỉ lệ cols:rows (vd lưới 20x12 -> ảnh tỉ lệ 5:3).
              Khi có ảnh, các ô sẽ được ẩn đi — bấm F3 trong game để hiện lưới va chạm chồng lên ảnh.
      tiles : mảng 2 chiều (các hàng nên dài bằng nhau)
+     decor : các vùng nội thất với sprites, facing và sourceFacing (north/east/south/west).
+             Chỉ áp dụng trên ô 8 có sẵn, không đổi va chạm hoặc đường đi.
      exits : [{x, y, to}] — ô cửa (mã 10) ở cột x, hàng y dẫn tới phòng `to`
              (`to` phải là phòng liền kề trong ROOM_DEF.connects). Người chơi sẽ xuất hiện
              cạnh cửa tương ứng khi đi từ phòng đó sang.
@@ -215,3 +217,59 @@ window.TD_MAPS = {
     exits:[{x:10,y:0,to:'D'}, {x:7,y:11,to:'C'}, {x:13,y:11,to:'E'}]
   },
 };
+
+// Furniture fronts face their aisles. Source artwork faces south unless specified.
+const TD_DECOR_LAYOUTS = {
+  A:[
+    {"x":3,"y":5,"w":14,"h":5,"sprites":[0,1,2],"facing":"north"}
+  ],
+  B:[
+    {"x":1,"y":1,"w":18,"h":3,"sprites":[0,2],"facing":"south"},
+    {"x":1,"y":9,"w":18,"h":2,"sprites":[0,2],"facing":"north"}
+  ],
+  C:[
+    {"x":6,"y":2,"w":1,"h":8,"sprites":[0,2],"facing":"west"},
+    {"x":7,"y":2,"w":1,"h":8,"sprites":[0,2],"facing":"east"},
+    {"x":12,"y":2,"w":1,"h":8,"sprites":[2,0],"facing":"west"},
+    {"x":13,"y":2,"w":1,"h":8,"sprites":[2,0],"facing":"east"},
+    {"x":2,"y":4,"w":16,"h":1,"sprites":[3],"facing":"south"},
+    {"x":2,"y":7,"w":16,"h":1,"sprites":[4],"facing":"north"}
+  ],
+  D:[
+    {"x":3,"y":4,"w":13,"h":1,"sprites":[0,2],"facing":"south"},
+    {"x":3,"y":7,"w":13,"h":1,"sprites":[0,2],"facing":"north"}
+  ],
+  E:[
+    {"x":4,"y":1,"w":1,"h":5,"sprites":[4],"facing":"east"},
+    {"x":11,"y":1,"w":1,"h":3,"sprites":[4],"facing":"west"},
+    {"x":11,"y":4,"w":1,"h":1,"sprites":[5],"facing":"south"},
+    {"x":12,"y":4,"w":1,"h":1,"sprites":[4],"facing":"south"},
+    {"x":12,"y":7,"w":1,"h":4,"sprites":[4],"facing":"east"},
+    {"x":15,"y":7,"w":1,"h":4,"sprites":[4],"facing":"west"},
+    {"x":15,"y":4,"w":3,"h":1,"sprites":[7],"facing":"south"},
+    {"x":1,"y":5,"w":1,"h":1,"sprites":[12],"facing":"south"}
+  ],
+  LIB:[
+    {"x":2,"y":3,"w":16,"h":1,"sprites":[0,1,2],"facing":"south"},
+    {"x":2,"y":5,"w":16,"h":1,"sprites":[0,1,2],"facing":"south"},
+    {"x":2,"y":7,"w":16,"h":1,"sprites":[0,1,2],"facing":"north"}
+  ],
+  CANTEEN:[
+    {"x":6,"y":2,"w":8,"h":1,"sprites":[4,5],"facing":"south"},
+    {"x":4,"y":6,"w":12,"h":1,"sprites":[2],"facing":"north"},
+    {"x":4,"y":7,"w":12,"h":1,"sprites":[2],"facing":"south"}
+  ],
+  PARK:[
+    {"x":2,"y":3,"w":14,"h":2,"sprites":[0,1,2,3,5],"facing":"north","sourceFacing":"north"},
+    {"x":2,"y":6,"w":11,"h":1,"sprites":[0,1,2,3,5],"facing":"south","sourceFacing":"north"}
+  ],
+  FIELD:[
+    {"x":9,"y":4,"w":2,"h":1,"sprites":[6,7],"facing":"north"},
+    {"x":9,"y":5,"w":2,"h":1,"sprites":[6,7],"facing":"south"}
+  ],
+  E_ROOFTOP:[
+    {"x":2,"y":2,"w":12,"h":1,"sprites":[0,1],"facing":"north"},
+    {"x":2,"y":3,"w":12,"h":1,"sprites":[2,4],"facing":"south"}
+  ]
+};
+Object.entries(TD_DECOR_LAYOUTS).forEach(([id,decor])=>{window.TD_MAPS[id].decor=decor;});

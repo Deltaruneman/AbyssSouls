@@ -170,6 +170,7 @@ node tools/browser_smoke.cjs --atmosphere-only
 node tools/browser_smoke.cjs --class-picker-only
 node tools/browser_smoke.cjs --performance-only
 node tools/browser_smoke.cjs --p2-only
+node tools/browser_smoke.cjs --direction-only
 node tools/combat_balance.cjs --trials 100
 ```
 
