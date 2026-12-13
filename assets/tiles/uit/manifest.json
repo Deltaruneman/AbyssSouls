@@ -1498,6 +1498,32 @@
           "h": 226
         }
       ]
+    },
+    "SEATING": {
+      "file": "seating-north.png",
+      "label": "Ghế nhìn từ phía sau, hướng bắc",
+      "width": 1774,
+      "height": 887,
+      "sprites": [
+        {
+          "index": 0,
+          "name": "rear view brown auditorium seat facing north",
+          "x": 196,
+          "y": 135,
+          "w": 496,
+          "h": 618
+        },
+        {
+          "index": 1,
+          "name": "rear view brown wooden student chair facing north",
+          "x": 1142,
+          "y": 155,
+          "w": 368,
+          "h": 601
+        }
+      ],
+      "columns": 2,
+      "rows": 1
     }
   }
 }

@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const ROOT='assets/tiles/uit/';
-const FILES={A:'a-auditorium',B:'b-classrooms',C:'c-tech-lab',D:'d-study-room',E:'e-elevators',LIB:'lib-library',CANTEEN:'canteen',PARK:'parking',FIELD:'sports-field',E_ROOFTOP:'e-rooftop',TERRAIN:'terrain'};
+const FILES={A:'a-auditorium',B:'b-classrooms',C:'c-tech-lab',D:'d-study-room',E:'e-elevators',LIB:'lib-library',CANTEEN:'canteen',PARK:'parking',FIELD:'sports-field',E_ROOFTOP:'e-rooftop',TERRAIN:'terrain',SEATING:'seating-north'};
 const THEMES={
  A:{floor:0,decor:[0,1,2],door:10,event:12,accent:'#d59a50'},
  B:{floor:1,decor:[0,2,0],door:4,event:9,accent:'#b0b7b5'},
@@ -22,9 +22,10 @@ function atlas(id){
  const a=atlases[id]={image:new Image(),ready:false,error:false,rects:[]};
  a.image.onload=()=>{
   const meta=window.UIT_TILE_ATLASES&&window.UIT_TILE_ATLASES.areas[id];
-  const cw=a.image.naturalWidth/4,ch=a.image.naturalHeight/4;
+  const columns=meta?.columns||(id==='SEATING'?2:4),rows=meta?.rows||(id==='SEATING'?1:4);
+  const cw=a.image.naturalWidth/columns,ch=a.image.naturalHeight/rows;
   // Build-time bounds avoid pixel readback, including on file:// pages.
-  a.rects=meta?meta.sprites:Array.from({length:16},(_,n)=>({x:(n%4)*cw,y:Math.floor(n/4)*ch,w:cw,h:ch}));
+  a.rects=meta?meta.sprites:Array.from({length:columns*rows},(_,n)=>({x:(n%columns)*cw,y:Math.floor(n/columns)*ch,w:cw,h:ch}));
   a.ready=true;window.dispatchEvent(new Event("room-visual-ready"));
  };
  a.image.onerror=()=>{a.error=true;};
@@ -56,7 +57,7 @@ function decorAt(m,id,x,y){
  const sprites=zone?.sprites||THEMES[id]?.decor||[0];
  const n=sprites[zone?((x-zone.x)+(y-zone.y))%sprites.length:(x+y)%sprites.length];
  const facing=zone?.facing||'south',source=zone?.sourceFacing||'south';
- return {sprite:n,facing,turn:rotation(facing,source)};
+ return {atlas:zone?.atlas||id,sprite:n,facing,turn:rotation(facing,source)};
 }
 function doorFacing(m,x,y){
  if(x===0)return 'east';
@@ -115,7 +116,7 @@ function build(m,id,tp,dpr){
    }else{
     ctx.fillStyle='rgba(8,11,14,.23)';ctx.fillRect(px+tp*.04,py+tp*.10,tp*.92,tp*.86);
     const decor=decorAt(m,id,x,y);
-    sprite(ctx,id,decor.sprite,px+tp*.04,py+tp*.02,tp*.92,tp*.94,decor.turn);
+    sprite(ctx,decor.atlas,decor.sprite,px+tp*.04,py+tp*.02,tp*.92,tp*.94,decor.turn);
    }
   }else if(v===10){
    const facing=doorFacing(m,x,y),turn=rotation(facing);
@@ -151,7 +152,7 @@ function build(m,id,tp,dpr){
 function draw(ctx,m,id,tp,ox,oy){
  if(!THEMES[id])return false;
  const a=atlas(id),t=atlas('TERRAIN');
- if(!a.ready||!t.ready)return false;
+ if(!a.ready||!t.ready||((id==='A'||id==='D')&&!atlas('SEATING').ready))return false;
  const dpr=Math.min(2,window.devicePixelRatio||1);
  let layer=layers.get(id);
  if(!layer||layer.tp!==tp||layer.map!==m||layer.dpr!==dpr){
@@ -161,7 +162,7 @@ function draw(ctx,m,id,tp,ox,oy){
  renderedFrames++;lastRoom=id;return true;
 }
 window.RoomTiles={draw,sprite,decorAt,doorFacing,
- preload:ids=>{atlas('TERRAIN');(ids||Object.keys(THEMES)).forEach(id=>{if(THEMES[id])atlas(id);});},
+ preload:ids=>{atlas('TERRAIN');atlas('SEATING');(ids||Object.keys(THEMES)).forEach(id=>{if(THEMES[id])atlas(id);});},
  status:()=>({renderedFrames,lastRoom,atlases:Object.fromEntries(Object.entries(atlases).map(([k,a])=>[k,{ready:a.ready,error:a.error,width:a.image.naturalWidth,height:a.image.naturalHeight,tiles:a.rects.length}]))})
 };
 atlas('TERRAIN');atlas('A');

@@ -4,7 +4,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
  const saved=await evaluate("localStorage.getItem('uit_savegame_v2')");
  try{
   await evaluate("S.paused=true;S.tiuOn=false;S.guardians={};S.activeEvents={};RoomTiles.preload();");
-  await waitFor("Object.keys(RoomTiles.status().atlases).length===11&&Object.values(RoomTiles.status().atlases).every(a=>a.ready)");
+  await waitFor("Object.keys(RoomTiles.status().atlases).length===12&&Object.values(RoomTiles.status().atlases).every(a=>a.ready)");
   const collision=await evaluate("JSON.stringify(Object.fromEntries(Object.entries(TD_MAPS).map(([id,m])=>[id,{tiles:m.tiles,exits:m.exits}])))");
   for(const id of ['A','C','LIB','CANTEEN','PARK','FIELD','E_ROOFTOP']){
    const room=id==='E_ROOFTOP'?'E':id;

@@ -18,7 +18,7 @@ test('all solid furniture outside the stage and elevators has an explicit valid 
  }
 });
 test('auditorium seats use one upright model while workstations, partitions, shelves and parking rows face their aisles',()=>{
- assert.equal(tiles.decorAt(maps.A,'A',5,7).sprite,1);assert.equal(tiles.decorAt(maps.A,'A',5,7).turn,0);
+ assert.equal(tiles.decorAt(maps.A,'A',5,7).atlas,'SEATING');assert.equal(tiles.decorAt(maps.A,'A',5,7).sprite,0);assert.equal(tiles.decorAt(maps.A,'A',5,7).facing,'north');assert.equal(tiles.decorAt(maps.A,'A',5,7).turn,0);
  assert.equal(tiles.decorAt(maps.C,'C',6,3).facing,'west');
  assert.equal(tiles.decorAt(maps.C,'C',7,3).facing,'east');
  assert.equal(tiles.decorAt(maps.E,'E',12,8).facing,'east');

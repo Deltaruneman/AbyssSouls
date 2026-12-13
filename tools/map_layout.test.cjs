@@ -31,10 +31,11 @@ test('study desks and chairs form matching upright pairs and auditorium seats us
   assert.equal(maps.D.tiles[y][x],8);assert.equal(maps.D.tiles[y+1][x],8);
   for(const [row,sprite]of [[y,0],[y+1,1]]){
    const z=maps.D.decor.find(z=>x>=z.x&&x<z.x+z.w&&row>=z.y&&row<z.y+z.h);
-   assert.deepEqual(Array.from(z.sprites),[sprite]);assert.equal(z.facing,'south');
+   assert.deepEqual(Array.from(z.sprites),[sprite]);assert.equal(z.facing,row===y?'south':'north');
+   if(row!==y){assert.equal(z.atlas,'SEATING');assert.equal(z.sourceFacing,'north');}
   }
  }
- assert.equal(maps.A.decor.length,1);assert.deepEqual(Array.from(maps.A.decor[0].sprites),[1]);assert.equal(maps.A.decor[0].facing,'south');
+ assert.equal(maps.A.decor.length,1);assert.deepEqual(Array.from(maps.A.decor[0].sprites),[0]);assert.equal(maps.A.decor[0].atlas,'SEATING');assert.equal(maps.A.decor[0].facing,'north');assert.equal(maps.A.decor[0].sourceFacing,'north');
 });
 test('both elevators occupy solid footprints at the lower center with an open front aisle',()=>{
  const m=maps.E,f=m.fixtures;assert.equal(f.length,2);
@@ -52,4 +53,11 @@ test('saved player positions inside new furniture or retired gates recover to a 
   ctx.tdIndex(maps[room]);Object.assign(ctx.S,{tdRoom:room,tdX:x,tdY:y});
   ctx.tdEnterRoom(room,null,true);assert(!ctx.tdCollides(maps[room],ctx.TD.x,ctx.TD.y));assert(Math.hypot(ctx.TD.x-x,ctx.TD.y-y)>.5);
  }
+});
+
+test('north-facing chair atlas has genuine alpha and two separate valid crop bounds',()=>{
+ const manifest=JSON.parse(fs.readFileSync(require.resolve('../assets/tiles/uit/manifest.json'),'utf8')),a=manifest.areas.SEATING;
+ const png=fs.readFileSync(require.resolve('../assets/tiles/uit/'+a.file));assert.equal(png[24],8);assert.equal(png[25],6);
+ assert.equal(png.readUInt32BE(16),a.width);assert.equal(png.readUInt32BE(20),a.height);assert.equal(a.columns,2);assert.equal(a.rows,1);assert.equal(a.sprites.length,2);
+ a.sprites.forEach((r,i)=>{assert(r.x>=i*a.width/2&&r.x+r.w<=(i+1)*a.width/2);assert(r.y>=0&&r.y+r.h<=a.height);assert(r.w>0&&r.h>0);});
 });

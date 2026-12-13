@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
   const before=await evaluate(`JSON.parse(JSON.stringify({playerRoom:S.playerRoom,tdRoom:S.tdRoom,tdX:S.tdX,tdY:S.tdY,escapedRooftop:S.escapedRooftop||false,tiuOn:S.tiuOn,guardians:S.guardians,activeEvents:S.activeEvents,gameMinutes:S.gameMinutes}))`);
   await evaluate(`RoomTiles.preload();S.tiuOn=false;S.guardians={};S.activeEvents={};`);
-  await waitFor(`Object.values(RoomTiles.status().atlases).length===11 && Object.values(RoomTiles.status().atlases).every(a=>a.ready && a.tiles===16)`,20000);
+  await waitFor(`Object.keys(RoomTiles.status().atlases).length===12 && Object.entries(RoomTiles.status().atlases).every(([id,a])=>a.ready && a.tiles===(id==='SEATING'?2:16))`,20000);
   const ids=await evaluate(`Object.keys(TD_MAPS)`);
   for(const id of ids){
     const room=id==='E_ROOFTOP'?'E':id;
@@ -20,5 +20,5 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
   }
   await evaluate(`Object.assign(S,${JSON.stringify(before)})`);
   await waitFor(`RoomTiles.status().lastRoom===${JSON.stringify(before.escapedRooftop?'E_ROOFTOP':before.playerRoom)}`);
-  console.log('PASS: all 11 tile atlases loaded; all 10 rooms render and stop keyboard movement at furniture.');
+  console.log('PASS: all 12 tile atlases loaded, including two north-facing seat sprites; all 10 rooms render and stop keyboard movement at furniture.');
 };

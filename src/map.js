@@ -22,7 +22,7 @@
              nên hãy vẽ ảnh đúng tỉ lệ cols:rows (vd lưới 20x12 -> ảnh tỉ lệ 5:3).
              Khi có ảnh, các ô sẽ được ẩn đi — bấm F3 trong game để hiện lưới va chạm chồng lên ảnh.
      tiles : mảng 2 chiều (các hàng nên dài bằng nhau)
-     decor : các vùng nội thất với sprites, facing và sourceFacing (north/east/south/west).
+     decor : các vùng nội thất với sprites, facing, sourceFacing và atlas tùy chọn (north/east/south/west).
              Chỉ áp dụng trên ô 8 có sẵn, không đổi va chạm hoặc đường đi.
      fixtures : cụm nội thất nhiều ô, khớp với ô vật cản (như cặp thang máy).
      exits : [{x, y, to}] — ô cửa (mã 10) ở cột x, hàng y dẫn tới phòng `to`
@@ -230,7 +230,7 @@ const TD_DECOR_LAYOUTS = {
     {"x":2,"y":3,"w":12,"h":1,"sprites":[2,4],"facing":"south"}
   ],
   A:[
-    {"x":3,"y":5,"w":14,"h":5,"sprites":[1],"facing":"south"}
+    {"x":3,"y":5,"w":14,"h":5,"atlas":"SEATING","sprites":[0],"facing":"north","sourceFacing":"north"}
   ],
   B:[
     {"x":1,"y":1,"w":18,"h":3,"sprites":[0,2],"facing":"south"},
@@ -246,9 +246,9 @@ const TD_DECOR_LAYOUTS = {
   ],
   D:[
     {"x":3,"y":4,"w":13,"h":1,"sprites":[0],"facing":"south"},
-    {"x":3,"y":5,"w":13,"h":1,"sprites":[1],"facing":"south"},
+    {"x":3,"y":5,"w":13,"h":1,"atlas":"SEATING","sprites":[1],"facing":"north","sourceFacing":"north"},
     {"x":3,"y":7,"w":13,"h":1,"sprites":[0],"facing":"south"},
-    {"x":3,"y":8,"w":13,"h":1,"sprites":[1],"facing":"south"}
+    {"x":3,"y":8,"w":13,"h":1,"atlas":"SEATING","sprites":[1],"facing":"north","sourceFacing":"north"}
   ],
   E:[
     {"x":4,"y":1,"w":1,"h":5,"sprites":[4],"facing":"east"},
