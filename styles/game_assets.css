@@ -1,0 +1,14 @@
+/* Integer multiples keep the native 16x16 silhouettes sharp. */
+.gameAssetIcon{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;vertical-align:middle;flex-shrink:0;line-height:1;}
+.gameAssetIcon .gameAssetImage{position:absolute;inset:0;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;}
+.gameAssetIcon.asset-ready .gameAssetFallback{visibility:hidden;}
+.gameAssetIcon.large,.gameAssetIcon.large .gameAssetImage{width:48px;height:48px;}
+.gameAssetIcon.hero,.gameAssetIcon.hero .gameAssetImage{width:64px;height:64px;}
+.bagItem .bagItemIcon{width:48px;height:48px;padding:0;background:#16191c;border-color:#6e6251;}
+.shopItem .gameAssetIcon{margin-right:8px;}
+.dcClass{display:flex;align-items:center;gap:4px;}
+.dcClass .gameAssetIcon,.dcClass .gameAssetImage{width:16px;height:16px;}
+.pkBtnIco .gameAssetIcon,.pkBtnIco .gameAssetImage{width:32px;height:32px;}
+.profileIdentity{display:flex;align-items:center;gap:16px;margin-bottom:12px;}
+.profileIdentity h3{margin:0;}.profileIdentity p{margin:6px 0 0;}
+.classReveal{display:flex;align-items:center;gap:16px;margin-bottom:14px;}

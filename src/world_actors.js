@@ -70,6 +70,20 @@
       }
       return null;
     }
+    // Outside the player's room patrols advance on the world clock, as before.
+    // A visible departure still walks to its door; arrivals spawn at the entry.
+    function patrol(s,to,{player,safe=()=>false,onRoomChange=()=>{}}){
+      const a=s.worldActors?.TIU;
+      if(!s.tiuOn||!a||s.tiuChase?.active||a.to||!rooms[a.room]?.connects.includes(to))return false;
+      if(a.room===player.room)return plan(s,'TIU',to);
+      const from=a.room;
+      Object.assign(a,spawn(to,'TIU',from),{moving:false});delete a.gx;delete a.gy;cache.delete(a);
+      s.monsterRoom=to;s.lastSeenRoom=from;s.lastSeenAt=s.gameMinutes;
+      if(to===s.tiuLureRoom)delete s.tiuLureRoom;
+      detect(s,player,safe);
+      onRoomChange('TIU',from,to);
+      return true;
+    }
     function move(a,target,distance){
       let moved=false;
       for(let n=0;n<8&&distance>1e-8;n++){
@@ -92,6 +106,7 @@
         const a=actors[id];if(!a)continue;
         a.moving=false;
         const tiu=id==='TIU',hunting=tiu?!!s.tiuChase?.active&&s.gameMinutes>=s.invulnUntil&&!safe(player.room):s.npcApproach?.id===id;
+        if(tiu&&!hunting&&a.room!==player.room)continue;
         if(!tiu&&s.npcWorld?.battles?.some(b=>b.ids.includes(id)))continue;
         if(hunting&&a.room===player.room){a.to=null;delete a.gx;delete a.gy;}
         else if(hunting&&!a.to){
@@ -126,6 +141,7 @@
             if(tiu){s.monsterRoom=to;s.lastSeenRoom=from;s.lastSeenAt=s.gameMinutes;if(to===s.tiuLureRoom)delete s.tiuLureRoom;}
             else s.npcRoom[id]=to;
             onRoomChange(id,from,to);
+            if(tiu)detect(s,player,safe);
           }else{delete a.gx;delete a.gy;a.idle=1.5+rng()*3;}
         }
       }
@@ -133,13 +149,13 @@
     function detect(s,player,safe=()=>false){
       const a=s.worldActors?.TIU;
       if(s.tiuOn&&a?.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&
-        !s.tiuChase?.active&&s.gameMinutes>=(s.tiuChase?.cooldownUntil||0))s.tiuChase={active:true,rooms:0,cooldownUntil:0};
+        !s.tiuChase?.active)s.tiuChase={active:true,rooms:0,cooldownUntil:0};
     }
     function playerMoved(s){
       if(!s.tiuChase?.active)return false;
       s.tiuChase.rooms++;
       if(s.tiuChase.rooms<2)return false;
-      s.tiuChase.active=false;s.tiuChase.cooldownUntil=s.gameMinutes+5;
+      s.tiuChase.active=false;s.tiuChase.cooldownUntil=0;
       const a=s.worldActors?.TIU;if(a){a.to=null;delete a.gx;delete a.gy;cache.delete(a);}
       return true;
     }
@@ -147,7 +163,7 @@
       const a=s.worldActors?.TIU;
       return !!(s.tiuOn&&s.tiuChase?.active&&a&&a.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&Math.hypot(a.x-player.x,a.y-player.y)<.7);
     }
-    return {ensure,plan,update,touching,path,roomStep,detect,playerMoved};
+    return {ensure,plan,patrol,update,touching,path,roomStep,detect,playerMoved};
   }
   root.WorldActors={create};
   if(typeof module!=='undefined')module.exports=root.WorldActors;

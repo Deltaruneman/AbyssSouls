@@ -3,7 +3,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   const fs=require('node:fs'),path=require('node:path');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
-  await evaluate(`localStorage.setItem('tiu_tut_done',JSON.stringify({basic:true,survival:true,battle:true,talent:true,events:true,social:true,gear:true,story:true}))`);
+  await evaluate(`localStorage.setItem('tiu_tut_done',JSON.stringify({basic:true,survival:true,battle:true,growth:true,events:true,social:true,gear:true,story:true}))`);
   await waitFor(`document.body.classList.contains('touch-ui')`);
   async function tap(selector){
     const p=await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el||el.disabled)throw Error('Missing/disabled tap target '+${JSON.stringify(selector)});el.scrollIntoView({block:'nearest',inline:'nearest'});const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);if(!hit||!el.contains(hit))throw Error('Covered tap target '+${JSON.stringify(selector)}+' by '+hit?.outerHTML.slice(0,200));return {x,y};})()`);
@@ -37,6 +37,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
     await tap('#mgFooter button');
   }
   await tap('#mgFooter button');await dialogue();await waitFor('TiuGame.canExplore()');
+  assert(await evaluate(`!document.querySelector('#talentBtn,[data-mobile-action="talent"]') && document.querySelectorAll('#mobileShortcuts button').length===4`));
   await evaluate(`S.tiuOn=false;S.guardians={};S.activeEvents={}`);await layout('portrait');
   const base=await evaluate(`JSON.parse(localStorage.getItem('uit_savegame_v2'))`);
   async function load(data){
@@ -69,9 +70,8 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   const rotated=await evaluate('S.tdX');await sleep(120);assert.equal(await evaluate('S.tdX'),rotated,'Rotation kept joystick held');
   await layout('landscape');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await sleep(100);
-  for(const [action,title] of [['bag','TÚI ĐỒ'],['talent','TÀI NĂNG'],['journal','NHẬT KÝ']]){
+  for(const [action,title] of [['bag','TÚI ĐỒ'],['journal','NHẬT KÝ']]){
     await shortcut(action);assert(await evaluate(`document.querySelector('#mgTitle').textContent.includes(${JSON.stringify(title)})`));
-    if(action==='talent')assert(await evaluate(`getComputedStyle(document.querySelector('.tnDesc')).display!=='none'`));
     await closeModal();
   }
   await tap('#mapToggleBtn');assert(await evaluate(`document.querySelector('#miniMapWrap').classList.contains('panel-open')`));await tap('#miniMapWrap .mobilePanelClose');

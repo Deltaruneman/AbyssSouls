@@ -60,7 +60,7 @@
 
     // ---- Thể lực khi di chuyển giữa các khu vực ----
     STAMINA_MAX: 100,
-    STAMINA_MOVE_COST: 20,               // mỗi lần đổi khu vực (5 lần thì cạn)
+    STAMINA_MOVE_COST: 10,               // mỗi lần đổi khu vực (10 lần thì cạn, chưa tính hồi)
     STAMINA_REGEN_PER_MIN: 0.4,          // hồi dần theo phút game (24/giờ)
     STAMINA_REST_GAIN: 50,               // "Nghỉ ngơi 1 giờ" ở Căn tin
     AMBUSH_REARM: 40,                    // (cũ) không còn dùng
@@ -117,58 +117,7 @@
     // Ultimate
     lastStopper: "slash", perfectKill: "slash", thunder: "thunder", bitterMedicine: "poison", voidSummon: "void"
   };
-  /* ------------------------- TÀI NĂNG (Talent) -------------------------
-     Điểm tài năng: 1 điểm ở Lv1, +1 mỗi 2 cấp (Lv3/5/7) và +1 cho mỗi nhiệm vụ đồng đội (tối đa 8 điểm cho 9 tài năng). Mỗi tài năng tốn 1 điểm.
-     3 nhánh x 3 bậc; bậc sau cần bậc trước cùng nhánh. Chỉ có 5 điểm cho 9 tài năng -> phải chọn build. */
-  const TALENT_BRANCHES = {
-    atk: { name: "CÔNG KÍCH", icon: "⚔️", desc: "Chí mạng và khai thác yếu điểm" },
-    def: { name: "BỀN BỈ",    icon: "🛡️", desc: "Trụ lâu, phòng thủ hiệu quả" },
-    sp:  { name: "THỂ LỰC",  icon: "🔷", desc: "Dùng skill dày hơn, nhịp độ nhanh" }
-  };
-  const TALENTS = {
-    atk1: { branch: "atk", tier: 1, name: "Mắt Cáo",   icon: "🦅", short: "+10% chí mạng",                 desc: "+10% tỉ lệ chí mạng." },
-    atk2: { branch: "atk", tier: 2, name: "Đột Phá",   icon: "💥", short: "Yếu điểm ×1.45",                desc: "Đánh trúng YẾU ĐIỂM: sát thương ×1.45 (thay vì ×1.3)." },
-    atk3: { branch: "atk", tier: 3, name: "Sát Ý",     icon: "🩸", short: "Chí mạng ×2, Ult +30%",         desc: "Chí mạng gây ×2.0 sát thương và Ultimate mạnh thêm 30%." },
-    def1: { branch: "def", tier: 1, name: "Da Trâu",   icon: "🐂", short: "+15% HP",                       desc: "+15% HP tối đa." },
-    def2: { branch: "def", tier: 2, name: "Gồng Mình", icon: "🧱", short: "Thủ giảm 65%",                  desc: "Phòng thủ giảm 65% sát thương (đỡ Ultimate giảm 80%), +10 Nộ thêm khi bị đánh." },
-    def3: { branch: "def", tier: 3, name: "Bất Khuất", icon: "🔥", short: "1 lần trụ 1 HP / trận",         desc: "Mỗi trận 1 lần: đòn chí tử chỉ để lại 1 HP." },
-    sp1:  { branch: "sp",  tier: 1, name: "Điềm Tĩnh", icon: "🧘", short: "+TL đầu trận & mỗi lượt",       desc: "+15 Thể Lực đầu trận, hồi thêm +3 Thể Lực mỗi lượt." },
-    sp2:  { branch: "sp",  tier: 2, name: "Tiết Kiệm", icon: "💧", short: "Skill rẻ hơn 25%",              desc: "Skill tốn ít hơn 25% Thể Lực." },
-    sp3:  { branch: "sp",  tier: 3, name: "Dồn Nộ",    icon: "⚡", short: "Skill +15 Nộ, hồi chiêu −1",    desc: "Dùng skill: +15 Nộ thêm và hồi chiêu ngắn hơn 1 lượt." }
-  };
-
   function ultAwakened(f) { return !!(f && !f.tiu && f.level >= CFG.ULT_AWAKEN_LEVEL); }
-  function hasTalent(f, id) { return !!(f && !f.tiu && f.talents && f.talents[id]); }
-  function talentSpent(f) { return Object.keys(f.talents || {}).length; }
-  function talentEarned(f) { return 1 + Math.floor((f.level - 1) / 2) + (f.bonusPoints || 0); }   // Lv1:1, Lv3:2, Lv5:3, Lv7:4 (+ nhiệm vụ)
-  function talentPoints(f) { return f && f.isPlayer ? Math.max(0, talentEarned(f) - talentSpent(f)) : 0; }
-  function canTakeTalent(f, id) {
-    const t = TALENTS[id]; if (!t || !f.isPlayer || hasTalent(f, id)) return false;
-    if (talentPoints(f) < 1) return false;
-    if (t.tier > 1 && !hasTalent(f, t.branch + (t.tier - 1))) return false;
-    return true;
-  }
-  function takeTalent(f, id) {
-    if (!canTakeTalent(f, id)) return false;
-    f.talents = f.talents || {}; f.talents[id] = true;
-    syncMaxHp(f); return true;
-  }
-  const NPC_BUILDS = {
-    fighter:  ["def1", "def2", "atk1", "def3", "atk2", "atk3"],
-    assassin: ["atk1", "atk2", "atk3", "sp1", "sp2", "def1"],
-    mage:     ["sp1", "atk1", "sp2", "atk2", "atk3", "def1"],
-    healer:   ["def1", "sp1", "sp2", "def2", "sp3", "def3"],
-    summoner: ["sp1", "def1", "sp2", "atk1", "def2", "atk2"]
-  };
-  /* NPC / quái tự học tài năng theo class. extra = điểm cộng thêm (đêm càng muộn NPC càng "tinh"). */
-  function autoTalents(f, extra) {
-    if (!f || f.isPlayer || f.tiu || f.minion) return;
-    const n = 1 + Math.floor((f.level - 1) / 2) + (extra || 0), list = NPC_BUILDS[f.classId] || NPC_BUILDS.fighter;
-    f.talents = {};
-    list.slice(0, Math.max(0, n)).forEach(function (id) { f.talents[id] = true; });
-    const st = getStats(f), r = f.maxHp > 0 ? f.hp / f.maxHp : 1;
-    f.maxHp = st.hp; f.hp = Math.max(1, Math.round(f.maxHp * r));
-  }
   /* Đặt level tuyệt đối (cho phép GIẢM) — dùng khi random cấp đối thủ mỗi lần chạm trán */
   function forceLevel(f, lv) {
     lv = Math.max(1, Math.min(CFG.MAX_LEVEL, lv));
@@ -176,7 +125,6 @@
     f.level = lv; f.exp = CFG.EXP_TABLE[lv];
     f.maxHp = getStats(f).hp; f.hp = Math.max(1, Math.round(f.maxHp * ratio));
   }
-  function resetTalents(f) { f.talents = {}; syncMaxHp(f); }
   function syncMaxHp(f) {
     const st = getStats(f), old = f.maxHp || st.hp;
     f.maxHp = st.hp;
@@ -223,11 +171,11 @@
 
     assassin: {
       id: "assassin", name: "Sát Thủ", icon: "🗡️",
-      base: { hp: 60, atk: 70, def: 10, spd: 60 },
+      base: { hp: 60, atk: 60, def: 10, spd: 70 },
       skills: [
         { id: "nimble", lvl: 1, name: "Trace on ", target: "self",
-          desc: "Tăng 40 ATK trong 2 turn.",
-          effects: [{ type: "buff", stat: "atk", amount: 40, turns: 2 }] },
+          desc: "Tăng 10 ATK trong 2 turn.",
+          effects: [{ type: "buff", stat: "atk", amount: 10, turns: 2 }] },
         { id: "finisher", lvl: 3, name: "Xạ Sát Bách Thủ", target: "single",
           desc: "Gây sát thương lớn lên 1 kẻ địch.",
           effects: [{ type: "damage", power: 1.3 }] },
@@ -274,8 +222,8 @@
       id: "healer", name: "Dược Sư", icon: "🧪",
       base: { hp: 120, atk: 20, def: 50, spd: 30 },
       skills: [
-        { id: "poison", lvl: 1, name: "Độc dược", target: "single",
-          desc: "Gây độc (DoT), cộng dồn tối đa 3 stack.",
+        { id: "poison", lvl: 1, name: "Độc dược", target: "aoe",
+          desc: "Gây độc (DoT) lên toàn bộ kẻ địch, cộng dồn tối đa 3 stack trên mỗi mục tiêu.",
           effects: [{ type: "poisonStack", amount: 1, max: 3, dotPower: 0.5 }] },
         { id: "blessing", lvl: 3, name: "Phước lành dược sư", target: "self",
           desc: "Hồi 25% HP tối đa.",
@@ -480,7 +428,7 @@
     let mult = 1;
     CFG.GROWTH_LEVELS.forEach(function (lv) { if (f.level >= lv) mult += CFG.GROWTH_PCT; });
     return {
-      hp: Math.round(b.hp * mult * (hasTalent(f, "def1") ? 1.15 : 1)) + equipBonus(f, "hp"), atk: Math.round(b.atk * mult) + equipBonus(f, "atk"),
+      hp: Math.round(b.hp * mult) + equipBonus(f, "hp"), atk: Math.round(b.atk * mult) + equipBonus(f, "atk"),
       def: Math.round(b.def * mult) + equipBonus(f, "def"), spd: Math.round(b.spd * mult) + equipBonus(f, "spd")
     };
   }
@@ -491,7 +439,7 @@
       legacyKey: o.legacyKey || null, classId: o.classId, homeRoom: o.homeRoom || null,
       level: 1, exp: 0, hp: 0, maxHp: 0, rage: 0, pieces: [], laPeace: 0, spellBreaker: false,
       drl: CFG.START_DRL, trust: 0, inParty: false, alive: true,
-      items: {}, components: {}, statuses: [], talents:{}, equip:{}, dialogueTrustStages:{}
+      items: {}, components: {}, statuses: [], equip:{}, dialogueTrustStages:{}
     };
     f.maxHp = getStats(f).hp;
     f.hp = f.maxHp;
@@ -676,9 +624,8 @@
                             : { hp: hp, atk: Math.round(k.atk + k.atkLv * lv), def: Math.round(k.def + k.defLv * lv), spd: k.spd },
       rewardDrl: minion ? 0 : k.drl + Math.floor(lv / 3), drops: minion ? {} : k.drops
     };
-    return mobFinish(m0);
+    return m0;
   }
-  function mobFinish(m) { if (!m.minion) autoTalents(m, 0); return m; }
   function makeMobGroup(kind, lv) { return [makeMob(kind, lv, false), makeMob(kind, lv, true), makeMob(kind, lv, true)]; }
   function addTainted(f, n) { f.taintedDrl = (f.taintedDrl || 0) + n; f.taintedEver = true; return f.taintedDrl; }
   function tiuPenalty(f, amount) {
@@ -911,12 +858,18 @@
     if (state) Object.keys(state.fighters).forEach(function (id) {   // tương thích save cũ (chỉ có bộ đếm laPeace)
       const f = state.fighters[id];
       f.name=String(f.name||DEFAULT_PLAYER_NAME).replace(/[<>&]/g, "").slice(0,80);
-      if (!f.talents) f.talents = {};
-      Object.keys(f.talents).forEach(function (k) { if (!TALENTS[k]) delete f.talents[k]; });
+      // Discard retired progression fields, including HP bonuses in old saves.
+      const legacyTalents = Object.hasOwn(f, 'talents') || Object.hasOwn(f, 'bonusPoints');
+      delete f.talents; delete f.bonusPoints;
       if (!f.equip) f.equip = {};
       if(!f.dialogueTrustStages)f.dialogueTrustStages=f.trustRewards?.understanding?{'2':true}:{};
       if (!f.pieces) { f.pieces = []; for (let i = 0; i < (f.laPeace || 0) && i < LAPEACE_ORDER.length; i++) f.pieces.push(LAPEACE_ORDER[i]); }
       syncPieces(f);
+      if (legacyTalents) {
+        const ratio = f.maxHp > 0 ? f.hp / f.maxHp : 1;
+        f.maxHp = getStats(f).hp;
+        f.hp = Math.min(f.maxHp, Math.max(f.hp > 0 ? 1 : 0, Math.round(f.maxHp * ratio)));
+      }
     });
     return state;
   };
@@ -933,7 +886,7 @@
     addRage: addRage, rageOnAttack: rageOnAttack, rageOnSkill: rageOnSkill, canUseUltimate: canUseUltimate,
     heal: heal, healPct: healPct, regen: regen, healAll: healAll,
     expToNext: expToNext, expForWin: expForWin, addExp: addExp,
-    resolveDuel: resolveDuel, setLevel: setLevel, scaleOpponents: scaleOpponents, tiuPenalty: tiuPenalty, makeTiu: makeTiu, TIU_VARIANTS: TIU_VARIANTS, makeMob: makeMob, makeMobGroup: makeMobGroup, MOB_KINDS: MOB_KINDS, EQUIPMENT: EQUIPMENT, EQUIP_SLOTS: EQUIP_SLOTS, equipBonus: equipBonus, canCraftEquip: canCraftEquip, craftEquip: craftEquip, TALENTS: TALENTS, TALENT_BRANCHES: TALENT_BRANCHES, autoTalents: autoTalents, forceLevel: forceLevel, talentEarned: talentEarned, ultAwakened: ultAwakened, hasTalent: hasTalent, talentPoints: talentPoints, canTakeTalent: canTakeTalent, takeTalent: takeTalent, resetTalents: resetTalents, ELEMENTS: ELEMENTS, SKILL_ELEMENT: SKILL_ELEMENT, affinityOf: affinityOf, basicElement: basicElement, elementLabel: elementLabel, addTainted: addTainted, aliveFighters: aliveFighters,
+    resolveDuel: resolveDuel, setLevel: setLevel, scaleOpponents: scaleOpponents, tiuPenalty: tiuPenalty, makeTiu: makeTiu, TIU_VARIANTS: TIU_VARIANTS, makeMob: makeMob, makeMobGroup: makeMobGroup, MOB_KINDS: MOB_KINDS, EQUIPMENT: EQUIPMENT, EQUIP_SLOTS: EQUIP_SLOTS, equipBonus: equipBonus, canCraftEquip: canCraftEquip, craftEquip: craftEquip, forceLevel: forceLevel, ultAwakened: ultAwakened, ELEMENTS: ELEMENTS, SKILL_ELEMENT: SKILL_ELEMENT, affinityOf: affinityOf, basicElement: basicElement, elementLabel: elementLabel, addTainted: addTainted, aliveFighters: aliveFighters,
     rankAscending: rankAscending, eliminateLowest: eliminateLowest,
     addLaPeace: addLaPeace, hasPiece: hasPiece, pieceOwner: pieceOwner, unownedPieces: unownedPieces,
     transferPieces: transferPieces, giveToRandomOpponent: giveToRandomOpponent, syncPieces: syncPieces,

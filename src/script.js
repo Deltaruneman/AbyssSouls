@@ -68,6 +68,9 @@ Object.keys(NPC_META).forEach(k=>iconImg(NPC_META[k].icon));   // tải trước
 function iconTag(meta, cls){
   return meta && meta.icon ? '<img class="'+(cls||'npcImg')+'" src="'+meta.icon+'" alt="" draggable="false" onerror="this.remove()">' : '';
 }
+function gameIcon(kind,id,fallback,size){
+  return window.GameAssets ? window.GameAssets.html(kind,id,fallback,size) : fallback;
+}
 
 let _storedVol = 80;
 try{
@@ -854,7 +857,6 @@ function tiuTraceText(){
   return ROOM_DEF[S.lastSeenRoom].name+' · '+(age===null?'thời điểm chưa rõ':age===0?'vừa thấy':age+' phút trước');
 }
 function refreshHud(){
-  updateTalentBadge();
   ['blackout','midterm','fog','bloodmoon'].forEach(m=>document.body.classList.toggle('mod-'+m, !!S && S.mod===m && S.running));
   if(!S) return;
   const me = RPG.player();
@@ -1017,7 +1019,7 @@ function refreshActionPane(){
   const me = RPG.player();
   const comp = Object.keys(RPG.COMPONENTS).map(k=>RPG.COMPONENTS[k].name+' '+(me.components[k]||0)).join(' / ');
   const party = RPG.partyAllies().map(f=>f.name).join(', ') || '—';
-  $('invRow').innerHTML = `<div class="itemChip">Class: <b>${RPG.CLASSES[me.classId].icon} ${RPG.CLASSES[me.classId].name} Lv${me.level}</b></div>
+  $('invRow').innerHTML = `<div class="itemChip">Class: <b>${gameIcon('class',me.classId,RPG.CLASSES[me.classId].icon)} ${RPG.CLASSES[me.classId].name} Lv${me.level}</b></div>
     <div class="itemChip">Đội hình: <b>${party}</b></div>
     <div class="itemChip">Linh kiện: <b>${comp}</b></div>
     <div class="itemChip">💠 La Peace: <b>${me.laPeace||0}/${RPG.CFG.LAPEACE_NEEDED}</b>${pieceNamesHtml(me)}</div>
@@ -1144,15 +1146,15 @@ function openCraftBench(){
     const rows = Object.keys(RPG.RECIPES).map(id=>{
       const it = RPG.ITEMS[id], r = RPG.RECIPES[id];
       const need = Object.keys(r).map(c=>RPG.COMPONENTS[c].name+' x'+r[c]).join(', ');
-      return `<div class="shopItem"><span>${it.icon} ${it.name} <span style="font-size:11px;color:var(--text-dim);">(cần ${need})</span><br><span style="font-size:11px;color:var(--text-dim);">${it.desc}</span></span><button class="btn primary" data-craft="${id}" ${RPG.canCraft(me,id)?'':'disabled'}>${RPG.canCraft(me,id)?'Chế tạo':'Thiếu'}</button></div>`;
+      return `<div class="shopItem"><span>${gameIcon('item',id,it.icon)} ${it.name} <span style="font-size:11px;color:var(--text-dim);">(cần ${need})</span><br><span style="font-size:11px;color:var(--text-dim);">${it.desc}</span></span><button class="btn primary" data-craft="${id}" ${RPG.canCraft(me,id)?'':'disabled'}>${RPG.canCraft(me,id)?'Chế tạo':'Thiếu'}</button></div>`;
     }).join('');
     const eqRows = Object.keys(RPG.EQUIPMENT).filter(id=>RPG.EQUIPMENT[id].recipe).map(id=>{
       const e = RPG.EQUIPMENT[id], need = Object.keys(e.recipe).map(k=>RPG.COMPONENTS[k].name+' x'+e.recipe[k]).join(', ');
       const bn = [e.bonus.atk?'+'+e.bonus.atk+' ATK':'', e.bonus.def?'+'+e.bonus.def+' DEF':'', e.bonus.hp?'+'+e.bonus.hp+' HP':'', e.bonus.spd?'+'+e.bonus.spd+' SPD':'', e.bonus.crit?'+'+Math.round(e.bonus.crit*100)+'% chí mạng':'', e.bonus.sp?'+'+e.bonus.sp+' TL/lượt':''].filter(Boolean).join(', ');
       const worn = me.equip && me.equip[e.slot]===id, can = RPG.canCraftEquip(me,id);
-      return `<div class="shopItem ${worn?'talentOn':''}"><span>${e.icon} ${e.name} <span style="font-size:11px;color:var(--text-dim);">[${RPG.EQUIP_SLOTS[e.slot].name}]</span><br><span style="font-size:11px;color:var(--text-dim);">${bn} · cần ${need}</span></span>${worn?'<span style="color:var(--amber);">✓ Đang mang</span>':`<button class="btn primary" data-craftequip="${id}" ${can?'':'disabled'}>${can?'Chế tạo & mang':'Thiếu'}</button>`}</div>`;
+      return `<div class="shopItem ${worn?'menuSelected':''}"><span>${e.icon} ${e.name} <span style="font-size:11px;color:var(--text-dim);">[${RPG.EQUIP_SLOTS[e.slot].name}]</span><br><span style="font-size:11px;color:var(--text-dim);">${bn} · cần ${need}</span></span>${worn?'<span style="color:var(--amber);">✓ Đang mang</span>':`<button class="btn primary" data-craftequip="${id}" ${can?'':'disabled'}>${can?'Chế tạo & mang':'Thiếu'}</button>`}</div>`;
     }).join('');
-    showModal('🛠 BÀN CHẾ TẠO', `<section class="menuResources"><h2>Linh kiện hiện có</h2>${compLine}</section>${rows}<div class="talentBranch">🧰 TRANG BỊ (tự mang vào ô, thay món cũ)</div>${eqRows}`, [{label:'Đóng', onClick:()=>closeModal()}]);
+    showModal('🛠 BÀN CHẾ TẠO', `<section class="menuResources"><h2>Linh kiện hiện có</h2>${compLine}</section>${rows}<div class="menuSectionTitle">🧰 TRANG BỊ (tự mang vào ô, thay món cũ)</div>${eqRows}`, [{label:'Đóng', onClick:()=>closeModal()}]);
     document.querySelectorAll('#mgBody [data-craftequip]').forEach(b=>{
       b.onclick = ()=>{
         const id = b.getAttribute('data-craftequip');
@@ -1195,14 +1197,14 @@ function openShop(){
   function render(){
     const rows = SHOP_ITEMS.map(id=>{
       const it = RPG.ITEMS[id];
-      return `<div class="shopItem"><span>${it.icon} ${it.name} — ${it.price} ĐRL<br><span style="font-size:11px;color:var(--text-dim);">${it.desc} (đang có ${RPG.countItem(me,id)})</span></span><button class="btn primary" data-buy="${id}" ${me.drl>it.price?'':'disabled'}>Mua</button></div>`;
+      return `<div class="shopItem"><span>${gameIcon('item',id,it.icon)} ${it.name} — ${it.price} ĐRL<br><span style="font-size:11px;color:var(--text-dim);">${it.desc} (đang có ${RPG.countItem(me,id)})</span></span><button class="btn primary" data-buy="${id}" ${me.drl>it.price?'':'disabled'}>Mua</button></div>`;
     }).join('');
     // Vật phẩm đặc biệt: CHỈ hiện khi người chơi từng có ĐRL vấy bẩn (đã hạ The TIU)
     let special = '';
     if(me.taintedEver){
       special = `<p style="font-size:12px;color:#b46cff;margin-top:12px;">🖤 ĐRL VẤY BẨN: <b>${me.taintedDrl||0}</b> — chỉ đổi được vật phẩm đặc biệt dưới đây.</p>` + SPECIAL_ITEMS.map(id=>{
         const it = RPG.ITEMS[id];
-        return `<div class="shopItem"><span>${it.icon} ${it.name} — ${it.taintedPrice} 🖤<br><span style="font-size:11px;color:var(--text-dim);">${it.desc} (đang có ${RPG.countItem(me,id)})</span></span><button class="btn primary" data-buytaint="${id}" ${(me.taintedDrl||0)>=it.taintedPrice?'':'disabled'}>Đổi</button></div>`;
+        return `<div class="shopItem"><span>${gameIcon('item',id,it.icon)} ${it.name} — ${it.taintedPrice} 🖤<br><span style="font-size:11px;color:var(--text-dim);">${it.desc} (đang có ${RPG.countItem(me,id)})</span></span><button class="btn primary" data-buytaint="${id}" ${(me.taintedDrl||0)>=it.taintedPrice?'':'disabled'}>Đổi</button></div>`;
       }).join('');
     }
     const safeNow = isRoomSafe(S.playerRoom);
@@ -1245,7 +1247,7 @@ function refreshBagBadge(){
   if(el && S) el.textContent = bagTotalCount();
 }
 /* ============== NHIỆM VỤ RIÊNG CỦA ĐỒNG ĐỘI ==============
-   Mỗi NPC có 1 chuỗi nhiệm vụ (cần Tin tưởng >= 2). Hoàn thành: +1 điểm Tài Năng, quà, và thành "Gắn bó"
+   Mỗi NPC có 1 chuỗi nhiệm vụ (cần Tin tưởng >= 2). Hoàn thành: quà, và thành "Gắn bó"
    (không phản bội ở Chapter 2, không bỏ đội vì thiếu ĐRL, mở kết thúc tốt). */
 const QUEST_TRUST = 2;   // chỉ nhận nhiệm vụ riêng khi đạt 2 điểm Tin tưởng trở lên
 const QUESTS = {
@@ -1299,7 +1301,7 @@ function openQuestModal(f){
     return;
   }
   if(!st){
-    showModal('📜 '+q.title, `<p style="font-size:13px;"><b>${f.name}</b> nhờ bạn một việc riêng.</p><p style="font-size:12px;color:var(--text-dim);">${q.steps.length} bước · thưởng: +1 điểm Tài Năng, vật phẩm, và <b>Gắn bó</b> (họ sẽ không phản bội bạn).</p>`,
+    showModal('📜 '+q.title, `<p style="font-size:13px;"><b>${f.name}</b> nhờ bạn một việc riêng.</p><p style="font-size:12px;color:var(--text-dim);">${q.steps.length} bước · thưởng: vật phẩm, và <b>Gắn bó</b> (họ sẽ không phản bội bạn).</p>`,
       [{ label:'Nhận nhiệm vụ', primary:true, onClick:()=>{ me.quests[f.id] = { step:0 }; addLog('📜 Nhận nhiệm vụ: '+q.title+' ('+f.name+').', 'good'); openQuestModal(f); } },
        { label:'Để sau', onClick:()=>closeModal() }]);
     return;
@@ -1311,9 +1313,9 @@ function openQuestModal(f){
         if(step.type==='item') Object.keys(step.need).forEach(k=>RPG.removeItem(me, k, step.need[k]));
         st.step++;
         if(st.step >= q.steps.length){
-          me.bonds[f.id] = true; me.bonusPoints = (me.bonusPoints||0) + 1;
+          me.bonds[f.id] = true;
           Object.keys(q.gift.items||{}).forEach(k=>RPG.addItem(me, k, q.gift.items[k]));
-          addLog('🤝 Hoàn thành "'+q.title+'"! '+f.name+' đã Gắn bó với bạn. +1 điểm Tài Năng.', 'good');
+          addLog('🤝 Hoàn thành "'+q.title+'"! '+f.name+' đã Gắn bó với bạn.', 'good');
           closeModal(true);
           playDLG([{spk:f.name, text:'Cảm ơn cậu, '+me.name+'. Tôi sẽ nhớ chuyện này. Dù ở Chapter nào, tôi cũng không quên.'}], ()=>{ markActionDirty(); refreshAll(); });
         } else { addLog('📜 Hoàn thành bước '+st.step+' của "'+q.title+'".', 'good'); markActionDirty(); refreshAll(); openQuestModal(f); }
@@ -1326,7 +1328,7 @@ function openQuestLog(){
     const f = RPG.get(n.id), q = QUESTS[n.id];
     if(!f || !q) return '';
     if(!f.alive) return `<div class="shopItem" style="opacity:.5;"><span>${f.name}: đã bị loại</span></div>`;
-    if(me.bonds[n.id]) return `<div class="shopItem talentOn"><span>🤝 <b>${f.name}</b> — ${q.title}<br><span style="font-size:11px;color:var(--text-dim);">Hoàn thành · Gắn bó</span></span></div>`;
+    if(me.bonds[n.id]) return `<div class="shopItem menuSelected"><span>🤝 <b>${f.name}</b> — ${q.title}<br><span style="font-size:11px;color:var(--text-dim);">Hoàn thành · Gắn bó</span></span></div>`;
     const st = me.quests[n.id];
     if(!st) return `<div class="shopItem"><span>❔ <b>${f.name}</b> — ${q.title}<br><span style="font-size:11px;color:var(--text-dim);">${f.trust>=QUEST_TRUST?'Nói chuyện với họ để nhận nhiệm vụ.':'Cần Tin tưởng '+QUEST_TRUST+'/'+RPG.CFG.TRUST_MAX+' (hiện '+f.trust+') — lắng nghe và giữ cam kết trong trận.'}</span></span></div>`;
     const step = q.steps[st.step];
@@ -1336,44 +1338,6 @@ function openQuestLog(){
   const overview=nightBriefDetails()+'<div class="journalOverview"><span class="storyEyebrow">CHƯƠNG '+S.chapter+' · '+nightName(S.chapter,S.night)+'</span><h3>'+(S.chapter===1?'Sống sót. Tìm đồng minh. Tìm sự thật.':'Quyết định cách đối đầu với The TIU.')+'</h3><p>Nói chuyện với những người còn ở lại, hoàn thành nhiệm vụ riêng và khám phá La Peace. Các mối quan hệ và lựa chọn của bạn sẽ mở những hướng kết thúc khác nhau.</p></div>';
   showModal('📖 NHẬT KÝ HÀNH TRÌNH', overview+npcActivityHtml()+rows+'<h3>Lời thoại đã nghe</h3>'+(history||'<p>Chưa ghi nhận lời thoại.</p>')+`<p style="font-size:11px;color:var(--text-dim);margin-top:8px;">Nói chuyện với NPC để nhận / nộp nhiệm vụ. Mini-boss xuất hiện ở các phòng được báo trong Mục tiêu đêm.</p>`, [{label:'Đóng', onClick:()=>closeModal()}]);
 }
-
-/* ============== TÀI NĂNG ============== */
-function updateTalentBadge(){
-  const me = RPG.player(), b = $('talentBadge'), btn = $('talentBtn');
-  if(!me || !b || !btn) return;
-  const p = RPG.talentPoints(me);
-  b.textContent = p>0 ? '+'+p : '';
-  btn.classList.toggle('has-points', p>0);
-}
-function openTalentModal(){
-  const me = RPG.player();
-  if(!me) return;
-  const pts = RPG.talentPoints(me);
-  const node = (id)=>{
-    const tl = RPG.TALENTS[id], on = RPG.hasTalent(me, id), can = RPG.canTakeTalent(me, id);
-    const st = on ? 'on' : (can ? 'can' : 'lock');
-    return `<button class="talentNode ${st}" data-talent="${id}" ${can?'':'disabled'} title="${tl.desc}"><span class="tnIcon">${tl.icon}</span><span class="tnName">${tl.name}${on?' ✓':''}</span><span class="tnShort">${tl.short}</span><span class="tnDesc">${tl.desc}</span></button>`;
-  };
-  const cols = Object.keys(RPG.TALENT_BRANCHES).map(bk=>{
-    const br = RPG.TALENT_BRANCHES[bk];
-    return `<div class="talentCol"><div class="talentHead">${br.icon} ${br.name}</div>${[1,2,3].map(t=>node(bk+t)).join('')}</div>`;
-  }).join('');
-  showModal('⭐ TÀI NĂNG', `<p class="talentPts">Điểm còn lại: <b>${pts}</b> <span>· +1 mỗi 2 cấp và mỗi nhiệm vụ đồng đội · học từ trên xuống</span></p><div class="talentGrid">${cols}</div>`, [
-    { label:'📜 Nhiệm vụ', onClick:()=>openQuestLog() },
-    { label:'Tẩy điểm', onClick:()=>{ RPG.resetTalents(me); addLog('⭐ Bạn đã tẩy toàn bộ tài năng, có thể chọn lại.', ''); refreshAll(); openTalentModal(); } },
-    { label:'Đóng', primary:true, onClick:()=>closeModal() }
-  ]);
-  document.querySelectorAll('#mgBody [data-talent]').forEach(b=>{
-    b.onclick = ()=>{
-      const id = b.getAttribute('data-talent');
-      if(RPG.takeTalent(me, id)){
-        addLog('⭐ Bạn học tài năng "'+RPG.TALENTS[id].name+'".', 'good');
-        markActionDirty(); refreshAll(); openTalentModal();
-      }
-    };
-  });
-}
-(function initTalentBtn(){ const b = document.getElementById('talentBtn'); if(b) b.onclick = openTalentModal; })();
 
 function isBagOpen(){ return $('mgModal') && !$('mgModal').classList.contains('hidden') && $('mgTitle').textContent.indexOf('TÚI ĐỒ')>=0; }
 function closeBagModal(){ closeModal(); }
@@ -1434,7 +1398,7 @@ function openBagModal(){
     const it = RPG.ITEMS[id];
     const mapUse = it.usable.indexOf('map')>=0 && BAG_MAP_USE[id] && id!=='antidote';
     const fullHp = (id==='bimbim' || id==='tainted_bimbim') && me.hp>=me.maxHp;
-    return `<article class="bagItem"><div class="bagItemIcon" aria-hidden="true">${it.icon}</div><div class="bagItemInfo"><div class="bagItemHeading"><h3>${it.name}</h3><b class="bagQuantity">×${me.items[id]}</b></div><p>${it.desc}</p><span class="bagUseHint">${mapUse?'Dùng khi khám phá':'Dùng trong combat'}</span></div>${mapUse?`<button class="btn primary" data-use="${id}" ${fullHp?'disabled':''}>${fullHp?'HP đầy':'Dùng'}</button>`:''}</article>`;
+    return `<article class="bagItem"><div class="bagItemIcon" aria-hidden="true">${gameIcon('item',id,it.icon)}</div><div class="bagItemInfo"><div class="bagItemHeading"><h3>${it.name}</h3><b class="bagQuantity">×${me.items[id]}</b></div><p>${it.desc}</p><span class="bagUseHint">${mapUse?'Dùng khi khám phá':'Dùng trong combat'}</span></div>${mapUse?`<button class="btn primary" data-use="${id}" ${fullHp?'disabled':''}>${fullHp?'HP đầy':'Dùng'}</button>`:''}</article>`;
   }).join('') : '<div class="bagEmpty"><span aria-hidden="true">🎒</span><p>Túi đồ trống</p><small>Khám phá các phòng hoặc ghé Căn tin để tìm vật phẩm.</small></div>';
   const gear = Object.keys(RPG.EQUIP_SLOTS).map(sl=>{
     const slot = RPG.EQUIP_SLOTS[sl], eq = me.equip && RPG.EQUIPMENT[me.equip[sl]];
@@ -1659,15 +1623,22 @@ function roomDistance(a,b){
 function moveMonster(){
   ensureWorldActors();
   const from = S.monsterRoom;
-  if(S.tiuChase?.active || S.worldActors.TIU?.to) return;
+  if(S.tiuChase?.active) return;
+  const pending=S.worldActors.TIU?.to;
+  if(pending){
+    if(from===S.playerRoom)return;
+    S.worldActors.TIU.to=null;
+    WORLD_ACTORS.patrol(S,pending,{player:{room:S.playerRoom,x:TD.x,y:TD.y},safe:isRoomSafe,onRoomChange:actorEnteredRoom});
+    return;
+  }
   let opts = ROOM_DEF[from].connects.filter(r=>!isRoomSafe(r));
   if(opts.length===0) opts = ROOM_DEF[from].connects.slice();
   let next;
-  if(Math.random() < TIU_CHASE_CHANCE){
-    const path = bfsPath(from, S.playerRoom, true);
+  if(S.tiuLureRoom || Math.random() < TIU_CHASE_CHANCE){
+    const path = bfsPath(from, S.tiuLureRoom || S.playerRoom, true);
     next = (path && path.length>1) ? path[1] : pick(opts);
   } else next = pick(opts);
-  WORLD_ACTORS.plan(S,'TIU',next);
+  WORLD_ACTORS.patrol(S,next,{player:{room:S.playerRoom,x:TD.x,y:TD.y},safe:isRoomSafe,onRoomChange:actorEnteredRoom});
 }
 function checkEncounter(){
   if(S.paused || S.escapedRooftop || (S.playerRoom==='E' && RPG.canMeetEscapedOne(RPG.player()))) return;
@@ -1757,7 +1728,10 @@ function lureTIUNear(room){
   ensureWorldActors();
   S.tiuLureRoom=room;
   const next=WORLD_ACTORS.roomStep(S.monsterRoom,room,isRoomSafe);
-  if(next)WORLD_ACTORS.plan(S,'TIU',next);
+  if(next){
+    if(S.monsterRoom===S.playerRoom)WORLD_ACTORS.plan(S,'TIU',next);
+    S.nextMonsterMoveAt=Math.min(S.nextMonsterMoveAt,tiuMoveRoll(S.night));
+  }
   addLog('The TIU bị thu hút bởi sự hỗn loạn và đang chạy về phía '+ROOM_DEF[room].name+'!','tiu');
 }
 function spawnEvent(){
@@ -2053,7 +2027,6 @@ function startBattle(opts){
   const aiL = aiLevelNow();
   enemies.forEach(f=>{   // NPC giữ cấp và EXP thực tế; không thay cấp theo người chơi hoặc theo đêm.
     if(f.tiu || f.mob || f.ghost || f.escapedOne) return;
-    RPG.autoTalents(f,0);
     NPC_WORLD.release(S,[f.id]);
     NPC_WORLD.ensure(S).cooldowns[f.id]=S.gameMinutes+opts.battleMinutes+30;
   });
@@ -2241,7 +2214,7 @@ function ensureUnitView(u){
   card.setAttribute('aria-label',(enemy?'Địch: ':u.f&&u.f.isPlayer?'Bạn: ':'Đồng đội: ')+u.name);
   card.innerHTML = `<div class="dcName"><span class="pkName">${escapeTutorialHtml(u.name)}</span><span class="dcSide">${enemy?'ĐỊCH':u.isSummon?'TRIỆU HỒI':u.f.isPlayer?'BẠN':'ĐỒNG ĐỘI'}</span></div>
     <div class="dcArt">${look.glyph?'<span class="glyph">'+look.glyph+'</span>':''}${iconTag(look.meta, 'pkImg')}<button type="button" class="pkSt" aria-label="Xem trạng thái"></button><span class="pkThreat"></span></div>
-    <div class="dcText"><span class="dcClass">${cdef ? cdef.name : 'Triệu hồi'}</span><span class="pkLv"></span></div>
+    <div class="dcText"><span class="dcClass">${cdef ? ((!u.f.tiu&&!u.f.escapedOne?gameIcon('class',u.f.classId,cdef.icon):'')+cdef.name) : 'Triệu hồi'}</span><span class="pkLv"></span></div>
     <div class="dcBars">
       <div class="pkHpRow"><span class="pkHpLbl">HP</span><div class="pkTrack"><div class="pkHpFill"></div></div><span class="pkNum"></span></div>
       ${u.isSummon && !u.hasRage ? '' : '<div class="pkRageRow"><span class="pkMini">NỘ</span><div class="pkTrack thin"><div class="pkRageFill"></div></div><span class="pkPct">0%</span></div>'}
@@ -2473,6 +2446,7 @@ function applyEventFx(ev,done){
 
 /* ---- Menu phía dưới (2 cột) ---- */
 function battleCommandIcon(it,mode){
+  if(it.itemId)return gameIcon('item',it.itemId,RPG.ITEMS[it.itemId]?.icon||'');
   const cls=it.cls||'';
   const kind=/fgoBack/.test(cls)?'back':/fgoNP/.test(cls)?'ultimate':/fgoTalk/.test(cls)||mode==='dialogue'?'talk':/fgoAtk/.test(cls)?'attack':mode==='bag'||it.label==='TÚI ĐỒ'?'bag':it.label==='PHÒNG THỦ'?'defend':mode==='target'?'target':mode==='fight'&&it.label!=='Tấn công'?'skill':'attack';
   const paths={attack:'<path d="m5 19 14-14M13 5h6v6M5 14l5 5M4 20l3-3"/>',bag:'<path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4L5 7Z"/><path d="M8 12h8v5H8z"/>',defend:'<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/>',ultimate:'<path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7L12 2Z"/>',talk:'<path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/>',back:'<path d="m10 5-7 7 7 7M3 12h18"/>',skill:'<path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"/>',target:'<circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/>'};
@@ -2618,7 +2592,7 @@ function showFightMenu(uid){
 function showBagMenu(uid){
   const B = BATTLE.B, u = RPGCombat.unit(B, uid), op = RPGCombat.options(B, u);
   pkPrompt('Dùng vật phẩm nào?');
-  const items = op.items.map(it=>({ label:it.name, sub:'x'+it.count, hint:it.desc,
+  const items = op.items.map(it=>({ label:it.name, itemId:it.id, sub:'x'+it.count, hint:it.desc,
     onClick:()=>pickTarget(u, it.target==='enemy'?'single':'none', t=>commit(uid,{type:'item',id:it.id,target:t}), ()=>showBagMenu(uid)) }));
   items.push({ label:'◀ Quay lại', cls:'fgoBack', onClick:()=>showBattleMenu(uid) });
   pkMenuSet('bag', items);
@@ -2801,7 +2775,6 @@ function battleFinish(){
         const dl = Object.keys(d.drops||{}).map(k=>RPG.COMPONENTS[k].icon+' '+RPG.COMPONENTS[k].name+' x'+d.drops[k]).join(', ');
         html += `<p><b>Hạ gục ${d.mobName}!</b> +${d.drl} ĐRL · +${d.exp.gained} EXP${dl?'<br>Rơi ra: '+dl:''}</p>`;
         d.exp.unlocked.forEach(u=>{ html += `<p style="color:var(--amber);">✦ LÊN CẤP Lv${u.lvl}: mở ${u.isUltimate?'ULTIMATE':'kỹ năng'} "${u.name}"!</p>`; });
-        if(d.exp.levelsGained.length) html += `<p style="color:var(--amber);">⭐ +${d.exp.levelsGained.length} điểm Tài Năng — bấm T để học.</p>`;
       } else html += `<p><b>−${d.lost} ĐRL</b> — bạn bị ${d.mobName} đẩy lui.</p>`;
       return;
     }
@@ -2810,7 +2783,6 @@ function battleFinish(){
         html += `<p><b style="color:#b46cff;">+${d.tainted} ĐRL VẤY BẨN</b> 🖤 — bạn đã hạ The TIU!<br><span style="font-size:11px;color:var(--text-dim);">Đổi lấy vật phẩm đặc biệt ở quầy Căn tin (tổng: ${me.taintedDrl||0}).</span></p>`;
         html += `<p>+${d.exp.gained} EXP</p>`;
         d.exp.unlocked.forEach(u=>{ html += `<p style="color:var(--amber);">✦ LÊN CẤP Lv${u.lvl}: mở ${u.isUltimate?'ULTIMATE':'kỹ năng'} "${u.name}"!</p>`; });
-        if(d.exp.levelsGained.length) html += `<p style="color:var(--amber);">⭐ +${d.exp.levelsGained.length} điểm Tài Năng — bấm T để học.</p>`;
       } else {
         html += `<p><b>−${d.lost} ĐRL</b> bị The TIU lấy đi.</p>`;
       }
@@ -2822,7 +2794,6 @@ function battleFinish(){
       html += `<p>+${d.exp.gained} EXP`+(d.loot?` · cướp được ${RPG.ITEMS[d.loot].icon} ${RPG.ITEMS[d.loot].name}`:'')+`</p>`;
       if(d.pieces && d.pieces.length) html += `<p style="color:var(--amber);">💠 Cướp được Mảnh La Peace: <b>${d.pieces.map(k=>RPG.LAPEACE_PIECES[k].icon+' '+RPG.LAPEACE_PIECES[k].name).join(', ')}</b>!<br><span style="font-size:11px;">${d.pieces.map(k=>RPG.LAPEACE_PIECES[k].desc).join('<br>')}</span></p>`;
       d.exp.unlocked.forEach(u=>{ html += `<p style="color:var(--amber);">✦ LÊN CẤP Lv${u.lvl}: mở ${u.isUltimate?'ULTIMATE':'kỹ năng'} "${u.name}"!</p>`; });
-      if(d.exp.levelsGained.length) html += `<p style="color:var(--amber);">⭐ +${d.exp.levelsGained.length} điểm Tài Năng — bấm T để học.</p>`;
       if(d.exp.levelsGained.length && !d.exp.unlocked.length) html += `<p style="color:var(--amber);">✦ LÊN CẤP Lv${me.level}: chỉ số tăng 10%!</p>`;
     }
   });
@@ -2932,7 +2903,7 @@ function finalTiu(mult){
 /* Nhánh HÒA BÌNH: dùng La Peace — đồng đội Gắn bó chiến đấu cùng bạn chống lại The TIU thật sự */
 function startPeaceFinal(){
   const me = RPG.player(), allies = bondedFighters().slice(0,2);
-  allies.forEach(f=>{ RPG.autoTalents(f,0); f.hp = f.maxHp; });
+  allies.forEach(f=>{ f.hp = f.maxHp; });
   playDLG(DLG.LORE_PEACE_FINAL, ()=>startBattle({ enemyIds:['TIU'], enemyFighters:[finalTiu(1.15)], allyFighters:allies, final:true, path:'peace' }), {});
 }
 /* Nhánh SA ĐỌA: hấp thụ ĐRL vấy bẩn — mạnh lên rõ rệt nhưng một mình đối đầu The TIU thật sự */
@@ -3038,23 +3009,23 @@ function recordEnding(key){
 }
 function startNewGamePlus(endKey){
   const old = RPG.player(), ng = (old.ngPlus||0) + 1;
-  const keep = { name:old.name, classId:old.classId, level:old.level, exp:old.exp, talents:old.talents||{}, equip:old.equip||{},
+  const keep = { name:old.name, classId:old.classId, equip:old.equip||{},
                  escapedWillOwned:!!old.escapedWillOwned || old.escapedOutcome==='won',
-                 bonusPoints:old.bonusPoints||0, taintedDrl:old.taintedDrl||0, taintedEver:!!old.taintedEver,
+                 taintedDrl:old.taintedDrl||0, taintedEver:!!old.taintedEver,
                  items:Object.assign({}, old.items), components:Object.assign({}, old.components),
                  bondsKeep:Object.assign({}, old.bonds||{}) };
   delete keep.items.dark_core; // lõi nhiệm vụ phải được kiếm lại trong hành trình mới
   // Phần thưởng NG+ riêng cho từng kết thúc
   let perkText = '';
-  if(endKey==='normal'){ keep.bonusPoints += 1; perkText = '+1 điểm Tài Năng.'; }
-  else if(endKey==='alone'){ keep.bonusPoints += 2; perkText = '+2 điểm Tài Năng (ý chí đơn độc sắc bén hơn), nhưng đồng đội không còn Gắn bó.'; keep.bondsKeep = {}; }
-  else if(endKey==='together'){ keep.bonusPoints += 1; perkText = '+1 điểm Tài Năng và giữ các đồng đội Gắn bó.'; }
+  if(endKey==='normal'){ perkText = 'Giữ trang bị, di vật và các đồng đội Gắn bó.'; }
+  else if(endKey==='alone'){ keep.bondsKeep = {}; }
+  else if(endKey==='together'){ perkText = 'Giữ các đồng đội Gắn bó.'; }
   else if(endKey==='tiu'){ keep.taintedDrl += 10; keep.taintedEver = true; keep.items.tainted_bimbim = (keep.items.tainted_bimbim||0) + 2; perkText = '+10 ĐRL vấy bẩn và 2 Bim Bim Nhiễm Bẩn, nhưng không giữ Gắn bó.'; keep.bondsKeep = {}; }
-  else if(endKey==='all'){ keep.bonusPoints += 2; keep.taintedDrl += 10; keep.taintedEver = true; perkText = '+2 điểm Tài Năng, +10 ĐRL vấy bẩn và giữ các đồng đội Gắn bó.'; }
+  else if(endKey==='all'){ keep.taintedDrl += 10; keep.taintedEver = true; perkText = '+10 ĐRL vấy bẩn và giữ các đồng đội Gắn bó.'; }
   else { keep.bondsKeep = {}; }
   RPG.init({ playerName:keep.name, playerClass:keep.classId });
   const me = RPG.player();
-  Object.assign(me, { level:1, exp:0, talents:{}, equip:keep.equip, bonusPoints:keep.bonusPoints, escapedWillOwned:keep.escapedWillOwned,
+  Object.assign(me, { level:1, exp:0, equip:keep.equip, escapedWillOwned:keep.escapedWillOwned,
                       taintedDrl:keep.taintedDrl, taintedEver:keep.taintedEver, items:keep.items, components:keep.components, ngPlus:ng, bonds:keep.bondsKeep });
   const st = RPG.getStats(me); me.maxHp = st.hp; me.hp = st.hp;
   resetStory();
@@ -3170,14 +3141,13 @@ function showClassResult(name, classId){
   const c = RPG.CLASSES[classId];
   const skills = c.skills.map(s=>`<li>Lv${s.lvl} — <b>${s.name}</b>: ${s.desc}</li>`).join('');
   showModal('CLASS CỦA BẠN: '+c.icon+' '+c.name.toUpperCase(),
-    `<p style="font-size:12px;">HP ${c.base.hp} · ATK ${c.base.atk} · DEF ${c.base.def} · SPD ${c.base.spd}</p>
+    `<div class="classReveal">${gameIcon('class',classId,c.icon,'hero')}<p style="font-size:12px;">HP ${c.base.hp} · ATK ${c.base.atk} · DEF ${c.base.def} · SPD ${c.base.spd}</p></div>
      <ul style="font-size:12px;line-height:1.5;padding-left:18px;">${skills}<li>Ultimate (dùng được từ Lv1, cần đầy Nộ) — <b>${c.ultimate.name}</b>: ${c.ultimate.desc}</li></ul>`,
     [{ label:'BẮT ĐẦU', primary:true, onClick:()=>{
         closeModal(true);
         RPG.init({ playerName:name, playerClass:classId });
         resetStory();
         beginNight(1, 1, {});
-        addLog('⭐ Bạn có 1 điểm Tài Năng! Bấm T (hoặc nút ⭐) để chọn nhánh build.', 'good');
       }}]);
 }
 
@@ -3320,7 +3290,7 @@ $('profileBtn').onclick=()=>{
   const me=RPG.player(),st=RPG.getStats(me),need=RPG.CFG.EXP_TABLE[Math.min(RPG.CFG.MAX_LEVEL,me.level+1)];
   const equipment=Object.keys(RPG.EQUIP_SLOTS).map(slot=>'<p>'+RPG.EQUIP_SLOTS[slot].name+': '+escapeTutorialHtml((me.equip&&RPG.EQUIPMENT[me.equip[slot]])?.name||'Chưa trang bị')+'</p>').join('');
   const party='<p>Đồng đội: '+(RPG.partyAllies().map(f=>escapeTutorialHtml(f.name)+' (Lv '+f.level+' · HP '+f.hp+'/'+f.maxHp+')').join(', ')||'Chưa có')+'</p>';
-  showModal('NHÂN VẬT', '<h3>'+escapeTutorialHtml(me.name)+'</h3><p>'+RPG.CLASSES[me.classId].name+' · Lv '+me.level+' · '+(me.level>=RPG.CFG.MAX_LEVEL?'Cấp tối đa':'EXP '+me.exp+'/'+need)+'</p><dl class="profileStats">'+[['HP',me.hp+'/'+me.maxHp],['ĐRL',me.drl],['Tấn công',st.atk],['Phòng thủ',st.def],['Tốc độ',st.spd],['Thể lực',Math.round(S.stamina||0)+'/'+RPG.CFG.STAMINA_MAX]].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+equipment+party,[{label:'Đóng',onClick:()=>closeModal()}]);
+  showModal('NHÂN VẬT', '<div class="profileIdentity">'+gameIcon('class',me.classId,RPG.CLASSES[me.classId].icon,'hero')+'<div><h3>'+escapeTutorialHtml(me.name)+'</h3><p>'+RPG.CLASSES[me.classId].name+' · Lv '+me.level+' · '+(me.level>=RPG.CFG.MAX_LEVEL?'Cấp tối đa':'EXP '+me.exp+'/'+need)+'</p></div></div><dl class="profileStats">'+[['HP',me.hp+'/'+me.maxHp],['ĐRL',me.drl],['Tấn công',st.atk],['Phòng thủ',st.def],['Tốc độ',st.spd],['Thể lực',Math.round(S.stamina||0)+'/'+RPG.CFG.STAMINA_MAX]].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+equipment+party,[{label:'Đóng',onClick:()=>closeModal()}]);
 };
 $('pauseSaveBtn').onclick=()=>{ $('pauseSaveStatus').textContent=persistSave()?'Đã lưu hành trình trên thiết bị.':'Không lưu được. Kiểm tra dung lượng hoặc quyền lưu của trình duyệt.'; };
 
@@ -3462,7 +3432,7 @@ function isTypingTarget(t){
 }
 function hudButtonUsable(id){
   const btn = document.getElementById(id);
-  return !!btn && !btn.disabled && (['bagBtn','talentBtn','miniMapExpand'].includes(id)||btn.getClientRects().length>0);
+  return !!btn && !btn.disabled && (['bagBtn','miniMapExpand'].includes(id)||btn.getClientRects().length>0);
 }
 document.addEventListener('keydown', (e)=>{
   if(isTypingTarget(e.target)) return;
@@ -3492,15 +3462,6 @@ document.addEventListener('keydown', (e)=>{
     if(!$('mgModal').classList.contains('hidden') && $('mgTitle').textContent==='📖 NHẬT KÝ HÀNH TRÌNH'){e.preventDefault();closeModal();return;}
     if(!S || !S.running || isPauseMenuOpen() || isBlockingOverlayOpen() || isBattleActive()) return;
     e.preventDefault(); openQuestLog(); return;
-  }
-  if(k === 't'){
-    if(!S || !S.running || isPauseMenuOpen()) return;
-    const isTal = $('mgModal') && !$('mgModal').classList.contains('hidden') && $('mgTitle').textContent.indexOf('TÀI NĂNG')>=0;
-    if(isTal){ e.preventDefault(); closeModal(); return; }
-    if(isBlockingOverlayOpen() || isBattleActive() || !hudButtonUsable('talentBtn')) return;
-    e.preventDefault();
-    openTalentModal();
-    return;
   }
   if(k === 'b'){
     if(!S || !S.running || isPauseMenuOpen()) return;
@@ -3626,7 +3587,6 @@ document.getElementById('closeMapBtn').onclick = closeMapModal;
 (function initShortcutHints(){
   const hints = {
     bagBtn: 'Túi đồ [B]',
-    talentBtn: 'Tài năng [T]',
     miniMapExpand: 'Phóng to bản đồ [M]',
     closeMapBtn: 'Đóng bản đồ [M]',
     vnNextBtn: 'Tiếp tục [J] · Chọn đáp án [1–4] · Bỏ qua hội thoại [Ctrl]'
@@ -4314,7 +4274,7 @@ function runArrowQte(opts){
    Thiếu maps.js hoặc thiếu map của một phòng -> phòng đó tự dùng lại giao diện nút bấm cũ. */
 const TD_SPEED = 4.4;   // ô / giây
 const TD_SPRINT_MULT = 1.65;
-const TD_STAMINA_PER_TILE = 0.6;
+const TD_STAMINA_PER_TILE = 0.3;
 const TD_RADIUS = 0.3;  // bán kính va chạm của người chơi (đơn vị ô)
 const TD_BG_ALPHA = 0.38; // độ rõ của ảnh nền dưới lưới tile (0 = ẩn, 1 = rõ hết)
 const TD_REACH = 1.7;   // khoảng cách tối đa (đơn vị ô) để bấm E tương tác
@@ -4686,6 +4646,12 @@ function tdDraw(m, ts){
     ctx.strokeStyle = '#c9b17aaa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx,cy,tp*0.49,0,Math.PI*2); ctx.stroke();
   }
 }
+function syncTiuChaseFx(){
+  const active=!!(S&&S.running&&S.tiuOn&&S.tiuChase?.active&&!S.escapedRooftop&&!isBattleActive());
+  document.body.classList.toggle('tiu-chase-active',active);
+  document.body.classList.toggle('tiu-chase-shake',active&&!S.paused&&shakeFxAllowed());
+  document.body.classList.toggle('tiu-chase-glitch',active&&!S.paused&&SETTINGS.flash&&!reducedMotion());
+}
 function tdLoop(ts){
   requestAnimationFrame(tdLoop);
   const dt = Math.min(0.05, Math.max(0, (ts-(TD.lastTs||ts))/1000)); TD.lastTs = ts;
@@ -4699,6 +4665,7 @@ function tdLoop(ts){
   document.body.classList.toggle('td-mode', active);
   if(window.MobileControls) window.MobileControls.sync();
   if(window.ExplorationUI) window.ExplorationUI.sync();
+  syncTiuChaseFx();
   if(!active) return;
   tdSync();
   const m = tdMap(S.playerRoom);
@@ -4712,6 +4679,7 @@ function tdLoop(ts){
       if(!S.paused)checkNPCApproach();
     }
   }else{ TD.keys = {}; TD.touch = {x:0,y:0}; TD.touchSprint=false; TD.moving = false; TD.sprinting=false; }
+  syncTiuChaseFx();
   S.tdX = Math.round(TD.x*100)/100; S.tdY = Math.round(TD.y*100)/100; S.tdRoom = S.playerRoom;
   tdResize();
   tdDraw(m, ts);

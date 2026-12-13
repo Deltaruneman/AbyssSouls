@@ -100,7 +100,7 @@
     const st = RPG.getStats(f);
     const u = {
       uid: "u" + (B.nextUid++), f: f, id: f.id, name: f.name, side: side, controller: "ai",
-      isSummon: false, hp: clamp(f.hp > 0 ? f.hp : st.hp, 1, st.hp), maxHp: st.hp, rage: 0, sp: RPG.CFG.SP_START + (RPG.hasTalent(f, "sp1") ? 15 : 0),   // HP được giữ lại từ trận trước
+      isSummon: false, hp: clamp(f.hp > 0 ? f.hp : st.hp, 1, st.hp), maxHp: st.hp, rage: 0, sp: RPG.CFG.SP_START,   // HP được giữ lại từ trận trước
       base: { atk: st.atk, def: st.def, spd: st.spd },
       mods: [], st: {}, cds: {}, alive: true, spirit: null, defending: false, action: null,
       taunt: false, voidActive: false, revived: false   // revived: đã dùng Die Twice trong trận này
@@ -154,11 +154,11 @@
     let d = amount;
     if (dst.st.freeze) d *= CC.FREEZE_MULT;
     if (dst.defending && !o.dot) {
-      d *= o.ult ? (tal(dst, "def2") ? 0.2 : CC.DEFEND_ULT_MULT) : (tal(dst, "def2") ? 0.35 : CC.DEFEND_MULT);
+      d *= o.ult ? CC.DEFEND_ULT_MULT : CC.DEFEND_MULT;
       if (o.ult) o.tag = ((o.tag ? o.tag + " · " : "") + "🛡 ĐỠ ĐÚNG LÚC");
       if (!dst.braced && dst.f && !dst.isSummon) {
         dst.braced = true;
-        dst.rage = clamp(dst.rage + (o.ult ? CC.DEFEND_ULT_RAGE : CC.DEFEND_RAGE) + (tal(dst, "def2") ? 10 : 0), 0, RPG.CFG.RAGE_MAX);
+        dst.rage = clamp(dst.rage + (o.ult ? CC.DEFEND_ULT_RAGE : CC.DEFEND_RAGE), 0, RPG.CFG.RAGE_MAX);
       }
     }
     d = Math.max(1, Math.round(d));
@@ -183,10 +183,6 @@
             (dst.st.freeze ? " (Đóng băng +50%)" : "") + (o.tag ? " " + o.tag : "") + ".",
          "atk", { type: "damage", src: src && src.uid, dst: dst.uid, amount: d,
            element: o.element || null, dot: !!o.dot, ultimate: !!o.ult, critical: !!o.critical, weak: !!o.weak, resisted: !!o.resisted });
-    if (dst.hp <= 0 && tal(dst, "def3") && !dst.endured) {   // Bất Khuất: 1 lần / trận
-      dst.endured = true; dst.hp = 1;
-      emit(B, "🔥 BẤT KHUẤT! " + dst.name + " nghiến răng trụ lại với 1 HP!", "skill");
-    }
     if (dst.hp <= 0) kill(B, dst);
     return d;
   }
@@ -321,11 +317,11 @@
     const el = ctx.element || null;
     const aff = RPG.affinityOf(dst.f && !dst.isSummon ? dst.f : null);
     let isWeak = false;
-    if (el && aff.weak === el)        { isWeak = true; dmg *= RPG.CFG.WEAK_MULT + (tal(src, "atk2") ? 0.15 : 0); tags.push("💥 YẾU ĐIỂM " + RPG.ELEMENTS[el].icon); }
+    if (el && aff.weak === el)        { isWeak = true; dmg *= RPG.CFG.WEAK_MULT; tags.push("💥 YẾU ĐIỂM " + RPG.ELEMENTS[el].icon); }
     else if (el && aff.resist === el) { dmg *= RPG.CFG.RESIST_MULT; tags.push("🛡 KHÁNG " + RPG.ELEMENTS[el].icon); }
     if (el && (isWeak || aff.resist === el) && dst.f && src.side === "A") B.known[dst.f.id] = true;   // người chơi "khám phá" hệ của địch
-    const critChance = Math.min(RPG.CFG.CRIT_CAP, RPG.CFG.CRIT_BASE + eff(src, "spd") * RPG.CFG.CRIT_PER_SPD + (isWeak ? RPG.CFG.CRIT_WEAK_BONUS : 0) + (tal(src, "atk1") ? 0.10 : 0) + (src.isSummon ? 0 : RPG.equipBonus(src.f, "crit")));
-    if (mult > 0 && rng() < critChance) { dmg *= (tal(src, "atk3") ? 2.0 : RPG.CFG.CRIT_MULT); tags.push("✨ CHÍ MẠNG"); }
+    const critChance = Math.min(RPG.CFG.CRIT_CAP, RPG.CFG.CRIT_BASE + eff(src, "spd") * RPG.CFG.CRIT_PER_SPD + (isWeak ? RPG.CFG.CRIT_WEAK_BONUS : 0) + (src.isSummon ? 0 : RPG.equipBonus(src.f, "crit")));
+    if (mult > 0 && rng() < critChance) { dmg *= RPG.CFG.CRIT_MULT; tags.push("✨ CHÍ MẠNG"); }
     if (isWeak && src.f && !src.isSummon) src.rage = clamp(src.rage + RPG.CFG.WEAK_RAGE, 0, RPG.CFG.RAGE_MAX);
     hit(B, src, dst, dmg, Object.assign({}, o, {
       tag: tags.join(" · "), ult: !!ctx.ult, element: el,
@@ -524,15 +520,13 @@
   const hasSummon = (B, u) => B.units.some(function (s) { return s.isSummon && s.alive && s.owner === u; });
 
   /* Thể Lực: skill thường tốn TL. Summon và The TIU không bị giới hạn. */
-  function tal(u, id) { return !!(u && !u.isSummon && u.f && RPG.hasTalent(u.f, id)); }
-  function ultAmp(u, ctx) {   // Ultimate: thức tỉnh Lv8 (+25%) và tài năng Sát Thần (+30%)
+  function ultAmp(u, ctx) {   // Ultimate thức tỉnh Lv8 (+25%)
     if (!ctx || !ctx.ult || u.isSummon || !u.f) return 1;
-    return (RPG.ultAwakened(u.f) ? RPG.CFG.ULT_AWAKEN_MULT : 1) * (tal(u, "atk3") ? 1.3 : 1);
+    return RPG.ultAwakened(u.f) ? RPG.CFG.ULT_AWAKEN_MULT : 1;
   }
   function skillCost(u, s) {
     if (u.isSummon || (u.f && u.f.tiu)) return 0;
-    const base = RPG.CFG.SP_COST[s.lvl] || 0;
-    return tal(u, "sp2") ? Math.ceil(base * 0.75) : base;
+    return RPG.CFG.SP_COST[s.lvl] || 0;
   }
   function canPay(u, s) { return u.sp >= skillCost(u, s); }
   function gainSp(u, n) { if (!u.isSummon && !(u.f && u.f.tiu)) u.sp = clamp(u.sp + n, 0, RPG.CFG.SP_MAX); }
@@ -619,7 +613,7 @@
     // MANA TRANSFER: sau khi tung Ultimate được hồi lại một phần Nộ thay vì về 0
     const manaRefund = isUlt && !u.isSummon && u.f && RPG.hasPiece(u.f, "manaTransfer");
     if (isUlt) u.rage = manaRefund ? Math.round(RPG.CFG.RAGE_MAX * RPG.CFG.MANA_TRANSFER_PCT) : 0;
-    else { u.cds[def.id] = Math.max(1, def.cd + 1 - (tal(u, "sp3") ? 1 : 0)); u.rage = clamp(u.rage + RPG.CFG.RAGE_ON_SKILL + (tal(u, "sp3") ? 15 : 0), 0, RPG.CFG.RAGE_MAX); u.sp -= skillCost(u, def); }
+    else { u.cds[def.id] = Math.max(1, def.cd + 1); u.rage = clamp(u.rage + RPG.CFG.RAGE_ON_SKILL, 0, RPG.CFG.RAGE_MAX); u.sp -= skillCost(u, def); }
     const scale = B.distinct && a.skipped ? 0.7 : qScale(a.quality);
     emit(B, (isUlt ? "✧ " : "✦ ") + u.name + " dùng \"" + def.name + "\"" + (scale === 0 ? " — THẤT BẠI!" : "") + (isUlt ? " ✧" : ""), isUlt ? "skill" : "skill", { type: "cast", src: u.uid, skill: def.id, element: ctx.element, ultimate: isUlt });
     if (manaRefund) emit(B, "🔷 MANA TRANSFER! " + u.name + " hồi lại " + u.rage + " Nộ.", "good");
@@ -636,7 +630,7 @@
       case "guard": return !u.mods.some(function (m) { return m.stat === "def" && m.amount > 0; });
       case "counter": return u.hp < u.maxHp * 0.6 || rng() < 0.3;
       case "lastStand": return Object.keys(u.st).some(function (k) { return NEG.indexOf(k) >= 0; }) || u.hp < u.maxHp * 0.5;
-      case "nimble": return !u.mods.some(function (m) { return m.stat === "spd" && m.amount > 0; });
+      case "nimble": return !u.mods.some(function (m) { return m.stat === "atk" && m.amount > 0; });
       case "instinct": return !u.st.stealth;
       case "windSpirit": return !u.spirit || u.spirit.age >= 2;
       case "poison": return en.some(function (t) { return !t.st.poison || t.st.poison.stacks < 3; });
@@ -739,14 +733,131 @@
   }
 
   /* ----------------------------- VÒNG ĐẤU ----------------------------- */
-  function aiChoose(B, u) {
-    const a = aiChooseLegacy(B, u);
-    if (B.distinct && !u.isSummon && a.type === 'attack') {
-      const special = attackChoices(B, u).find(s => s.ready);
-      const mageReady = u.f.classId !== 'mage' || (u.runes >= 2 && (!a.target || a.target === u.runeTarget));
-      if (special && mageReady && (u.f.classId === 'mage' || rng() < 0.45)) a.style = special.id;
+  // Pure estimates: choosing an intent never rolls damage or changes combat state.
+  function aiDamage(u,t,power,el,basic=false,ultimate=false){
+    if(t.st.immune)return 0;
+    const raw=effAtk(u,basic)*power;
+    let damage=Math.max(raw*CC.MIN_DMG_PCT,raw-eff(t,'def')*CC.DEF_FACTOR)*CC.DMG_SCALE*foeMult(el,t);
+    const owner=u.isSummon?u.owner:u;
+    if(owner.f?.darkDetermination)damage*=RPG.CFG.DARK_DETERMINATION_MULT;
+    if(t.st.freeze)damage*=CC.FREEZE_MULT;
+    if(t.defending)damage*=ultimate?CC.DEFEND_ULT_MULT:CC.DEFEND_MULT;
+    return damage;
+  }
+  function aiChooseTactical(B,u){
+    const legal=legalTargets(B,u,false),en=enemiesOf(B,u),L=aiLvl(B,u);
+    if(!en.length)return {type:'defend'};
+    const atk=Math.max(10,effAtk(u)),hp=u.hp/u.maxHp;
+    const candidates=[];
+    const add=(action,score)=>candidates.push({action,score});
+    const threat=en.filter(t=>!t.st.stun&&!t.st.paralyze).reduce((n,t)=>{
+      if(!legalTargets(B,t,false).includes(u))return n;
+      return n+aiDamage(t,u,t.rage>=RPG.CFG.RAGE_MAX?2:1,t.isSummon?'void':RPG.basicElement(t.f),true);
+    },0);
+    const finish=(t,damage)=>Math.min(t.hp,damage)+(damage>=t.hp&&damage>0?atk*(t.isSummon ? .5 : 1.1):0);
+    for(const t of legal){
+      const cls=u.f?.classId,el=u.isSummon?'void':RPG.basicElement(u.f);
+      let power=cls==='fighter'&&u.guardReady?1.35:cls==='assassin'?1+.12*(u.chainTarget===t.uid?Math.min(3,u.chain||0):0):1;
+      const damage=aiDamage(u,t,power,el,true);
+      const reflected=t.st.reflect&&t.st.immune?atk:0;
+      add({type:'attack',target:t.uid},finish(t,damage)+Math.min(5,RPG.CFG.SP_MAX-u.sp)*.2-reflected);
+      if(u.isSummon)continue;
+      const style=attackChoices(B,u).find(s=>s.ready);
+      if(!style)continue;
+      let amount=0,bonus=0;
+      if(cls==='fighter'){
+        amount=aiDamage(u,t,1.65,el,true);
+        if(eff(u,'spd')-20<eff(t,'spd')&&eff(u,'spd')>=eff(t,'spd'))bonus-=threat*.2;
+      }
+      if(cls==='assassin')amount=2*aiDamage(u,t,.7,el,true);
+      if(cls==='mage'){
+        const runes=u.runeTarget===t.uid?u.runes||0:0;
+        if(runes<2)continue;
+        amount=aiDamage(u,t,.8+.5*runes,el,true);
+      }
+      if(cls==='healer'){
+        amount=aiDamage(u,t,.85,el,true);
+        if(amount>0)bonus+=Math.min(u.maxHp-u.hp,u.maxHp*.08)*(hp<.4?2:1);
+      }
+      if(cls==='summoner'){
+        amount=aiDamage(u,t,.75,el,true);
+        for(const s of B.units.filter(s=>s.alive&&s.isSummon&&s.owner===u&&s.atkPct>0))amount+=aiDamage(s,t,.5,'void',true);
+      }
+      add({type:'attack',style:style.id,target:t.uid},finish(t,amount)+bonus-style.cost*.2-reflected);
     }
-    return a;
+    if(u.isSummon)return candidates.sort((a,b)=>b.score-a.score)[0]?.action||{type:'defend'};
+    const quality=Math.min(1,.85+.025*L+rng()*.1),scale=qScale(quality);
+    function evaluateSkill(s,ultimate=false){
+      if(!skillUseful(B,u,s))return;
+      if(ultimate&&s.effects.some(e=>e.type==='upgradeSummon')&&(!hasSummon(B,u)||u.voidActive))return;
+      const groups=s.target==='single'?legal.map(t=>[t]):[s.target==='aoe'?en:[u]];
+      for(const targets of groups){
+        let score=0;
+        for(const e of s.effects||[]){
+          if(e.type==='damage'||e.type==='poisonDamage')for(const t of targets){
+            const power=e.type==='damage'?e.power:e.powerPerStack*(t.st.poison?.stacks||e.baseStacks||0);
+            score+=finish(t,aiDamage(u,t,power*scale*ultAmp(u,{ult:ultimate}),RPG.SKILL_ELEMENT[s.id],false,ultimate));
+          }
+          if(e.type==='buff'&&!u.mods.some(m=>m.stat===e.stat&&m.amount>=e.amount)){
+            if(e.stat==='atk')score+=e.amount*Math.min(e.turns,2)*.85;
+            if(e.stat==='def')score+=Math.min(threat,e.amount*CC.DEF_FACTOR)*Math.min(e.turns,2)*.7;
+            if(e.stat==='spd')score+=e.amount*.25;
+          }
+          if(e.type==='healPct')score+=Math.min(u.maxHp-u.hp,u.maxHp*e.pct*scale)*(hp<.4?2:1.1)+(hp<.35&&threat>=u.hp?atk*2:0);
+          if(e.type==='cleanse')score+=Object.keys(u.st).filter(k=>(e.only||NEG).includes(k)).length*atk*.6+(e.only?0:u.mods.filter(m=>m.amount<0).length*atk*.3);
+          if(e.type==='immune'&&!u.st.immune)score+=threat*(hp<.5?1.1:.75);
+          if(e.type==='stealth'&&!u.st.stealth)score+=threat*(hp<.5?1:.65);
+          if(e.type==='status')score+=targets.filter(t=>!t.st[e.status]&&!t.st.immune).length*atk*e.chance*.5;
+          if(e.type==='debuff')score+=targets.filter(t=>!t.mods.some(m=>m.stat===e.stat&&m.amount<0)).length*e.amount*.25;
+          if(e.type==='poisonStack')for(const t of targets){
+            const stacks=t.st.poison?.stacks||0,added=Math.min(e.amount,Math.max(0,e.max-stacks));
+            score+=added*atk*e.dotPower*1.5;
+            if(!added&&t.st.poison?.turns<=1)score+=stacks*atk*e.dotPower*.6;
+          }
+          if(e.type==='doublePoisonStacks')score+=targets.reduce((n,t)=>n+(t.st.poison?.stacks||0)*atk*.35,0);
+          if(e.type==='summon'){
+            if(e.summon==='windSpirit'){
+              if(!u.spirit)score+=atk*.9;
+              else{
+                const rec=s.effects.find(e=>e.type==='recastExplode');
+                score+=en.reduce((n,t)=>n+finish(t,aiDamage(u,t,rec.powerPerTurn*Math.max(1,u.spirit.age)*scale,RPG.SKILL_ELEMENT[s.id])),0);
+              }
+            }
+            if(e.summon==='sword')score+=atk*1.1+u.maxHp*.06;
+            if(e.summon==='guard')score+=findSummon(B,u,'sword')?atk*1.8+u.maxHp*.1:u.maxHp*.18;
+          }
+          if(e.type==='healSummons')score+=B.units.filter(t=>t.alive&&t.isSummon&&t.owner===u).reduce((n,t)=>n+Math.min(t.maxHp-t.hp,t.maxHp*e.pct*scale)*.8,0);
+          if(e.type==='upgradeSummon')score+=atk*2;
+          if(e.type==='rage')score+=Math.min(RPG.CFG.RAGE_MAX-u.rage,e.amount)*.15;
+          if(e.type==='sp')score+=Math.min(RPG.CFG.SP_MAX-u.sp,e.amount)*.2;
+          if(e.type==='selfCostCurHpPct')score-=u.hp*e.pct*.5;
+        }
+        score-=ultimate?atk*.08:skillCost(u,s)*.18;
+        const action={type:ultimate?'ultimate':'skill',quality};
+        if(!ultimate)action.id=s.id;
+        if(s.target==='single')action.target=targets[0].uid;
+        add(action,score);
+      }
+    }
+    for(const s of RPG.getSkills(u.f))if(s.unlocked&&skillReady(u,s))evaluateSkill(s);
+    const ult=RPG.getUltimate(u.f);
+    if(ult.unlocked&&u.rage>=RPG.CFG.RAGE_MAX)evaluateSkill(ult,true);
+    if(hp<.6&&RPG.countItem(u.f,'bimbim')>0)add({type:'item',id:'bimbim'},Math.min(u.maxHp-u.hp,u.maxHp*.3)*(hp<.4?2:1.1)+(hp<.35&&threat>=u.hp?atk*2:0));
+    if(RPG.countItem(u.f,'antidote')>0){
+      const bad=['burn','poison','freeze','paralyze'].filter(k=>u.st[k]);
+      if(bad.length)add({type:'item',id:'antidote'},bad.length*atk*.6+(u.st.poison?.stacks||0)*atk*.2);
+    }
+    const ultimateThreat=en.some(t=>!t.isSummon&&t.rage>=RPG.CFG.RAGE_MAX&&legalTargets(B,t,false).includes(u));
+    const exhausted=u.sp<20&&RPG.getSkills(u.f).some(s=>s.unlocked&&!(u.cds[s.id]>0)&&!canPay(u,s));
+    const recovery=exhausted?Math.min(RPG.CFG.SP_ON_DEFEND,RPG.CFG.SP_MAX-u.sp)*.8+atk*.8:0;
+    add({type:'defend'},recovery+(ultimateThreat&&L>=1?threat*.85:exhausted?threat*.25:0));
+    // Later nights reduce variation; all candidates obey the same resource rules.
+    for(const c of candidates)c.score*=1+(rng()-.5)*Math.max(.03,.16-L*.02);
+    candidates.sort((a,b)=>b.score-a.score);
+    return candidates[0].action;
+  }
+  function aiChoose(B,u){
+    return B.distinct?aiChooseTactical(B,u):aiChooseLegacy(B,u);
   }
   function beginRound(B) {
     B.round++;
@@ -801,7 +912,7 @@
       });
       u.mods = u.mods.filter(function (m) { return !tickTimed(m); });
       Object.keys(u.cds).forEach(function (k) { if (u.cds[k] > 0) u.cds[k]--; });
-      gainSp(u, RPG.CFG.SP_REGEN + (tal(u, "sp1") ? 3 : 0) + (u.isSummon ? 0 : RPG.equipBonus(u.f, "sp")));
+      gainSp(u, RPG.CFG.SP_REGEN + (u.isSummon ? 0 : RPG.equipBonus(u.f, "sp")));
       if (u.spirit) u.spirit.age++;
     }
     yield* flush(B);
@@ -895,7 +1006,13 @@
   }
   function restore(data){
     const B=JSON.parse(JSON.stringify(data));delete B.v;
-    B.units.forEach(u=>{u.f=u.fighterId?RPG.get(u.fighterId):null;delete u.fighterId;});
+    B.units.forEach(u=>{
+      u.f=u.fighterId?RPG.get(u.fighterId):null;delete u.fighterId;
+      if(u.f){
+        const maxHp=RPG.getStats(u.f).hp;
+        if(u.maxHp!==maxHp){u.hp=clamp(Math.round(u.hp/u.maxHp*maxHp),u.alive?1:0,maxHp);u.maxHp=maxHp;}
+      }
+    });
     B.units.forEach(u=>{if(u.ownerUid)u.owner=B.units.find(o=>o.uid===u.ownerUid);delete u.ownerUid;});
     B.playerUnit=B.units.find(u=>u.uid===B.playerUid);delete B.playerUid;
     B.opts.allies=B.units.filter(u=>!u.isSummon&&u.side==='A').map(u=>u.f);

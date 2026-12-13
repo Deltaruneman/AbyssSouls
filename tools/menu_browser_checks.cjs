@@ -3,6 +3,8 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   const original=await evaluate('RPG.serialize()');
   await evaluate(`(()=>{const p=RPG.player();p.hp=p.maxHp-30;p.items={bimbim:2,antidote:1};p.pieces=['manaTransfer'];p.laPeace=1;p.components.pin=2;})()`);
   await key('b','KeyB');await waitFor(`!!document.querySelector('.bagLayout')`);
+  await waitFor(`Array.from(document.querySelectorAll('.bagItemIcon img')).every(i=>i.complete&&i.naturalWidth===16&&i.naturalHeight===16&&i.parentElement.classList.contains('asset-ready'))`);
+  assert(await evaluate(`document.querySelectorAll('.bagItemIcon img').length===2`),'Consumables do not use pixel assets');
   assert(await evaluate(`document.querySelector('#vnSkipBtn').textContent.trim()==='TUA'`),'Dialogue skip label');
   assert(await evaluate(`document.querySelectorAll('.bagSection').length>=4 && document.querySelector('.bagPeace').textContent.includes('Mana Transfer')`));
   for(const [name,width,height] of [['desktop',1440,900],['portrait',390,844],['small',320,568],['landscape',844,390],['short',1366,640]]){

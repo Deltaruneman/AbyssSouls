@@ -50,7 +50,7 @@ function seeded(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;
 test('all five classes complete NPC and boss combats at four progression levels',()=>{
   let battles=0;
   for(const classId of RPG.CLASS_IDS)for(const level of [1,3,5,8])for(const boss of [false,true])for(let trial=0;trial<3;trial++){
-    const rng=seeded(++battles);RPG.init({playerClass:classId,rng});const me=RPG.player();RPG.forceLevel(me,level);RPG.autoTalents(me,3);
+    const rng=seeded(++battles);RPG.init({playerClass:classId,rng});const me=RPG.player();RPG.forceLevel(me,level);
     const foe=boss?RPG.makeTiu(level,Math.min(3,trial)):RPG.get('WIBU');if(!boss)RPG.forceLevel(foe,level);
     const B=Combat.create({allies:[me],enemies:[foe],autoPlayer:true,rng});Combat.autoBattle(B);
     assert(B.over);assert(['A','E'].includes(B.winner));assert(B.round<=Combat.CC.MAX_ROUNDS+1);

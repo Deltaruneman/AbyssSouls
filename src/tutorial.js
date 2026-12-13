@@ -24,7 +24,6 @@
       { sel: "#mapToggleBtn", title: "Bản đồ khuôn viên", text: "Bấm <b>Sơ đồ</b> để xem vị trí và các phòng nối trực tiếp; phòng của bạn có nền vàng. Bấm <b>M</b> hoặc <b>Phóng to</b> để mở bản đồ lớn và chọn phòng viền sáng để di chuyển." },
       { sel: "#nightBrief", title: "Mục tiêu và cảnh báo", text: "Thanh này ưu tiên sự cố gần nhất hoặc mục tiêu của đêm. Bấm <b>Q</b> để mở Nhật ký, xem thứ hạng, mini-boss, thời tiết và tiến độ nhiệm vụ. Sương mù che dấu vết The TIU; mất điện làm nó đi nhanh; trăng máu tốn thêm thể lực." },
       { sel: "#logToggleBtn", title: "Nhật ký ca trực", text: "Bấm <b>Ca trực</b> để xem sự cố, NPC di chuyển, phần thưởng, trận đấu và cảnh báo. Bảng mặc định đóng; thông báo quan trọng hiện ngắn rồi tự ẩn. Sơ đồ và Ca trực mở lần lượt để dành chỗ cho phòng." },
-      { sel: "#hudMenuBtn", title: "Điểm Tài Năng đầu tiên", text: "Bạn bắt đầu với một điểm. Bấm <b>T</b> hoặc nút <b>Tài năng</b> để chọn; trên màn hình nhỏ nút nằm trong menu <b>⋯</b>. Có thể đổi build miễn phí bằng nút Tẩy điểm." },
       { sel: "#hudMenuBtn", title: "Mở lại bất kỳ lúc nào", text: "Khi đang khám phá, chọn <b>⋯ → Hướng dẫn</b> hoặc bấm <b>H</b> để xem danh sách mọi bài. Bài đã xem vẫn có thể xem lại; dùng <b>Đặt lại tất cả</b> để bật lại hướng dẫn tự động." }
     ] },
     survival: { name: "Khám phá, thời gian & sinh tồn", icon: "🕯️", steps: [
@@ -51,7 +50,7 @@
       { title: "Nói chuyện và Tin tưởng", text: "Phản hồi tích cực trong hội thoại có thể tăng <b>1 Tin tưởng</b>, ngay từ cuộc trò chuyện đầu; mỗi cuộc chỉ cộng một lần và được lưu lại. Tin tưởng tối đa 3, cần 2 để mời đồng đội và mở nhiệm vụ. <b>Thắng khiêu chiến thường giảm 1 Tin tưởng</b>, thấp nhất 0; cam kết trong trận khiêu chiến không cộng bù điểm. Trận đấu tiêu thời gian và giữ HP còn lại cho trận sau." },
       { sel: "#hiddenStatsBtn", title: "Theo dõi quan hệ", text: "Bấm <b>⋮</b> để xem Tin tưởng, thông tin đã dò và vị trí NPC đã được khám phá. Máy quay soi cũng có thể thu thập Class, cấp và vị trí đối thủ." },
       { title: "Đồng đội và lòng trung thành", text: "Đồng đội hỗ trợ chiến đấu nhưng có thể rời đi nếu bạn tụt quá xa về ĐRL trong đêm. Đồng đội Gắn bó sẽ ở lại. Giữ họ bằng cách kiếm điểm và hoàn thành nhiệm vụ." },
-      { title: "Nhiệm vụ đồng đội", text: "Nói chuyện với người đủ Tin tưởng để nhận nhiệm vụ. Mở nhật ký bằng <b>Q</b> để xem tiến độ; hoàn thành từng bước bằng cách khám phá, thu thập hoặc chiến đấu theo yêu cầu. Thưởng gồm điểm Tài Năng và Gắn bó." },
+      { title: "Nhiệm vụ đồng đội", text: "Nói chuyện với người đủ Tin tưởng để nhận nhiệm vụ. Mở nhật ký bằng <b>Q</b> để xem tiến độ; hoàn thành từng bước bằng cách khám phá, thu thập hoặc chiến đấu theo yêu cầu. Thưởng gồm vật phẩm và Gắn bó." },
       { title: "Đội hình và AI", text: "Đồng đội tự chọn hành động trong trận; bạn điều khiển người chơi. Họ có thể hồi máu, hỗ trợ hoặc gây sát thương tùy Class. HP của họ cũng cần được quản lý giữa các trận." }
     ] },
     battle: { name: "Chiến đấu từ cơ bản đến nâng cao", icon: "⚔️", steps: [
@@ -68,12 +67,10 @@
       { sel: "#pkTurn", title: "Tài nguyên và hồi chiêu", text: "Đừng dùng hết TL ngay đầu trận. Đánh thường hoặc phòng thủ để hồi, theo dõi số lượt hồi chiêu. Canh Ultimate khi có thể kết liễu hoặc xoay chuyển trận; vật phẩm Nước tăng lực cho thêm Nộ và tốc độ." },
       { title: "Kết quả trận", text: "HP còn lại được lưu sang trận kế tiếp; người thua còn tối thiểu 1 HP. Đánh bại đối thủ cho EXP và có thể cướp ĐRL, linh kiện hoặc Mảnh La Peace. Thua trận có thể mất một phần ĐRL." }
     ] },
-    talent: { name: "Class, lên cấp & tài năng", icon: "⭐", steps: [
+    growth: { name: "Class & lên cấp", icon: "⭐", steps: [
       { title: "Class quyết định lối chơi", text: "Bài trắc nghiệm đầu game chọn một trong năm Class: Đấu sĩ, Sát thủ, Pháp sư, Hộ tế hoặc Triệu hồi. Mỗi Class có chỉ số, hệ cơ bản, bộ kỹ năng và Ultimate riêng; đọc mô tả kỹ năng trước khi chọn hướng build." },
       { sel: "#hudMenuBtn", title: "EXP và cấp độ", text: "Hành trình mới bắt đầu <b>Lv1</b> cho mọi người. Cấp chỉ tăng nhờ EXP thật từ trận đấu và sự cố; thắng đối thủ mạnh cho nhiều EXP hơn. NPC không đổi cấp ngẫu nhiên hoặc tăng theo cấp của bạn. <b>⋯ → Nhân vật</b> xem tiến trình của bạn, <b>Q</b> xem dữ liệu NPC." },
-      { sel: "#talentBtn", title: "Ba nhánh Tài Năng", text: "Mở bằng <b>T</b> hoặc nút ⭐. Ba nhánh: Công kích, Bền bỉ và Thể lực. Mỗi 2 cấp nhận một điểm; nhiệm vụ đồng đội cũng thưởng điểm. Trong mỗi nhánh phải học từ bậc thấp lên bậc cao." },
-      { title: "Chọn build có chủ đích", text: "Điểm tài năng có giới hạn, nên chọn giữa sát thương/chí mạng, HP/phòng thủ hoặc hồi TL/kỹ năng. Bạn có thể <b>Tẩy điểm</b> miễn phí để đổi cách xây dựng nhân vật." },
-      { title: "Ultimate thức tỉnh", text: "Khi đạt cấp thức tỉnh, Ultimate được tăng sức mạnh. Tài năng và trang bị có thể bổ trợ thêm; xem mô tả ở bảng Tài Năng và chỉ số nhân vật để biết build hiện tại." }
+      { title: "Ultimate thức tỉnh", text: "Khi đạt cấp thức tỉnh, Ultimate được tăng sức mạnh. Trang bị bổ trợ chỉ số; xem thông tin trong bảng Nhân vật." }
     ] },
     gear: { name: "Túi đồ, chế tạo & La Peace", icon: "🎒", steps: [
       { sel: "#bagBtn", title: "Túi đồ", text: "Mở bằng <b>B</b>. Túi hiển thị vật phẩm tiêu hao, linh kiện, trang bị và La Peace. Một số vật phẩm dùng ngoài trận, một số chỉ dùng trong chiến đấu; đọc mô tả trước khi dùng." },
@@ -86,10 +83,10 @@
     ] },
     story: { name: "Chương, lựa chọn & kết thúc", icon: "📖", steps: [
       { title: "Chapter 1: vòng loại", text: "Ba đêm đầu là giai đoạn loại trừ. Tăng ĐRL, sống sót và giữ đồng đội bên mình. Mỗi đêm có thể đổi biến cố, đường đi và cơ hội thu thập." },
-      { title: "Chapter 2: chuẩn bị", text: "Sau vòng loại, bạn được hồi phục và bước vào đêm chuẩn bị trước đại chiến. Dùng thời gian để hồi máu, hoàn thiện trang bị, nhiệm vụ, tài năng và đội hình." },
+      { title: "Chapter 2: chuẩn bị", text: "Sau vòng loại, bạn được hồi phục và bước vào đêm chuẩn bị trước đại chiến. Dùng thời gian để hồi máu, hoàn thiện trang bị, nhiệm vụ và đội hình." },
       { title: "Đại chiến và lựa chọn", text: "Trận cuối kiểm tra khả năng chiến đấu và né QTE. Tùy những gì bạn đã làm, có thể chọn đối đầu theo luật, dùng La Peace cùng đồng đội Gắn bó hoặc đi theo sức mạnh vấy bẩn." },
       { title: "Điều kiện kết thúc", text: "Xây dựng Gắn bó, thu thập đủ La Peace và hạ The TIU nhiều lần để mở các nhánh kết thúc khác nhau. Màn kết thúc cho biết còn bao nhiêu kết cục chưa khám phá." },
-      { title: "New Game+", text: "Sau khi hoàn thành, New Game+ giữ lại cấp, tài năng và trang bị cùng phần thưởng theo kết thúc. Địch và The TIU mạnh hơn, đồng thời biến cố xuất hiện mọi đêm." }
+      { title: "New Game+", text: "Sau khi hoàn thành, New Game+ bắt đầu lại Lv1, giữ trang bị và di vật cùng phần thưởng theo kết thúc. Địch và The TIU mạnh hơn, đồng thời biến cố xuất hiện mọi đêm." }
     ] },
   };
 
@@ -228,7 +225,7 @@
     }
     if (!idle() || !settled) return;
     if (!d.basic && !snoozed.basic && !(S.ng > 0) && S.chapter === 1 && S.night === 1) { start("basic"); return; }
-    if (d.basic && !d.talent && !snoozed.talent && RPG.getState && RPG.getState() && RPG.player().level >= 3 && RPG.talentPoints(RPG.player()) > 0) { start("talent"); return; }
+    if (d.basic && !d.growth && !snoozed.growth && RPG.getState && RPG.getState() && RPG.player().level >= 3) { start("growth"); return; }
     // Dạy đúng lúc gặp cơ chế lần đầu thay vì bắt người chơi phải tự tìm trong menu.
     if (!d.events && !snoozed.events && S.activeEvents && S.activeEvents[S.playerRoom]) { start("events"); return; }
     if (!d.social && !snoozed.social && window.TiuGame && window.TiuGame.roomNPCs().length) { start("social"); return; }

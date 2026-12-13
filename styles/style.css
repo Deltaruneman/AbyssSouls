@@ -109,15 +109,15 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 #soundToggleBtn.muted #soundIcon{opacity:0.6;}
 /* ---------- Mục 2: nút Rón Rén (Sneak Mode) — cùng khuôn dạng nút HUD, riêng trạng thái "active" ---------- */
 #bagArea{display:flex;align-items:center;gap:4px;flex-shrink:0;}
-#bagBtn,#talentBtn,#helpBtn{display:flex;align-items:center;justify-content:center;gap:5px;height:38px;flex-shrink:0;padding:0 12px;
+#bagBtn,#helpBtn{display:flex;align-items:center;justify-content:center;gap:5px;height:38px;flex-shrink:0;padding:0 12px;
   background:#0d0e10;border:1px solid var(--line);color:var(--text);font-family:var(--font-mono);font-size:19px;cursor:pointer;border-radius:0;
   box-shadow:2px 3px 0 rgba(0,0,0,0.55);transition:border-color .1s,color .1s,box-shadow .1s;position:relative;}
-#bagBtn::before,#talentBtn::before{content:'[';position:absolute;left:3px;color:var(--text-dim);opacity:0;transition:opacity .1s;}
-#bagBtn::after,#talentBtn::after{content:']';position:absolute;right:3px;color:var(--text-dim);opacity:0;transition:opacity .1s;}
-#bagBtn:hover,#talentBtn:hover{border-color:var(--amber);color:var(--amber);box-shadow:3px 4px 0 rgba(0,0,0,0.6);
+#bagBtn::before{content:'[';position:absolute;left:3px;color:var(--text-dim);opacity:0;transition:opacity .1s;}
+#bagBtn::after{content:']';position:absolute;right:3px;color:var(--text-dim);opacity:0;transition:opacity .1s;}
+#bagBtn:hover{border-color:var(--amber);color:var(--amber);box-shadow:3px 4px 0 rgba(0,0,0,0.6);
   animation:termBtnShake .28s steps(2) 1;
   text-shadow:1.5px 0 var(--blood-bright),-1.5px 0 var(--scan);padding:0 16px;}
-#bagBtn:hover::before,#bagBtn:hover::after,#talentBtn:hover::before,#talentBtn:hover::after{opacity:1;color:var(--amber);}
+#bagBtn:hover::before,#bagBtn:hover::after{opacity:1;color:var(--amber);}
 #bagCountBadge{font-family:var(--font-mono);font-size:14px;color:var(--scan);}
 /* ---- Nút nhỏ "chỉ số ẩn" (độ tin tưởng NPC, v.v.) nằm sát bên phải ô túi đồ ---- */
 #hiddenStatsWrap{position:relative;flex-shrink:0;}
@@ -875,10 +875,8 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 .pkSpFill{height:100%;width:0;background:#4aa3ff;transition:width .4s;}
 .pkSpNum{font-size:12px;color:#8cc4ff;min-width:2.2em;text-align:right;}
 
-#talentBadge{font-family:var(--font-mono);font-size:14px;color:var(--amber);}
-#talentBtn.has-points{border-color:var(--amber);animation:termBtnShake .28s steps(2) 1;}
-.talentBranch{margin:10px 0 4px;font-size:14px;letter-spacing:1px;color:var(--amber);}
-.shopItem.talentOn{border-color:var(--amber);background:rgba(226,182,92,.08);}
+.menuSectionTitle{margin:10px 0 4px;font-size:14px;letter-spacing:1px;color:var(--amber);}
+.shopItem.menuSelected{border-color:var(--amber);background:rgba(226,182,92,.08);}
 
 /* ===== Biến cố mỗi đêm ===== */
 body.mod-blackout #app::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 18%,rgba(0,0,0,.78) 78%);}
@@ -886,18 +884,6 @@ body.mod-fog #app::after{content:'';position:fixed;inset:0;pointer-events:none;z
 body.mod-bloodmoon #app::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at 50% 40%,rgba(120,0,0,.0) 30%,rgba(140,10,10,.35) 100%);mix-blend-mode:multiply;}
 body.mod-midterm #nightBadge{color:var(--amber);}
 
-/* ===== Bảng Tài Năng gọn ===== */
-.talentPts{font-size:16px;margin:0 0 8px;} .talentPts span{font-size:13px;color:var(--text-dim);}
-.talentGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.talentCol{display:flex;flex-direction:column;gap:6px;}
-.talentHead{font-size:13px;letter-spacing:1px;color:var(--amber);text-align:center;padding-bottom:2px;border-bottom:1px solid var(--line);}
-.talentNode{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--text);cursor:pointer;font-family:inherit;text-align:center;}
-.talentNode .tnIcon{font-size:22px;} .talentNode .tnName{font-size:14px;font-weight:700;} .talentNode .tnShort{font-size:12px;color:var(--text-dim);line-height:1.25;}
-.talentNode.can{border-color:var(--amber);}
-.talentNode.on{background:rgba(226,182,92,.14);border-color:var(--amber);}
-.talentNode.lock{opacity:.4;cursor:default;}
-.talentNode.kb{outline:2px solid var(--amber);outline-offset:2px;}
-@media (max-width:560px){.talentGrid{grid-template-columns:1fr;} .talentNode{flex-direction:row;gap:8px;justify-content:flex-start;text-align:left;} .talentNode .tnShort{margin-left:auto;}}
 
 /* =====================================================================
    TINH CHỈNH GIAO DIỆN — chữ lớn hơn, bố cục co giãn, dễ đọc
@@ -920,7 +906,7 @@ body.mod-midterm #nightBadge{color:var(--amber);}
 #logPane{width:300px;max-height:250px;line-height:1.5;}
 #miniMapWrap{width:230px;bottom:282px;}
 
-/* --- Hộp thoại / cửa hàng / chế tạo / tài năng: cuộn được, không bị cắt --- */
+/* --- Hộp thoại / cửa hàng / chế tạo: cuộn được, không bị cắt --- */
 #mgBox{max-height:92vh;display:flex;flex-direction:column;width:min(760px,94vw);}
 #mgBody{overflow-y:auto;max-height:64vh;padding-right:6px;line-height:1.5;}
 #mgFooter{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0;}
@@ -947,9 +933,6 @@ body.mod-midterm #nightBadge{color:var(--amber);}
 #roomDesc{line-height:1.55;}
 #nightBrief{line-height:1.55;}
 
-/* --- Bảng Tài Năng: ô to, dễ bấm --- */
-.talentNode{padding:10px 6px;min-height:84px;justify-content:center;}
-.talentGrid{gap:10px;}
 
 /* --- Màn hình hẹp: thu gọn mà vẫn đọc được --- */
 @media (max-width:900px){
@@ -1132,7 +1115,7 @@ button.toggle{padding:0;flex-shrink:0;cursor:pointer;}
 #pkField.escapedArena::before { content:"SÂN THƯỢNG TÒA E"; position:absolute; top:12px; left:50%; transform:translateX(-50%); color:#dcc5ee; font-size:11px; letter-spacing:.16em; pointer-events:none; }
 
 /* Full touch controls, including tablets and landscape phones. */
-.pkTouchHint,.tnDesc{display:none;}
+.pkTouchHint{display:none;}
 #pauseBtn{min-width:44px;min-height:38px;border:1px solid var(--line);background:#201c16;color:var(--amber);cursor:pointer;}
 #mobileControls{--stick-size:116px;position:fixed;z-index:60;left:0;right:0;bottom:0;box-sizing:border-box;
   height:calc(var(--mobile-controls-height) + env(safe-area-inset-bottom));padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
@@ -1149,7 +1132,7 @@ button.toggle{padding:0;flex-shrink:0;cursor:pointer;}
 #mobileInteractHint{font-size:11px;line-height:16px;color:#e0d5bc;text-align:center;overflow:hidden;overflow-wrap:anywhere;}
 #mobilePanelButtons{display:flex;justify-content:center;gap:12px;}
 #mobilePanelButtons .panelToggleBtn{display:flex;position:static;width:52px;height:44px;margin:0;border-radius:6px;flex-shrink:0;}
-#mobileShortcuts{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+#mobileShortcuts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
 #mobileShortcuts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:3px 1px;border:1px solid #575047;border-radius:5px;background:#24272c;color:#f1e5cc;font-size:17px;line-height:1;}
 #mobileShortcuts span{font-size:11px;line-height:1.3;}
 .mobilePanelClose{display:none;}
@@ -1185,10 +1168,9 @@ body.touch-ui{--mobile-controls-height:198px;}
 .touch-ui #vnFooter{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px;}
 .touch-ui #vnFooter button{font-size:12px;padding:8px;margin:0;}
 .touch-ui #vnHint{display:none;}
-.touch-ui .pkTouchHint,.touch-ui .tnDesc{display:block;font-size:11px;font-weight:400;line-height:1.4;color:#d0c8b8;white-space:normal;text-transform:none;letter-spacing:0;}
+.touch-ui .pkTouchHint{display:block;font-size:11px;font-weight:400;line-height:1.4;color:#d0c8b8;white-space:normal;text-transform:none;letter-spacing:0;}
 .touch-ui .pkDetail{display:none;}
 .touch-ui #pkMenu>.pkBtn,.touch-ui #pkMenu::after{flex-shrink:0;}
-.touch-ui .tnDesc{margin-top:5px;}
 .touch-ui #pkMenu:not(:empty)::after{content:'Chạm lệnh để chọn · Chạm Quay lại để đổi lựa chọn';}
 .touch-ui #qtePad{display:grid;flex-shrink:0;}
 .touch-ui #dodgeBox{height:min(76dvh,600px);max-height:calc(100dvh - 64px);width:min(96vw,640px);}
@@ -1208,7 +1190,6 @@ body.touch-ui{--mobile-controls-height:198px;}
 .touch-ui #titleScreen .titleNote span::after{content:'Chạm nút để bắt đầu';font-size:11px;}
 .touch-ui #tutCard{max-height:calc(100dvh - 24px);overflow-y:auto;}
 @media(max-width:600px){
-  .touch-ui .talentGrid{grid-template-columns:1fr;}
   .touch-ui .shopItem{flex-wrap:wrap;gap:6px;}
   .touch-ui .shopItem>span{min-width:0;overflow-wrap:anywhere;}
   .touch-ui #bagArea{gap:3px;}
@@ -1219,7 +1200,7 @@ body.touch-ui{--mobile-controls-height:198px;}
   .touch-ui #mobileControls{grid-template-columns:126px minmax(0,1fr) minmax(150px,32%);grid-template-rows:120px;gap:8px;}
   .touch-ui #mobileStick{grid-column:1;grid-row:1;}
   .touch-ui #mobileActions{grid-column:3;grid-row:1;grid-template-rows:44px 24px 44px;}
-  .touch-ui #mobileShortcuts{grid-column:2;grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);}
+  .touch-ui #mobileShortcuts{grid-column:2;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,1fr);}
   .touch-ui #hud{max-height:24dvh;}
 }
 @media(max-height:650px){

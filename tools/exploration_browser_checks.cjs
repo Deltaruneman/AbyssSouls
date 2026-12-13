@@ -27,10 +27,10 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,key}){
   await key('Escape');assert(await evaluate(`TiuGame.canExplore()&&document.activeElement.id==='hudMenuBtn'`),'Escape closes tools before pausing');
   await tap('#hudMenuBtn');await tap('#profileBtn');
   assert(await evaluate(`document.querySelector('#mgTitle').textContent==='NHÂN VẬT'&&document.querySelectorAll('.profileStats dd').length===6&&!document.querySelector('#mgBody').textContent.includes('NaN')`),'Profile must show actual stats');await key('Escape');
-  // In the compact desktop layout B/T still work while their buttons are inside the closed menu.
+  // In the compact desktop layout B still works inside the closed menu.
   await send('Emulation.setDeviceMetricsOverride',{width:1024,height:768,deviceScaleFactor:1,mobile:false});await sleep(100);
   assert(await evaluate(`document.querySelector('#bagArea').parentElement.id==='hudToolsMenu'`));
-  for(const [k,title]of [['b','TÚI ĐỒ'],['t','TÀI NĂNG']]){
+  for(const [k,title]of [['b','TÚI ĐỒ']]){
     await key(k,'Key'+k.toUpperCase());assert(await evaluate(`document.querySelector('#mgTitle').textContent.includes(${JSON.stringify(title)})`));await key('Escape');
   }
   await screenshot('exploration-compact');

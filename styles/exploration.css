@@ -6,6 +6,15 @@
 #mobileSprint:disabled{opacity:.4;}
 #app{height:100dvh;min-height:0;border-width:4px;box-shadow:none;}
 #app::before,#app::after{display:none;}
+/* Pursuit stays visible between rooms until the player loses The TIU. */
+#tiuChaseFx{display:none;position:fixed;inset:0;z-index:68;pointer-events:none;border:3px solid #b92238;box-shadow:inset 0 0 75px 18px #a009246b;background:radial-gradient(ellipse at center,transparent 45%,#8f001b55 100%);}
+body.tiu-chase-active #tiuChaseFx{display:block;}
+body.tiu-chase-glitch #tiuChaseFx::before{content:'';position:absolute;inset:0;opacity:.3;background:repeating-linear-gradient(0deg,transparent 0 8px,#cf315533 9px 10px,transparent 11px 27px);animation:tiuChaseNoise 1.1s steps(1,end) infinite;}
+body.tiu-chase-glitch #tdCanvas{filter:drop-shadow(2px 0 #e92e4666) drop-shadow(-2px 0 #43bde04d);}
+body.tiu-chase-shake #tdCanvas{animation:tiuChaseShake .28s linear infinite;}
+@keyframes tiuChaseShake{0%,100%{transform:translate(0,0);}20%{transform:translate(-2px,1px);}40%{transform:translate(2px,-1px);}60%{transform:translate(-1px,-2px);}80%{transform:translate(1px,2px);}}
+@keyframes tiuChaseNoise{0%,100%{clip-path:inset(12% 0 78%);transform:translateX(-5px);}25%{clip-path:inset(66% 0 17%);transform:translateX(5px);}50%{clip-path:inset(35% 0 55%);transform:translateX(-3px);}75%{clip-path:inset(82% 0 8%);transform:translateX(3px);}}
+@media(prefers-reduced-motion:reduce){body.tiu-chase-active #tdCanvas{animation:none;filter:none;}#tiuChaseFx::before{display:none;}}
 #hud{flex-wrap:nowrap;flex-shrink:0;gap:16px;min-height:64px;padding:10px 16px;background:#121820;border:0;border-bottom:1px solid #303741;box-shadow:none;}
 #hud::before,#hud::after{display:none;}
 #hud .hud-block{min-width:0;gap:4px;}

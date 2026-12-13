@@ -73,6 +73,50 @@ test('TIU does not track across rooms while patrolling and loses pursuit after t
   player.room='C';assert.equal(engine.playerMoved(s),true);assert.equal(s.tiuChase.active,false);
   const room=s.monsterRoom;for(let i=0;i<300;i++)engine.update(s,.05,{ids:['WIBU'],player});assert.equal(s.monsterRoom,room);
 });
+test('offscreen TIU patrol advances one room per clock step and detects entry immediately',()=>{
+  const {engine,s,player}=fixture();s.tiuOn=true;
+  const a=s.worldActors.TIU,position={x:a.x,y:a.y};
+  for(let i=0;i<300;i++)engine.update(s,.05,{ids:['WIBU'],player});
+  assert.deepEqual({x:a.x,y:a.y},position,'Offscreen patrol must not simulate walking');
+  const next=rooms[a.room].connects.find(r=>r!==player.room),from=a.room;
+  let changes=0;
+  assert(engine.patrol(s,next,{player,onRoomChange(id,f,t){assert.equal(id,'TIU');assert.equal(f,from);assert.equal(t,next);changes++;}}));
+  assert.equal(s.monsterRoom,next);assert.equal(a.room,next);assert.equal(changes,1);
+  const door=maps[next].exits.find(e=>e.to===from);
+  assert.equal(a.x,door.x+.5);assert.equal(a.y,door.y+.5);
+  assert.equal(s.tiuChase?.active,undefined);
+  const target=rooms[next].connects[0];player.room=target;player.x=18.5;player.y=4.5;
+  assert(engine.patrol(s,target,{player}));assert.equal(s.tiuChase.active,true);
+  assert.equal(engine.patrol(s,next,{player}),false,'Patrol cannot override pursuit');
+});
+test('visible TIU patrol departures walk to the door; save/load preserves clock patrol and detection guards',()=>{
+  let {engine,s,player}=fixture();s.tiuOn=true;player.room=s.monsterRoom;
+  s.invulnUntil=100;const a=s.worldActors.TIU;
+  Object.assign(a,{x:3.5,y:4.5});
+  const from=a.room,to=rooms[from].connects[0];
+  assert(engine.patrol(s,to,{player}));assert.equal(s.monsterRoom,from);
+  for(let i=0;i<2000&&s.monsterRoom===from;i++)engine.update(s,.05,{ids:['WIBU'],player});
+  assert.equal(s.monsterRoom,to);assert.equal(s.tiuChase?.active,undefined);
+  s=JSON.parse(JSON.stringify(s));engine=Actors.create({maps,rooms,rng:()=>.2});engine.ensure(s,['WIBU']);
+  const saved={...s.worldActors.TIU,moving:false};
+  for(let i=0;i<300;i++)engine.update(s,.05,{ids:['WIBU'],player});
+  assert.deepEqual(s.worldActors.TIU,saved);
+  player.room=to;s.invulnUntil=0;engine.detect(s,player,()=>true);assert.equal(s.tiuChase?.active,undefined);
+  s.tiuChase={active:false,rooms:2,cooldownUntil:30};engine.detect(s,player);assert.equal(s.tiuChase.active,true,'Legacy cooldown must not block a new encounter');
+});
+test('returning to TIU after two exits immediately starts a fresh chase, including after save/load',()=>{
+  let {engine,s,player}=fixture();s.tiuOn=true;player.room=s.monsterRoom;
+  engine.detect(s,player);assert(s.tiuChase.active);
+  player.room='B';assert.equal(engine.playerMoved(s),false);
+  player.room='C';assert.equal(engine.playerMoved(s),true);assert(!s.tiuChase.active);
+  const minute=s.gameMinutes;
+  s=JSON.parse(JSON.stringify(s));engine=Actors.create({maps,rooms,rng:()=>.2});engine.ensure(s,['WIBU']);
+  engine.detect(s,player);assert(!s.tiuChase.active,'Remaining in another room must not restart pursuit');
+  player.room=s.monsterRoom;engine.detect(s,player);
+  assert.equal(s.gameMinutes,minute);assert(s.tiuChase.active);assert.equal(s.tiuChase.rooms,0);
+  player.room='B';assert.equal(engine.playerMoved(s),false);player.room='C';assert.equal(engine.playerMoved(s),true);
+  player.room=s.monsterRoom;s.invulnUntil=minute+10;engine.detect(s,player);assert(!s.tiuChase.active,'Post-battle immunity still applies');
+});
 const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
 function mover(){
   const ctx={TD:{x:0,y:0,keys:{d:true}},S:{stamina:100},TD_SPEED:4.4,TD_SPRINT_MULT:1.65,TD_STAMINA_PER_TILE:.6,tdCollides:()=>false,Math};

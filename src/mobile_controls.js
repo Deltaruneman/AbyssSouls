@@ -39,7 +39,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   interact.onclick=()=>{stop();game.interact();};
   if(sprint)sprint.onclick=()=>{if(game.touchState().canMove)game.touchSprint(!game.touchState().sprint);};
-  const actions={map:()=>game.openMap(),bag:()=>$('bagBtn').click(),talent:()=>$('talentBtn').click(),journal:()=>$('journalBtn').click(),pause:()=>game.pause()};
+  const actions={map:()=>game.openMap(),bag:()=>$('bagBtn').click(),journal:()=>$('journalBtn').click(),pause:()=>game.pause()};
   controls.querySelectorAll('[data-mobile-action]').forEach(button=>{
     button.onclick=()=>{if(!game.canExplore())return;stop();closePanels();actions[button.dataset.mobileAction]();};
   });

@@ -52,7 +52,7 @@ async function run(){
     assert.equal(errors.length,0,errors.join('\n'));console.log('Mobile screenshots: '+output);return;
   }
   await require('./fx_browser_checks.cjs')({evaluate,sleep,send});
-  await evaluate(`localStorage.setItem('tiu_tut_done',JSON.stringify({basic:true,battle:true,talent:true,events:true,social:true,gear:true}));`);
+  await evaluate(`localStorage.setItem('tiu_tut_done',JSON.stringify({basic:true,battle:true,growth:true,events:true,social:true,gear:true}));`);
   assert(await evaluate(`!document.querySelector('#titleScreen').classList.contains('hidden')`));
   assert(await evaluate(`document.querySelectorAll('#accessGate,#arenaBtn').length===0`));
   await screenshot('01-title');
@@ -70,7 +70,10 @@ async function run(){
   await key('Enter');await key(' ' ,'Space');
   assert.notEqual(await evaluate(`document.querySelector('#vnText').textContent`),initial,'Dialogue Enter/Space did not advance');
   await finishDialogue();await waitFor(`TiuGame.canExplore()`);
+  assert(await evaluate(`!document.querySelector('#talentBtn,#talentBadge,[data-mobile-action="talent"]')`));
+  await key('t','KeyT');assert(await evaluate(`TiuGame.canExplore()`),'Removed T shortcut still opens a menu');
   await screenshot('02-exploration');
+  await require('./tiu_chase_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
   await require('./room_tiles_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
   await require('./exploration_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep,key});
   await require('./menu_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep,key});

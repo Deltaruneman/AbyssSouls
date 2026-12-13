@@ -1,0 +1,241 @@
+{
+  "generator": "Built-in image_gen",
+  "size": [
+    16,
+    16
+  ],
+  "processing": "Nearest-neighbor center sampling to 16x16, per-sprite flat palette, binary transparency. Requested pixel output.",
+  "assets": [
+    {
+      "id": "fighter",
+      "kind": "class",
+      "path": "assets/images/pixel/classes/fighter.png",
+      "generationFile": "exec-526aeb6b-17d2-4fab-b0ac-65d9c39909ae.png",
+      "palette": [
+        "#15151f",
+        "#563b25",
+        "#a66a12",
+        "#e6a522",
+        "#ffe2a1",
+        "#9ba2ae"
+      ],
+      "prompt": "Create ONE tiny 16 by 16 PIXEL ART game icon: a simple squat golden shield with a short vertical grey sword behind it, Fighter class role emblem. The artwork is drawn on an EXACT 16 columns by 16 rows logical pixel grid, presented enlarged with nearest neighbor for visibility. Each logical pixel is one flat solid-color square. Use at most SIX flat colors: black outline, dark brown, ochre gold, pale gold, grey metal, transparent background. Sprite silhouette must fit within logical columns 2 through 13 and rows 1 through 14. Extremely simple retro 8-bit RPG inventory icon; bold chunky clusters with minimal detail, readable at original 16x16. Centered. Transparent background. No borders, no letters, no text, no gradients, no antialiasing, no tiny subpixel details, no realistic texture, no ornamental heraldry, no glow, no shadow, no smooth curves. Output square."
+    },
+    {
+      "id": "assassin",
+      "kind": "class",
+      "path": "assets/images/pixel/classes/assassin.png",
+      "generationFile": "exec-dc1383db-cbd2-46f1-b026-44048c8fbb02.png",
+      "palette": [
+        "#15151f",
+        "#454552",
+        "#9ba2ae",
+        "#f5efda",
+        "#8c2334"
+      ],
+      "prompt": "ONE very simple retro RPG class icon: two tiny crossed silver daggers with a dark red handle. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, charcoal, silver, white, dark red and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "mage",
+      "kind": "class",
+      "path": "assets/images/pixel/classes/mage.png",
+      "generationFile": "exec-4f895e05-2e2e-4f54-9229-6e036ae718f7.png",
+      "palette": [
+        "#15151f",
+        "#192958",
+        "#3658a5",
+        "#86bdf2",
+        "#f5efda"
+      ],
+      "prompt": "ONE very simple retro RPG class icon: a tiny open blue book and one small four-point pale blue star above it. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, navy, medium blue, light blue, ivory and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "healer",
+      "kind": "class",
+      "path": "assets/images/pixel/classes/healer.png",
+      "generationFile": "exec-d459434f-a174-4bf1-93df-6d86f692481c.png",
+      "palette": [
+        "#15151f",
+        "#174c37",
+        "#438d4b",
+        "#b3dd88",
+        "#f5efda"
+      ],
+      "prompt": "ONE very simple retro RPG class icon: one squat small green potion flask with a white cap and white plus-shaped glint. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, dark green, medium green, pale green, ivory and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "summoner",
+      "kind": "class",
+      "path": "assets/images/pixel/classes/summoner.png",
+      "generationFile": "exec-e3f28980-5949-4d3c-bbd4-41730f3ff52d.png",
+      "palette": [
+        "#15151f",
+        "#35224e",
+        "#8752b8",
+        "#d2a4ef",
+        "#9ba2ae",
+        "#f5efda"
+      ],
+      "prompt": "ONE very simple retro RPG class icon: one tiny purple eye floating over a short simple grey sword. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, dark purple, purple, pale violet, grey, ivory and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "bimbim",
+      "kind": "item",
+      "path": "assets/images/pixel/items/bimbim.png",
+      "generationFile": "exec-6abc36a6-f414-4018-a44e-fdeb890f5a4c.png",
+      "palette": [
+        "#15151f",
+        "#8c2334",
+        "#d8483f",
+        "#e6a522",
+        "#f5dfb3"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: a tiny red potato chip packet, simple cream label and two small golden crisps at its open top. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, dark red, red, ochre, cream and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "water",
+      "kind": "item",
+      "path": "assets/images/pixel/items/water.png",
+      "generationFile": "exec-4293bf57-0bc2-4b8a-9903-b74a0f574e8c.png",
+      "palette": [
+        "#15151f",
+        "#192958",
+        "#3658a5",
+        "#55b7c2",
+        "#f5df80",
+        "#9ba2ae"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny blue energy drink can with a single pale yellow lightning mark. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, navy, blue, cyan, pale yellow, silver and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "camera",
+      "kind": "item",
+      "path": "assets/images/pixel/items/camera.png",
+      "generationFile": "exec-4315ba2a-203b-4934-8b63-f8323d2939e4.png",
+      "palette": [
+        "#15151f",
+        "#454552",
+        "#6a7082",
+        "#b9c2ca",
+        "#5180cc"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny dark grey camcorder with a blue circular lens and a small side grip. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, charcoal, grey, silver, blue and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "flash",
+      "kind": "item",
+      "path": "assets/images/pixel/items/flash.png",
+      "generationFile": "exec-881e54bc-8210-42a4-8ff1-f146db34e6b4.png",
+      "palette": [
+        "#15151f",
+        "#454552",
+        "#9ba2ae",
+        "#a66a12",
+        "#f5df80",
+        "#f5efda"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny rectangular yellow portable flash lamp on a short dark-grey handle. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, charcoal, grey, ochre, pale yellow, ivory and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "grenade",
+      "kind": "item",
+      "path": "assets/images/pixel/items/grenade.png",
+      "generationFile": "exec-a4cea195-0701-4741-9e1c-dfbe7e279b08.png",
+      "palette": [
+        "#15151f",
+        "#454552",
+        "#9ba2ae",
+        "#192958",
+        "#55b7c2",
+        "#f5efda"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny fictional electric pulse orb, grey shell and a cyan center, a simple magical RPG prop. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, charcoal, grey, dark blue, cyan, ivory and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "trap",
+      "kind": "item",
+      "path": "assets/images/pixel/items/trap.png",
+      "generationFile": "exec-4992d27d-ee9b-47c7-9d4d-36f82f9cf664.png",
+      "palette": [
+        "#15151f",
+        "#563b25",
+        "#a66a12",
+        "#f5df80",
+        "#c97436"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny round brass sensor puck next to a short neatly wound orange cable coil. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, dark brown, ochre, pale gold, orange and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "antidote",
+      "kind": "item",
+      "path": "assets/images/pixel/items/antidote.png",
+      "generationFile": "exec-b7da2a29-9811-4eea-ac82-5580535f59b6.png",
+      "palette": [
+        "#15151f",
+        "#174c37",
+        "#438d4b",
+        "#b3dd88",
+        "#f5efda"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny green medicine bottle with an ivory cap, pale blank label and a single white tablet at its foot. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, dark green, green, pale green, ivory and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "tainted_bimbim",
+      "kind": "item",
+      "path": "assets/images/pixel/items/tainted_bimbim.png",
+      "generationFile": "exec-84a14ecc-9284-45a6-ac16-d4c85380d36a.png",
+      "palette": [
+        "#15151f",
+        "#35224e",
+        "#8752b8",
+        "#bf3ba4",
+        "#d2a4ef"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny black-purple chip packet, magenta zigzag marking and two pale violet crisps at top. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, dark purple, purple, magenta, pale violet and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "tainted_core",
+      "kind": "item",
+      "path": "assets/images/pixel/items/tainted_core.png",
+      "generationFile": "exec-9daae6a1-d315-42c2-bce6-6737f7489768.png",
+      "palette": [
+        "#15151f",
+        "#454552",
+        "#9ba2ae",
+        "#8c2334",
+        "#d8483f",
+        "#f28d8d"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny red diamond-shaped crystal in a dark grey holder. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, charcoal, grey, dark red, red, pale red and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "tainted_shroud",
+      "kind": "item",
+      "path": "assets/images/pixel/items/tainted_shroud.png",
+      "generationFile": "exec-19529b31-374d-49f7-8bbf-2ab1e012cd3d.png",
+      "palette": [
+        "#15151f",
+        "#35224e",
+        "#8752b8",
+        "#d2a4ef",
+        "#e6a522"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny folded purple hooded cape with an ochre clasp. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, dark purple, purple, pale violet, ochre and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    },
+    {
+      "id": "armor",
+      "kind": "item",
+      "path": "assets/images/pixel/items/armor.png",
+      "generationFile": "exec-da6cdfc6-2d08-41ce-971f-2f447556a9d8.png",
+      "palette": [
+        "#15151f",
+        "#563b25",
+        "#8c6038",
+        "#c89860",
+        "#f5dfb3",
+        "#9ba2ae"
+      ],
+      "prompt": "ONE very simple retro RPG item icon: one tiny tan cardboard chest vest with two grey tape straps. TRUE 16x16 PIXEL ART on exactly sixteen by sixteen logical square pixels, enlarged by nearest neighbor only. Sprite fills about 12 by 12 pixels in center of 16x16. Use only black, dark brown, brown, tan, cream, grey and transparent background. Flat solid pixel colors, hard square edges, chunky readable silhouette, one pixel dark outline. Keep details extremely minimal: 8-bit handheld game inventory sprite. Genuine transparent alpha background. No text, letters, numbers, gradients, antialiasing, realistic textures, ornament, glow, lighting effects, border, frame, scenery, shadows. Square image."
+    }
+  ]
+}

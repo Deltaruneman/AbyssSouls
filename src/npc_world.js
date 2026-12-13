@@ -79,7 +79,7 @@
       const w=ensure(s),[a,b]=ids.map(RPG.get);
       if(!a||!b||a.id===b.id||!a.alive||!b.alive||a.inParty||b.inParty||ids.some(id=>fightFor(s,id)||s.npcApproach?.id===id)||s.npcRoom[a.id]!==s.npcRoom[b.id])return null;
       const room=s.npcRoom[a.id];
-      ids.forEach(id=>{delete w.tasks[id];RPG.autoTalents(RPG.get(id),0);});
+      ids.forEach(id=>{delete w.tasks[id];});
       const B=Combat.create({allies:[a],enemies:[b],autoPlayer:true,maxRounds:24,chapter:s.chapter,night:s.night,aiLevel:1});
       const fight={id:'npc-'+w.nextId++,room,ids:ids.slice(),reason,remaining:4,seed:Math.floor(rng()*0xffffffff)>>>0,snapshot:Combat.snapshot(B)};
       w.battles.push(fight);const pair=ids.slice().sort().join(':');w.pairs[pair]=(w.pairs[pair]||0)+1;

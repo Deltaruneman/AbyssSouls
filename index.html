@@ -11,8 +11,10 @@
 <link rel="stylesheet" href="styles/exploration.css">
 <link rel="stylesheet" href="styles/battle.css">
 <link rel="stylesheet" href="styles/menus.css">
+<link rel="stylesheet" href="styles/game_assets.css">
 </head>
 <body>
+<div id="tiuChaseFx" aria-hidden="true"></div>
 <div id="app">
   <div id="hud">
     <div class="hud-block" id="clockBlock"><span id="nightBadge">ĐÊM 1</span><span id="clockVal">00:00</span></div>
@@ -33,7 +35,6 @@
     <div class="hud-block" id="tiuTrace"><span class="hud-label" id="tiuLastSeenLabel">DẤU VẾT THE TIU</span><span class="hud-value" id="tiuLastSeen">—</span></div>
     <div id="bagArea">
       <button id="journalBtn" title="Nhật ký hành trình [Q]" aria-label="Nhật ký hành trình [Q]">Nhật ký <kbd>Q</kbd></button>
-      <button id="talentBtn" title="Tài năng [T]">Tài năng <span id="talentBadge"></span></button>
       <button id="bagBtn" title="Túi đồ [B]" aria-label="Túi đồ [B]">Túi <span id="bagCountBadge">0</span></button>
     </div>
     <button id="hudMenuBtn" type="button" aria-expanded="false" aria-controls="hudToolsMenu" aria-label="Menu nhân vật, hướng dẫn và âm thanh">⋯</button>
@@ -119,7 +120,6 @@
   <div id="mobileShortcuts">
     <button type="button" data-mobile-action="map">🗺 <span>Bản đồ</span></button>
     <button type="button" data-mobile-action="bag">🎒 <span>Túi đồ</span></button>
-    <button type="button" data-mobile-action="talent">⭐ <span>Tài năng</span></button>
     <button type="button" data-mobile-action="journal">📖 <span>Nhật ký</span></button>
     <button type="button" data-mobile-action="pause">⏸ <span>Tạm dừng</span></button>
   </div>
@@ -258,6 +258,7 @@
 <script src="src/map.js"></script>
 <script src="src/world_actors.js"></script>
 <script src="src/rpg_core.js"></script>
+<script src="src/game_assets.js"></script>
 <script src="src/rpg_combat.js"></script>
 <script src="src/npc_world.js"></script>
 <script src="src/battle_auto.js"></script>

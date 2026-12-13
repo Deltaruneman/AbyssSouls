@@ -4,6 +4,26 @@ const fs=require('node:fs'),vm=require('node:vm');
 const RPG=require('../src/rpg_core.js'),Combat=require('../src/rpg_combat.js');
 const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
 
+test('TIU pursuit FX survive a room exit and independently respect shake, flash and reduced motion',()=>{
+  const classes=new Set();
+  const ctx={S:{running:true,tiuOn:true,tiuChase:{active:true,rooms:0},paused:false},SETTINGS:{shake:true,flash:true},
+    reduce:false,battle:false,isBattleActive:()=>ctx.battle,reducedMotion:()=>ctx.reduce,
+    shakeFxAllowed:()=>ctx.SETTINGS.shake&&!ctx.reduce,
+    document:{body:{classList:{toggle(k,on){if(on)classes.add(k);else classes.delete(k);}}}}};
+  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function syncTiuChaseFx('),source.indexOf('function tdLoop(')),ctx);
+  const sync=()=>ctx.syncTiuChaseFx();sync();
+  assert.deepEqual([...classes],['tiu-chase-active','tiu-chase-shake','tiu-chase-glitch']);
+  ctx.S.tiuChase.rooms=1;sync();assert(classes.has('tiu-chase-active'));
+  ctx.SETTINGS.shake=false;sync();assert(!classes.has('tiu-chase-shake'));assert(classes.has('tiu-chase-glitch'));
+  ctx.SETTINGS.shake=true;ctx.SETTINGS.flash=false;sync();assert(classes.has('tiu-chase-shake'));assert(!classes.has('tiu-chase-glitch'));
+  ctx.SETTINGS.flash=true;ctx.reduce=true;sync();assert.deepEqual([...classes],['tiu-chase-active']);
+  ctx.reduce=false;ctx.S.paused=true;sync();assert.deepEqual([...classes],['tiu-chase-active']);
+  ctx.S.paused=false;ctx.S.tiuChase.active=false;sync();assert.equal(classes.size,0);
+  ctx.S.tiuChase.active=true;ctx.battle=true;sync();assert.equal(classes.size,0);
+  ctx.battle=false;ctx.S.running=false;sync();assert.equal(classes.size,0);
+  ctx.S=null;sync();assert.equal(classes.size,0);
+});
+
 test('burn and poison preserve their identity without changing damage calculations',()=>{
   RPG.init({playerName:'FX',playerClass:'fighter'});
   const B=Combat.create({allies:[RPG.player()],enemies:[RPG.get('WIBU')],rng:()=>.99});
