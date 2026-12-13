@@ -106,7 +106,7 @@ function build(m,id,tp,dpr){
   const v=cell(m,x,y),px=x*tp,py=y*tp;
   if(v===1){wall(ctx,m,x,y,tp,outdoor);continue;}
   if(v===8){
-   if(id==='E'&&x>=15&&x<=17&&y>=1&&y<=2)continue;
+   if(m.fixtures?.some(f=>x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h))continue;
    // Every large furniture silhouette remains within its original solid cell.
    if(id==='A'&&y<=3){
     floor(ctx,3,px,py,tp);
@@ -128,10 +128,7 @@ function build(m,id,tp,dpr){
   }else if(v===6){sprite(ctx,'CANTEEN',6,px,py,tp,tp);
   }else if(v===7){sprite(ctx,id,id==='C'?13:7,px,py,tp,tp);}
  }
- if(id==='E'){
-  sprite(ctx,id,0,tp*15,tp,tp*1.5,tp*2);
-  sprite(ctx,id,1,tp*16.5,tp,tp*1.5,tp*2);
- }
+ for(const f of m.fixtures||[])sprite(ctx,id,f.sprite,tp*f.x,tp*f.y,tp*f.w,tp*f.h);
  if(id==='A'){
   ctx.fillStyle='#1c2021';ctx.fillRect(tp*6,tp*1.05,tp*8,tp*.72);
   ctx.strokeStyle='#786344';ctx.lineWidth=Math.max(1,tp*.035);ctx.strokeRect(tp*6,tp*1.05,tp*8,tp*.72);

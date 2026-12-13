@@ -48,7 +48,7 @@ Trên điện thoại và máy tính bảng, game hỗ trợ đầy đủ cảm 
 
 Các nút hành động trên giao diện máy tính cũng có thể bấm trực tiếp; điều khiển bàn phím vẫn hoạt động song song với cảm ứng.
 
-Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, thể lực và dấu vết The TIU kèm số phút từ lần nhìn thấy. HP dưới hoặc bằng 25% được đánh dấu nguy cấp. Thanh mục tiêu chỉ hiện sự cố gần nhất hoặc mục tiêu đêm; **Q / Nhật ký** chứa thứ hạng, mini-boss, thời tiết và tiến độ nhiệm vụ. Sơ đồ nhỏ dùng các nút tòa nhà và đường nối; có thể đóng để mở rộng phòng. **Ca trực** mặc định đóng, chỉ mở một bảng phụ mỗi lần; thông báo quan trọng tự ẩn sau 4,5 giây. Nhãn tương tác nằm ở đáy phòng để không che NPC.
+Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, thể lực và dấu vết The TIU kèm số phút từ lần nhìn thấy. HP dưới hoặc bằng 25% được đánh dấu nguy cấp. Thanh mục tiêu chỉ hiện sự cố gần nhất hoặc mục tiêu đêm; **Q / Nhật ký** chứa thứ hạng, mini-boss, thời tiết và tiến độ nhiệm vụ. Sơ đồ nhỏ và bản phóng to dùng chung các nút tòa nhà, đường nối và hướng xoay 90° theo chiều kim đồng hồ. Cổng của từng phòng nằm về phía khu đích trên sơ đồ; có thể đóng để mở rộng phòng. **Ca trực** mặc định đóng, chỉ mở một bảng phụ mỗi lần; thông báo quan trọng tự ẩn sau 4,5 giây. Nhãn tương tác nằm ở đáy phòng để không che NPC.
 
 ## Vòng chơi
 
@@ -171,6 +171,7 @@ node tools/browser_smoke.cjs --class-picker-only
 node tools/browser_smoke.cjs --performance-only
 node tools/browser_smoke.cjs --p2-only
 node tools/browser_smoke.cjs --direction-only
+node tools/browser_smoke.cjs --layout-only
 node tools/combat_balance.cjs --trials 100
 ```
 

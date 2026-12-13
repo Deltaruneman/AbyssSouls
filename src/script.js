@@ -3,17 +3,16 @@
 const $ = id => document.getElementById(id);
 
 /* ============== CONFIG ============== */
-const MAP_IMG = {src:"assets/images/map.png", w:446, h:448};
 const ROOM_DEF = {
-  A:      {name:"TÒA A", sub:"Hội trường", x:48, y:65, connects:["LIB","E","B"], event:"stage"},
-  B:      {name:"TÒA B", sub:"Khu học tập", x:33, y:38, connects:["A","C","E","CANTEEN","PARK"], event:"floors"},
-  C:      {name:"TÒA C", sub:"Khu học tập nhưng high tech", x:57, y:38, connects:["B","D","E","CANTEEN","FIELD"], event:"wire"},
-  D:      {name:"TÒA D", sub:"", x:65, y:10, connects:["C","FIELD"], event:"quiz"},
-  E:      {name:"TÒA E", sub:"Khu học tập nhưng 2 thang máy", x:68, y:59, connects:["A","B","C","FIELD"], event:"wibu"},
-  LIB:    {name:"THƯ VIỆN", sub:"Kho sách", x:37, y:76, connects:["A","PARK"], event:"books"},
-  CANTEEN:{name:"CĂN TIN", sub:"Khu an toàn", x:43, y:16, connects:["B","C"], safe:true},
-  PARK:   {name:"CHỖ GỬI XE", sub:"", x:27, y:93, connects:["LIB","B"], event:"bikes", noEvent:true},
-  FIELD:  {name:"SÂN BÓNG", sub:"Sân thể thao ngoài trời", x:67, y:22, connects:["D","E","C"], event:"ball", noEvent:true}
+  A:      {name:"TÒA A", sub:"Hội trường", x:34, y:36, connects:["LIB","E","B"], event:"stage"},
+  B:      {name:"TÒA B", sub:"Khu học tập", x:68, y:36, connects:["A","C","E","CANTEEN","PARK"], event:"floors"},
+  C:      {name:"TÒA C", sub:"Khu học tập nhưng high tech", x:53, y:68, connects:["B","D","E","CANTEEN","FIELD"], event:"wire"},
+  D:      {name:"TÒA D", sub:"", x:90, y:70, connects:["C","FIELD"], event:"quiz"},
+  E:      {name:"TÒA E", sub:"Khu học tập nhưng 2 thang máy", x:22, y:68, connects:["A","B","C","FIELD"], event:"wibu"},
+  LIB:    {name:"THƯ VIỆN", sub:"Kho sách", x:40, y:12, connects:["A","PARK"], event:"books"},
+  CANTEEN:{name:"CĂN TIN", sub:"Khu an toàn", x:90, y:24, connects:["B","C"], safe:true},
+  PARK:   {name:"CHỖ GỬI XE", sub:"", x:12, y:12, connects:["LIB","B"], event:"bikes", noEvent:true},
+  FIELD:  {name:"SÂN BÓNG", sub:"Sân thể thao ngoài trời", x:68, y:90, connects:["D","E","C"], event:"ball", noEvent:true}
 };
 const ROOM_KEYS = Object.keys(ROOM_DEF);
 
@@ -762,21 +761,15 @@ function closeModal(keepPaused){
 function isBattleActive(){ return !!(BATTLE && !BATTLE.closed); }
 
 /* ============== MAP RENDER ============== */
-const MINI_MAP_POS={CANTEEN:[24,10],D:[70,10],FIELD:[90,32],B:[36,32],C:[68,47],A:[36,66],E:[68,78],LIB:[12,60],PARK:[12,88]};
+const MINI_MAP_POS=window.TD_CAMPUS_POS;
 const MINI_MAP_NAMES={A:'A',B:'B',C:'C',D:'D',E:'E',LIB:'TV',CANTEEN:'CT',PARK:'XE',FIELD:'SB'};
 function buildMapInto(wrapId, prefix){
   const wrap = document.getElementById(wrapId);
   if(!wrap) return;
   wrap.innerHTML = '';
-  // Ảnh nền bản đồ (là phần tử con nên vẫn bị ẩn khi mất điện)
-  const img = document.createElement('img');
-  img.className = 'map-img';
-  img.src = MAP_IMG.src;
-  img.alt = '';
-  img.draggable = false;
-  if(prefix!=='mini') wrap.appendChild(img);
-  wrap.classList.toggle('schematic',prefix==='mini');
-  const position=k=>prefix==='mini'?{x:MINI_MAP_POS[k][0],y:MINI_MAP_POS[k][1]}:ROOM_DEF[k];
+  // Both views use the same upright labels and rotated campus coordinates.
+  wrap.classList.add('schematic');
+  const position=k=>({x:MINI_MAP_POS[k][0],y:MINI_MAP_POS[k][1]});
   // Đường nối: vẽ bằng SVG theo toạ độ %, không phụ thuộc kích thước thực của khung
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS,'svg');

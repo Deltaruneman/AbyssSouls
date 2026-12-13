@@ -11,14 +11,14 @@ const {TD_MAPS:maps,RoomTiles:tiles,RoomAtmosphere:art}=sandbox.window;
 
 test('all solid furniture outside the stage and elevators has an explicit valid map orientation',()=>{
  for(const [id,m]of Object.entries(maps))for(let y=0;y<m.tiles.length;y++)for(let x=0;x<m.tiles[y].length;x++){
-  if(m.tiles[y][x]!==8||(id==='A'&&y<=3)||(id==='E'&&x>=15&&x<=17&&y<=2))continue;
+  if(m.tiles[y][x]!==8||(id==='A'&&y<=3)||m.fixtures?.some(f=>x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h))continue;
   assert(m.decor.some(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h),'Missing layout '+id+' '+x+','+y);
   const spec=tiles.decorAt(m,id,x,y);assert(['north','east','south','west'].includes(spec.facing));
   assert(Number.isInteger(spec.sprite)&&spec.sprite>=0&&spec.sprite<16);
  }
 });
-test('auditorium seating faces the stage and opposing desks, partitions, shelves and parking rows face their aisles',()=>{
- assert.equal(tiles.decorAt(maps.A,'A',5,7).facing,'north');
+test('auditorium seats use one upright model while workstations, partitions, shelves and parking rows face their aisles',()=>{
+ assert.equal(tiles.decorAt(maps.A,'A',5,7).sprite,1);assert.equal(tiles.decorAt(maps.A,'A',5,7).turn,0);
  assert.equal(tiles.decorAt(maps.C,'C',6,3).facing,'west');
  assert.equal(tiles.decorAt(maps.C,'C',7,3).facing,'east');
  assert.equal(tiles.decorAt(maps.E,'E',12,8).facing,'east');

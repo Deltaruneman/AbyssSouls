@@ -63,6 +63,7 @@ function build(m,id,tp){
   ctx.fillRect(px-tp*.28,tp*.60,tp*.56,tp*.07);ctx.shadowBlur=0;
  }
  for(const e of m.exits||[])lights.push({x:e.x+.5,y:e.y+.5,r:1.7});
+ for(const f of m.fixtures||[])lights.push({x:f.x+f.w/2,y:f.y+.3,r:2.2});
  for(let y=1;y<m.rows-1;y++)for(let x=1;x<m.cols-1;x++){
   const v=tile(m,x,y);
   if([3,5,6,7].includes(v))lights.push({x:x+.5,y:y+.5,r:v===5?3:1.5});

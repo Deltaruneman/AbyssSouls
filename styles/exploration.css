@@ -141,3 +141,12 @@ body:not(.exploring) #exploreToast{display:none;}
 .room-node.ambush-warning .room-box{border:2px solid #e89469!important;color:#ffceac!important;}
 .room-node.ambush-warning::after{content:"⚠";position:absolute;right:-6px;bottom:-7px;color:#ffc08b;font-size:12px;line-height:1;pointer-events:none;}
 .npcPersonality,.huntGuide{padding:10px 12px;border-left:2px solid #b79d69;background:#b79d690c;color:#d1c3a7;}
+
+/* Enlarged schematic keeps the same orientation and readable labels as the mini-map. */
+#mapSvgWrap.schematic{aspect-ratio:1;background:#0d141d;}
+#mapSvgWrap.schematic .edge-line{stroke:#657486;stroke-width:.65;stroke-dasharray:none;filter:none;}
+#mapSvgWrap.schematic .room-node{width:18%;max-width:96px;}
+#mapSvgWrap.schematic .room-box{display:grid;place-items:center;min-height:36px;padding:7px 3px;font-size:clamp(10px,2.5vw,12px);line-height:1.3;letter-spacing:0;clip-path:none;border-radius:5px;background:#1e2a38;color:#cbd6e3;border:1px solid #66788c;box-shadow:none;text-shadow:none;}
+#mapSvgWrap.schematic .current-marker .room-box{background:#d5b875;color:#171c25;border-color:#e5d3a5;}
+#mapSvgWrap.schematic .reachable .room-box{border-color:#b2c0cf;}
+#mapSvgWrap.schematic .tiu-alert .room-box{border-color:#e48b97;color:#ffd9df;background:#381c28;}
