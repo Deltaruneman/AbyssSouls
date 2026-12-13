@@ -83,7 +83,7 @@ window.DLG = {
     say(LT,"Và thí sinh thứ năm... chính là bạn. Tên bạn nằm ngay đầu danh sách những người còn thiếu điểm."),
     ask(ME,"(Cả hội trường quay lại nhìn mình. Tay mình đang run... hay đang siết chặt?)",[
       opt("Mình chỉ cần tốt nghiệp. Ai cản đường, mình đánh.",{set:{mind:'cold'}},[
-        say(ME,"Tình nghĩa không đóng được học phí. Điểm rèn luyện thì có."),
+        say(ME,"Tình nghĩa không giúp mình ra trường. Điểm rèn luyện thì có."),
         nar("(Mình nói thầm, đủ để chỉ mình nghe thấy. Nhưng có lẽ ai đó đã nghe.)")]),
       opt("Họ cũng như mình. Nếu có thể, cả nhóm cùng qua...",{set:{mind:'warm'}},[
         say(ME,"Tám năm cùng một sân trường, vậy mà đây là lần đầu mình thật sự nhìn rõ mặt từng người."),
