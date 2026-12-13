@@ -48,7 +48,20 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,key}){
   await waitFor(`document.querySelector('#staminaOuter').classList.contains('hp-critical')&&document.querySelector('#tiuLastSeen').textContent.includes('12 phút trước')&&document.querySelector('#nightBrief').classList.contains('urgent')`);
   await screenshot('exploration-critical');
   await tap('#nightBrief button');
-  assert(await evaluate(`document.querySelector('.journalNight').textContent.includes('Sự cố gần nhất')&&document.querySelector('.journalNight').textContent.includes('Quyết tâm trong bóng tối')`),'Journal retains full night plan and secret quest');await key('Escape');
+  assert(await evaluate(`document.querySelector('.journalNight').textContent.includes('Sự cố gần nhất')&&!document.querySelector('.journalNight .darkDetermination')`),'First-night journal must keep objectives without revealing the secret quest');
+  const secretVisibility=await evaluate(`(()=>{
+    const rpg=RPG.serialize(),chapter=S.chapter,night=S.night,results=[];
+    const reopen=()=>{document.querySelector('#mgFooter [data-back]').click();document.querySelector('#journalBtn').click();};
+    for(const [n,wins]of [[1,0],[1,3],[1,4],[2,3],[2,4],[3,4]]){
+      const me=RPG.player();me.firstNightWins=[];me.darkDetermination=false;
+      RPG.recordFirstNightWins(me,RPG.NPC_ROSTER.slice(0,wins).map(f=>f.id),1,1);
+      S.chapter=1;S.night=n;reopen();
+      results.push(!!document.querySelector('.journalNight .darkDetermination'));
+    }
+    RPG.load(rpg);S.chapter=chapter;S.night=night;reopen();return results;
+  })()`);
+  assert.deepEqual(secretVisibility,[false,false,false,false,true,true],'Secret journal entry needs all four first-night wins and night 2 or later');
+  await key('Escape');
   await evaluate(`S.mod='fog'`);await waitFor(`document.querySelector('#tiuLastSeen').textContent==='Vị trí bị che bởi sương mù'`);
   assert(await evaluate(`!document.querySelector('#tiuLastSeen').title.includes('TÒA C')`),'Fog must hide stale location in tooltip too');
   await evaluate(`S.tiuOn=false;S.activeEvents={};S.mod=null;ExplorationUI.notify('Thông báo kiểm tra','warn')`);

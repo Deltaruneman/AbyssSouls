@@ -1412,13 +1412,12 @@ const BAG_MAP_USE = {
   antidote: ()=>{ addLog('Không có hiệu ứng xấu nào để giải ngoài trận.', ''); return false; }
 };
 function escapedJourneyText(me){
+  if(!me.darkDetermination || (S.chapter===1 && S.night<2)) return '';
   if(S.escapedRooftop) return 'Sân thượng tòa E · đối mặt với ý chí của người đã trốn thoát.';
   if(me.escapedOutcome==='won') return 'The Escaped One: đã chiến thắng · nhận Will of the Escaped One.';
   if(me.escapedOutcome==='lost') return 'The Escaped One đã thở dài và biến mất. Cuộc gặp đã kết thúc.';
   if(RPG.canMeetEscapedOne(me)) return 'Dark Core đang gọi bạn tới tòa E — sân thượng có người chờ.';
-  if(me.darkDetermination) return 'Dark Determination: +25% sát thương đòn đánh, kỹ năng và triệu hồi. Hạ The TIU để tìm Dark Core.';
-  if(S.chapter===1 && S.night===1) return 'Quyết tâm trong bóng tối: thắng '+(me.firstNightWins||[]).length+'/4 NPC khác nhau trong đêm đầu.';
-  return '';
+  return 'Dark Determination: +25% sát thương đòn đánh, kỹ năng và triệu hồi. Hạ The TIU để tìm Dark Core.';
 }
 function escapedBagHtml(me){
   const core=me.items.dark_core>0 ? '<p>🖤 <b>Dark Core</b> ×1 — '+RPG.RELICS.dark_core.desc+'</p>' : '';
@@ -4721,7 +4720,7 @@ function tdDraw(m, ts){
     {time:t,moving:TD.moving,sprinting:TD.sprinting,player:true,facing:TD.face});
   // Small facing marker separates the player from nearby NPCs.
   ctx.save();ctx.strokeStyle='#e7cf91';ctx.lineWidth=Math.max(1,tp*.045);
-  const fx=px+TD.face.x*tp*.48,fy=py+TD.face.y*tp*.48;
+  const fx=px+TD.face.x*tp*.64,fy=py+TD.face.y*tp*.64;
   ctx.beginPath();ctx.moveTo(fx-TD.face.y*tp*.08,fy+TD.face.x*tp*.08);
   ctx.lineTo(fx+TD.face.x*tp*.09,fy+TD.face.y*tp*.09);
   ctx.lineTo(fx+TD.face.y*tp*.08,fy-TD.face.x*tp*.08);ctx.stroke();ctx.restore();

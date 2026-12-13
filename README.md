@@ -121,8 +121,8 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 
 ### Nhánh bí mật — Dark Determination / The Escaped One
 
-1. Trong **Chapter 1, đêm đầu**, thắng cả bốn NPC **Wibu Việt Nhật, Chàng Lính Ngu Lam, Trọng và Toby** để nhận **Dark Determination**. Chỉ chiến thắng của người chơi mới được tính; đấu lại một người không cộng thêm, trận thua và các trận NPC tự đánh nhau không tính.
-2. Hiệu ứng tồn tại suốt hành trình, tăng **25% sát thương đòn đánh, kỹ năng và triệu hồi**; không tăng sát thương cố định của vật phẩm hay sát thương theo thời gian. Tiến độ hiện ở Mục tiêu đêm/nhật ký; hiệu ứng hiện trong túi đồ và trên thẻ chiến đấu.
+1. Trong **Chapter 1, đêm đầu**, thắng cả bốn NPC **Wibu Việt Nhật, Chàng Lính Ngu Lam, Trọng và Toby** để nhận **Dark Determination**. Chỉ chiến thắng của người chơi mới được tính; đấu lại một người không cộng thêm, trận thua và các trận NPC tự đánh nhau không tính. Nhật ký **Q** ẩn gợi ý nhánh này trong đêm đầu và chỉ hiển thị từ **đêm 2** nếu đã đạt điều kiện thắng đủ bốn NPC.
+2. Hiệu ứng tồn tại suốt hành trình, tăng **25% sát thương đòn đánh, kỹ năng và triệu hồi**; không tăng sát thương cố định của vật phẩm hay sát thương theo thời gian. Nhật ký hiển thị hướng tiếp theo sau khi mở khóa từ đêm 2; hiệu ứng hiện trong túi đồ và trên thẻ chiến đấu.
 3. Khi có Dark Determination, thắng **The TIU tuần tra** để nhận **Dark Core** một lần. Trận The TIU ở phần kết không mở nhánh này vì hành trình đã bước vào chung kết.
 4. Mang Dark Core tới **tòa E**: bạn tự động được dịch chuyển lên **sân thượng tòa E**, gặp một sinh viên bí ẩn. Nếu đang ở tòa E khi nhận lõi, cuộc gặp bắt đầu sau khi đóng tổng kết trận. Cuộc gặp cũng có thể diễn ra trong đêm chuẩn bị Chapter 2.
 5. Hội thoại nhắc tới sức mạnh bao phủ UIT và ép buộc số phận mọi người: cậu từng tưởng đã trốn thoát, nhưng bị The TIU hấp thụ và chỉ thoát ra bằng quyết tâm của mình — easter egg của **Escape UIT**. Sau đó là trận đấu một chọi một với secret boss **The Escaped One** (ID: TheEscapedOne), có QTE phòng thủ. Hội thoại dừng đồng hồ; trận đấu tốn 60 phút game.
