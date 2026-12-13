@@ -13,6 +13,8 @@
 #mgModal:not([data-minigame="1"]) #mgTimer:empty{display:none;}
 #mgModal:not([data-minigame="1"]) #mgBody{flex:1 1 auto;min-height:0;max-height:none;padding:20px 28px;overflow-y:auto;overscroll-behavior:contain;font-size:14px;line-height:1.65;}
 #mgModal:not([data-minigame="1"]) #mgFooter{flex-shrink:0;justify-content:flex-end;gap:10px;margin:0;padding:16px 28px;border-top:1px solid #8c714436;background:#100e0cb3;}
+#mgModal:not([data-minigame="1"]) #mgFooter.decision-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+#mgModal:not([data-minigame="1"]) #mgFooter.decision-pair .btn{min-width:0;white-space:normal;overflow-wrap:anywhere;}
 #mgModal:not([data-minigame="1"]) .btn{min-height:42px;margin:0;padding:10px 18px;border-radius:5px;letter-spacing:.6px;font-size:13px;line-height:1.4;box-shadow:none;}
 #mgModal:not([data-minigame="1"]) .btn::after{display:none;}
 #mgModal:not([data-minigame="1"]) .btn:hover{animation:none;transform:none;background:#30291d;}

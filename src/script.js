@@ -663,12 +663,12 @@ function kbReset(scope){
   KB.cur = null;
   const list = kbButtons(scope || (isBattleActive() ? 'menu' : 'modal'));
   list.forEach(b=>b.classList.remove('kb'));
-  const first = list.find(b=>!b.disabled);
+  const first = list.find(b=>!b.disabled && (b.closest('#mgBody') || b.dataset.default==='1')) || list.find(b=>!b.disabled);
   if(first) kbSelect(first, 'init');
 }
 document.addEventListener('keydown', (e)=>{
   if(e.target && e.target.id==='playerNameInput' && !e.isComposing && !e.repeat){
-    if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();$('mgFooter').querySelector('button').click();return;}
+    if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();$('mgFooter').querySelector('[data-action="confirm"]').click();return;}
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();$('mgFooter').querySelector('[data-back]').click();return;}
   }
   if(isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -710,6 +710,9 @@ document.addEventListener('focusin',e=>{
   const scope=kbScope();
   if(scope && scope!=='say' && kbButtons(scope).includes(e.target)) kbSelect(e.target,'focus');
 });
+function isModalBack(button){
+  return !!button.back || /^(Đóng|Quay lại|Rời|Ở lại|Hủy|Huỷ|Lùi lại|Tiếp tục ca|Để sau|Nhường|Từ chối|Không chọn)(?:\s|$)/i.test(button.label.replace(/^[^\p{L}]+/u,''));
+}
 function showModal(title, html, buttons){
   persistSave();
   const modal = $('mgModal');
@@ -723,12 +726,21 @@ function showModal(title, html, buttons){
   $('mgBody').innerHTML = html;
   const footer = $('mgFooter');
   footer.innerHTML = '';
-  (buttons||[]).forEach(b=>{
+  const actions = buttons || [];
+  const defaultAction = actions.find(b=>!b.disabled);
+  const declines = actions.filter(b=>b.decline || isModalBack(b));
+  const accepts = actions.filter(b=>!declines.includes(b));
+  const ordered = declines.length ? declines.concat(accepts.filter(b=>!b.primary),accepts.filter(b=>b.primary)) : actions;
+  footer.classList.toggle('decision-pair',declines.length===1 && accepts.length===1);
+  ordered.forEach(b=>{
     const el = document.createElement('button');
     el.className = 'btn' + (b.primary?' primary':'') + (b.danger?' danger':'');
     el.textContent = b.label;
     if(b.disabled) el.disabled = true;
-    if(b.back || /^(Đóng|Quay lại|Rời|Ở lại|Hủy|Lùi lại|Tiếp tục ca)/i.test(b.label.replace(/^[^\p{L}]+/u,''))) el.dataset.back='1';
+    if(b===defaultAction) el.dataset.default='1';
+    if(isModalBack(b)) el.dataset.back='1';
+    if(declines.includes(b)) el.dataset.action='decline';
+    else if(accepts.length===1) el.dataset.action='confirm';
     el.onclick = b.onClick || (()=>closeModal());
     footer.appendChild(el);
   });
@@ -1686,7 +1698,7 @@ function caughtByTIU(){
   addLog('The TIU đã đuổi kịp bạn tại '+ROOM_DEF[S.playerRoom].name+'!', 'danger');
   showModal('THE TIU ĐÃ ĐUỔI KỊP BẠN', '<p>Không còn đường chạy. Bạn phải đối mặt với The TIU.</p><p>Thua: −'+RPG.CFG.TIU_PENALTY+' ĐRL · Thắng: +'+RPG.CFG.TIU_TAINTED_WIN+' ĐRL vấy bẩn.</p>',[
     {label:'Đối đầu',primary:true,onClick:()=>{closeModal(true);startTiuBattle();}},
-    {label:'Bỏ cuộc',danger:true,onClick:()=>{closeModal(true);giveUpToTiu();}}
+    {label:'Bỏ cuộc',decline:true,danger:true,onClick:()=>{closeModal(true);giveUpToTiu();}}
   ]);
 }
 

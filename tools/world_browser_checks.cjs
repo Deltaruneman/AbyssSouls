@@ -32,7 +32,7 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   await waitFor(`document.querySelector('#mgTitle').textContent.includes('ĐÃ ĐUỔI KỊP') && !document.querySelector('#mgModal').classList.contains('hidden')`);
   assert(await evaluate(`document.querySelector('#jumpscareOverlay').classList.contains('hidden')`),'Contact opened old jumpscare');
   await screenshot('world-tiu-contact');
-  await evaluate(`window.chaseCreate=RPGCombat.create;RPGCombat.create=function(o){window.chaseBattle=chaseCreate(o);return chaseBattle;};document.querySelector('#mgFooter button').click()`);
+  await evaluate(`window.chaseCreate=RPGCombat.create;RPGCombat.create=function(o){window.chaseBattle=chaseCreate(o);return chaseBattle;};document.querySelector('#mgFooter [data-action="confirm"]').click()`);
   await waitFor('isBattleActive()');assert(await evaluate(`chaseBattle.opts.enemies[0].tiu`),'Contact did not lead to TIU battle');
   await load(fixture);
   await evaluate(`S.tiuOn=true;S.invulnUntil=0;S.nextMonsterMoveAt=1000;S.tiuChase={active:true,rooms:0,cooldownUntil:0};S.worldActors.TIU={room:'A',x:18.5,y:4.5,to:null,idle:0};`);

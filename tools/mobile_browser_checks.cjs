@@ -31,7 +31,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   }
   // New game and class selection use actual taps. Text insertion represents the soft keyboard.
   await tap('#startBtn');await waitFor(`!!document.querySelector('#playerNameInput')`);
-  await tap('#playerNameInput');await send('Input.insertText',{text:'Touch Player'});await tap('#mgFooter button');
+  await tap('#playerNameInput');await send('Input.insertText',{text:'Touch Player'});await tap('#mgFooter [data-action="confirm"]');
   await waitFor("document.querySelector('#classPicker')?.dataset.state==='deck'");
   await tap('.classCard[data-class="mage"]');
   await waitFor("document.querySelector('#classPicker').dataset.state==='detail'");
