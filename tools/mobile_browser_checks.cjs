@@ -51,6 +51,10 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   await tap('#classConfirmBtn');await dialogue();await waitFor('TiuGame.canExplore()');
   assert(await evaluate(`!document.querySelector('#talentBtn,[data-mobile-action="talent"]') && document.querySelectorAll('#mobileShortcuts button').length===4`));
   await evaluate(`S.tiuOn=false;S.guardians={};S.activeEvents={}`);await layout('portrait');
+  await tap('#tasksToggleBtn');
+  assert(await evaluate("!document.querySelector('#pinnedTasks').offsetWidth"));
+  await tap('#tasksToggleBtn');
+  assert(await evaluate("document.querySelector('#pinnedTasks').offsetWidth>0"));
   const roomHeight=await evaluate("document.querySelector('#roomBanner').getBoundingClientRect().height");
   assert(roomHeight>500,'Floating controls did not release room space');
   await tap('#mobileZoomBtn');

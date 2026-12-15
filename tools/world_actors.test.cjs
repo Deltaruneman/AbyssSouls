@@ -34,7 +34,7 @@ test('The TIU visibly pursues a moving target and catches only at contact',()=>{
   const {engine,s,player}=fixture();s.tiuOn=true;s.monsterRoom='A';engine.ensure(s,['WIBU']);
   const a=s.worldActors.TIU;Object.assign(a,{x:1.5,y:4.5});
   assert.equal(engine.touching(s,player),false,'Same room must not immediately catch');
-  const start=a.x;engine.update(s,.05,{ids:['WIBU'],player});assert(a.x>start&&a.x-start<=4.8*.05+1e-8);
+  const start=a.x;engine.update(s,.05,{ids:['WIBU'],player});assert(a.x>start&&a.x-start<=5.8*.05+1e-8);
   for(let i=0;i<300&&!engine.touching(s,player);i++)engine.update(s,.05,{ids:['WIBU'],player});
   assert(engine.touching(s,player));assert(Math.hypot(a.x-player.x,a.y-player.y)<.7);
   assert.equal(engine.touching(s,player,()=>true),false,'Safe rooms must protect player');
@@ -99,7 +99,7 @@ test('visible TIU patrol departures walk to the door; save/load preserves clock 
   assert.equal(s.monsterRoom,to);assert.equal(s.tiuChase?.active,undefined);
   s=JSON.parse(JSON.stringify(s));engine=Actors.create({maps,rooms,rng:()=>.2});engine.ensure(s,['WIBU']);
   const saved={...s.worldActors.TIU,moving:false};
-  for(let i=0;i<300;i++)engine.update(s,.05,{ids:['WIBU'],player});
+  for(let i=0;i<300;i++)engine.update(s,.05,{ids:[],player});
   assert.deepEqual(s.worldActors.TIU,saved);
   player.room=to;s.invulnUntil=0;engine.detect(s,player,()=>true);assert.equal(s.tiuChase?.active,undefined);
   s.tiuChase={active:false,rooms:2,cooldownUntil:30};engine.detect(s,player);assert.equal(s.tiuChase.active,true,'Legacy cooldown must not block a new encounter');
@@ -123,13 +123,62 @@ function mover(){
   const ctx={TD:{x:0,y:0,keys:{d:true}},S:{stamina:100},TD_SPEED:4.4,TD_SPRINT_MULT:1.65,TD_STAMINA_PER_TILE:cost,tdCollides:()=>false,Math};
   vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function tdUpdate('),source.indexOf('function tdInteract()')),ctx);return ctx;
 }
+test('room travel costs 50 percent more on normal and blood moon nights',()=>{
+  const RPG=require('../src/rpg_core.js');
+  const calc=gameSource.slice(gameSource.indexOf('function moveCost()'),gameSource.indexOf('function tiuMoveRoll'));
+  for(const [mod,previous] of [[null,5],['bloodmoon',8]])
+    assert.equal(vm.runInNewContext(calc+';moveCost()',{RPG,S:{mod}}),previous*1.5);
+});
 test('Shift is faster and costs exactly twice the stamina for the same distance, without wall drain',()=>{
   const walk=mover(),run=mover();run.TD.keys.shift=true;
   walk.tdUpdate({},.05);run.tdUpdate({},.05/1.65);
-  assert(Math.abs((100-walk.S.stamina)-walk.TD.x*.15)<1e-9);
+  assert(Math.abs((100-walk.S.stamina)-walk.TD.x*.225)<1e-9);
   assert(Math.abs(walk.TD.x-run.TD.x)<1e-9);assert(Math.abs((100-run.S.stamina)-2*(100-walk.S.stamina))<1e-9);
   const fast=mover();fast.TD.keys.shift=true;fast.tdUpdate({},.05);assert(fast.TD.x>walk.TD.x*1.6);
   const blocked=mover();blocked.TD.keys.shift=true;blocked.tdCollides=()=>true;blocked.tdUpdate({},.05);assert.equal(blocked.S.stamina,100);assert.equal(blocked.TD.sprinting,false);
   const tired=mover();tired.S.stamina=0;tired.TD.keys.shift=true;tired.tdUpdate({},.05);assert.equal(tired.TD.x,walk.TD.x);assert.equal(tired.S.stamina,0);
   tired.TD.x=0;tired.S.stamina=.01;tired.tdUpdate({},.05);assert.equal(tired.TD.x,walk.TD.x,'Tiny regeneration should not grant free sprint frames');
+});
+
+test('TIU pursues a student offscreen, triggers flight and catches multiple students only on contact',()=>{
+  const {engine,s,player}=fixture();
+  s.tiuOn=true;s.monsterRoom='A';player.room='C';s.npcRoom.LINH='A';
+  const ids=['WIBU','LINH'],actors=engine.ensure(s,ids),caught=[],fleeing=[];
+  Object.assign(actors.TIU,{x:3.5,y:4.5});
+  for(const id of ids)Object.assign(actors[id],{x:5.5,y:4.5});
+  const step=()=>engine.update(s,.05,{ids,player,onPanic:id=>fleeing.push(id),onNpcCaught:id=>{
+    assert(Math.hypot(actors.TIU.x-actors[id].x,actors.TIU.y-actors[id].y)<.75);
+    caught.push(id);
+  }});
+  step();assert.deepEqual(fleeing,ids);assert.equal(caught.length,0);
+  assert.equal(actors.TIU.prey,'WIBU');assert(actors.TIU.moving);
+  for(let i=0;i<120&&!caught.length;i++)step();
+  assert.deepEqual(caught,ids);assert(!s.tiuChase?.active);
+  for(let i=0;i<10;i++)step();
+  assert.equal(caught.length,2);
+});
+test('the player remains reachable around obstacles in every campus room',()=>{
+  for(const room of Object.keys(rooms)){
+    const {s,engine,player}=fixture();
+    s.monsterRoom=player.room=room;s.tiuOn=true;
+    const hunter=engine.ensure(s,[]).TIU;
+    const m=maps[room],spots=[];
+    m.tiles.forEach((row,y)=>row.forEach((v,x)=>{if(v===0)spots.push({x:x+.5,y:y+.5});}));
+    const dist=p=>Math.hypot(p.x-hunter.x,p.y-hunter.y);
+    Object.assign(player,spots.sort((a,b)=>dist(b)-dist(a))[0]);
+    for(let i=0;i<500&&!engine.touching(s,player);i++)engine.update(s,.05,{ids:[],player});
+    assert(engine.touching(s,player),room+' pursuit stalled');
+  }
+});
+
+test('a nearby student can be intercepted without losing the player chase',()=>{
+  const {s,engine,player}=fixture();s.tiuOn=true;s.monsterRoom=player.room;
+  const a=engine.ensure(s,['WIBU']);Object.assign(a.TIU,{x:4.5,y:4.5});
+  Object.assign(a.WIBU,{x:3.5,y:4.5});
+  const caught=[];
+  for(let i=0;i<200&&!engine.touching(s,player);i++){
+    engine.update(s,.05,{ids:['WIBU'],player,onNpcCaught:id=>caught.push(id)});
+  }
+  assert.deepEqual(caught,['WIBU']);
+  assert(engine.touching(s,player));
 });

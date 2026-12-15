@@ -84,3 +84,28 @@ test('all NPC class pairings preserve valid resumable state through skills, summ
     assert.equal(f.s.npcWorld.battles.length,0,'Unfinished NPC duel');
   }
 });
+
+test('TIU interrupts a duel without awarding a win, preserves HP and records the capture',()=>{
+  const {s,world}=fixture(),f=RPG.get('WIBU'),hp=f.hp,drl=f.drl;
+  world.startFight(s,['WIBU','LINH']);
+  world.panic(s,f.id);world.caught(s,f.id);
+  assert.equal(s.npcWorld.battles.length,0);
+  assert.equal(f.drl,drl-RPG.CFG.TIU_PENALTY);
+  assert.equal(f.hp,Math.round(hp*.65));assert(f.alive);
+  assert.equal(s.npcWorld.history.at(-1).ids[0],f.id);
+  assert(Saves.valid({v:2,savedAt:100,state:clone(s),rpg:RPG.serialize()}));
+});
+test('night two partners coordinate a repair, respect trust and stop teaming after elimination',()=>{
+  const {s,world}=fixture();
+  assert.equal(world.partner(s,'LINH'),null);
+  s.night=2;const wibu=RPG.get('WIBU'),linh=RPG.get('LINH');
+  assert.equal(world.backup(s,'LINH'),wibu);
+  wibu.trust=2;assert.equal(world.backup(s,'LINH'),null);
+  s.activeEvents.A={deadline:110};s.npcWorld.tasks.LINH={kind:'incident',room:'A',progress:0};
+  s.npcWorld.tasks.WIBU=world.choosePlan(s,wibu);
+  assert.equal(s.npcWorld.tasks.WIBU.kind,'incident');
+  for(const a of Object.values(s.worldActors))Object.assign(a,world.eventGoal('A'));
+  world.advance(s,15);
+  assert.equal(wibu.drl,34);assert.equal(linh.drl,34);
+  linh.alive=false;assert.equal(world.partner(s,'WIBU'),null);assert.equal(world.partner(s,'LINH'),null);
+});

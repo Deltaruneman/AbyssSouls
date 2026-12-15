@@ -23,16 +23,28 @@ test('Auto produces legal commands for all five classes, levels and exhausted/co
   assert.equal(JSON.stringify(u.f.items),items,cls+' spent inventory');
  }
 });
-test('Auto guards against a committed enemy Ultimate and restores exhausted stamina',()=>{
- const {B,u,e}=fixture('mage',8,'assassin');Combat.beginRound(B);e.action={type:'ultimate',target:u.uid};
- assert.equal(Auto.choose(B,u,RPG,Combat).type,'defend');
- e.action={type:'attack'};u.sp=0;u.cds={};
- assert.equal(Auto.choose(B,u,RPG,Combat).type,'defend');
+test('Priority AUTO casts Ultimate, then available skills in descending level order, then attacks',()=>{
+ const {B,u,e}=fixture('fighter',8,'assassin');
+ Combat.beginRound(B);e.action={type:'ultimate',target:u.uid};u.rage=100;
+ assert.equal(Auto.choose(B,u,RPG,Combat).type,'ultimate');
+ u.rage=0;u.sp=100;
+ for(const id of ['bulwark','lastStand','counter','guard']){
+   assert.equal(Auto.choose(B,u,RPG,Combat).id,id);
+   u.cds[id]=2;
+ }
+ assert.deepEqual(Auto.choose(B,u,RPG,Combat),{type:'attack',target:e.uid});
+ u.cds={};u.sp=0;assert.equal(Auto.choose(B,u,RPG,Combat).type,'attack');
 });
-test('Auto can pressure an exposed summoner using a non-damaging Ultimate',()=>{
+test('Tactical Auto guards against a committed enemy Ultimate and restores exhausted stamina',()=>{
+ const {B,u,e}=fixture('mage',8,'assassin');Combat.beginRound(B);e.action={type:'ultimate',target:u.uid};
+ assert.equal(Auto.tactical(B,u,RPG,Combat).type,'defend');
+ e.action={type:'attack'};u.sp=0;u.cds={};
+ assert.equal(Auto.tactical(B,u,RPG,Combat).type,'defend');
+});
+test('Tactical Auto can pressure an exposed summoner using a non-damaging Ultimate',()=>{
  const {B,u,e}=fixture('fighter',1,'summoner');
  Combat.beginRound(B);e.action={type:'ultimate'};
- const a=Auto.choose(B,u,RPG,Combat);
+ const a=Auto.tactical(B,u,RPG,Combat);
  assert.equal(a.style,'heavy');assert.equal(a.target,e.uid);
  assert.equal(Combat.submit(B,u.uid,a).ok,true);
 });

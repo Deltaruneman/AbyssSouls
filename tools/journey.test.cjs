@@ -44,7 +44,7 @@ function turn({B,u,e},command,foe={type:'defend'}){
 }
 test('fighter can time guard against faster poison and remove one stack without stacking attack buffs',()=>{
   const m=match('fighter','healer'),{u}=m;
-  turn(m,null,{type:'skill',id:'poison',quality:1});
+  turn(m,{type:'defend'},{type:'skill',id:'poison',quality:1});
   assert.equal(u.hp,u.maxHp);assert.equal(u.st.poison,undefined);
   assert.equal(u.mods.find(x=>x.detox).amount,9);
   u.st.poison={stacks:2,turns:3,dmg:1};

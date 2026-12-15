@@ -133,12 +133,12 @@ function createJourney({$,saveStorage,escapeTutorialHtml,ENDINGS,NPC_WORLD,showM
       }}
     ]);
   }
-  function actions(){
+  function actions(includeFinal=true){
     const buttons=[],p=RPG.player();
-    if(S.chapter===2&&S.night===1)buttons.push({label:'Sẵn sàng vào chung kết',primary:true,onClick:ready});
+    if(includeFinal&&S.chapter===2&&S.night===1)buttons.push({label:'Sẵn sàng vào chung kết',primary:true,onClick:ready});
     if(request())buttons.push({label:'Tin nhắn · '+request().name,onClick:decide});
     if(p.level>=3&&!p.training)buttons.push({label:'Luyện kỹ năng',onClick:training});
     return buttons;
   }
-  return {archive,init,report,unlock,recap,elimination,request,actions};
+  return {ready,archive,init,report,unlock,recap,elimination,request,actions};
 }

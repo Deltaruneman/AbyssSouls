@@ -62,10 +62,13 @@
           <div id="nightBrief"></div>
           <button id="chaseStatus" type="button" aria-live="polite" title="Mở nhật ký [Q]"></button>
           <div id="explorePanelButtons">
+            <button id="tasksToggleBtn" class="panelToggleBtn" aria-expanded="true" aria-controls="pinnedTasks">Nhiệm vụ</button>
+            <button id="prepareEarlyBtn" class="panelToggleBtn hidden">Kết thúc chuẩn bị</button>
             <button id="mapToggleBtn" class="panelToggleBtn" title="Bật/tắt sơ đồ">Sơ đồ</button>
             <button id="logToggleBtn" class="panelToggleBtn" title="Bật/tắt ca trực">Ca trực</button>
           </div>
         </div>
+        <aside id="pinnedTasks" aria-label="Nhiệm vụ ghim"><div id="pinnedTaskBody"></div><div id="pinnedTaskActions"></div></aside>
         <div id="roomBanner">
           <canvas id="tdCanvas"></canvas>
           <button id="exploreInteraction" class="hidden" type="button"><kbd>E</kbd><span id="exploreInteractionText"></span></button>

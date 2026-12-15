@@ -4,6 +4,30 @@
 function choose(B,u,RPG,Combat){
   if(!u||!u.alive||B.over)return null;
   const op=Combat.options(B,u),legal=Combat.legalTargets(B,u,false);
+  const foes=B.units.filter(t=>t.alive&&t.side!==u.side);
+  const summons=B.units.filter(t=>t.alive&&t.isSummon&&t.owner===u);
+  const target=legal.slice().sort((a,b)=>Number(!!a.st.immune)-Number(!!b.st.immune)||Number(a.isSummon)-Number(b.isSummon)||a.hp-b.hp)[0]?.uid;
+  // Skip casts with no valid recipient or effect.
+  function usable(s){
+    if(!s.ready||(s.target==='single'&&!target))return false;
+    switch(s.id){
+      case 'bitterMedicine':return foes.some(t=>t.st.poison);
+      case 'voidSummon':return !u.voidActive||summons.some(t=>t.kind==='guard');
+      case 'manaTransfer':return summons.some(t=>t.hp<t.maxHp);
+      case 'summonSword':case 'summonGuard':
+        return !summons.some(t=>t.kind==='swordsman'||(t.kind===(s.id==='summonSword'?'sword':'guard')&&t.hp===t.maxHp));
+      case 'blessing':return u.hp<u.maxHp;
+      default:return true;
+    }
+  }
+  if(usable(op.ultimate))return {type:'ultimate',target,quality:.4,skipped:true};
+  const skill=op.skills.filter(usable).sort((a,b)=>b.lvl-a.lvl)[0];
+  if(skill)return {type:'skill',id:skill.id,target,quality:1};
+  return target?{type:'attack',target}:{type:'defend'};
+}
+function tactical(B,u,RPG,Combat){
+  if(!u||!u.alive||B.over)return null;
+  const op=Combat.options(B,u),legal=Combat.legalTargets(B,u,false);
   if(!legal.length)return {type:'defend'};
   const foes=B.units.filter(e=>e.side!==u.side&&e.alive&&!e.isSummon);
   const incoming=foes.some(e=>{
@@ -33,6 +57,6 @@ function choose(B,u,RPG,Combat){
   else if(action.type==='skill')action.quality=1;
   return action;
 }
-const api={choose};root.BattleAuto=api;
+const api={choose,tactical};root.BattleAuto=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -100,6 +100,12 @@
         })[0];
         if(next)return {kind:'retreat',room:next,progress:0};
       }
+      const mate=partner(s,f.id);
+      if(mate){
+        const plan=ensure(s).tasks[mate.id];
+        if(plan&&kind(plan)==='incident'&&planValid(s,plan,mate.id)&&(!s.tiuOn||plan.room!==s.monsterRoom))
+          return {kind:'incident',room:plan.room,progress:0};
+      }
       if(f.id==='LINH'&&RPG.countItem(f,'bimbim')>0){
         const patients=RPG.aliveFighters().filter(o=>o.id!==f.id&&o.hp<o.maxHp*.45&&!fightFor(s,o.id)&&
           (!o.isPlayer||(f.trust||0)>=1||(memories.helped||0)>(memories.attacked||0)||player.bonds?.[f.id]));
@@ -110,7 +116,7 @@
       if(f.id==='TOBY'&&player.hp<=player.maxHp*.4&&!avoidsAmbush(f)&&!safe(s.playerRoom)&&distance(myRoom,s.playerRoom)<=1&&f.hp>=f.maxHp*.6&&!s.npcApproach){
         return {kind:'stalk',room:s.playerRoom,target:'PLAYER',progress:0};
       }
-      const foes=roster().filter(o=>!(o.id==='TOBY'&&(s.opening||s.activeEvents.A?.opening))&&o.id!==f.id&&!fightFor(s,o.id)&&s.npcApproach?.id!==o.id&&!safe(s.npcRoom[o.id])&&
+      const foes=roster().filter(o=>!(o.id==='TOBY'&&(s.opening||s.activeEvents.A?.opening))&&o.id!==f.id&&o.id!==partner(s,f.id)?.id&&!fightFor(s,o.id)&&s.npcApproach?.id!==o.id&&!safe(s.npcRoom[o.id])&&
         (ensure(s).cooldowns[o.id]||0)<=s.gameMinutes&&(ensure(s).pairs[[o.id,f.id].sort().join(':')]||0)<2);
       if(f.id==='TRONG'&&f.hp>=f.maxHp*.65){
         foes.sort((a,b)=>b.level-a.level||b.drl-a.drl);
@@ -173,9 +179,47 @@
       if(!event)event={x:m.tiles[0].length/2,y:m.tiles.length/2};
       const point=free.sort((a,b)=>Math.hypot(a.x-event.x,a.y-event.y)-Math.hypot(b.x-event.x,b.y-event.y))[0];eventPoints.set(room,point);return point;
     }
+    function partner(s,id){
+      if(s.chapter!==1||s.night<2||!RPG.get(id)?.alive||RPG.get(id).inParty)return null;
+      const other={WIBU:'LINH',LINH:'WIBU',TRONG:'TOBY',TOBY:'TRONG'}[id],f=RPG.get(other);
+      return f?.alive&&!f.inParty?f:null;
+    }
+    function backup(s,id){
+      const mate=partner(s,id);
+      if(!mate||s.npcRoom[mate.id]!==s.playerRoom||fightFor(s,mate.id)||avoidsAmbush(mate)||
+        s.worldActors?.[mate.id]?.panicking||ensure(s).cooldowns[mate.id]>s.gameMinutes)return null;
+      return mate;
+    }
+    function panic(s,id,log=()=>{}){
+      const w=ensure(s),fight=fightFor(s,id);
+      if(fight){
+        syncFighters(Combat.restore(fight.snapshot));
+        w.battles=w.battles.filter(b=>b!==fight);
+      }
+      delete w.tasks[id];
+      if(s.npcApproach?.id===id)delete s.npcApproach;
+      w.cooldowns[id]=Math.max(w.cooldowns[id]||0,s.gameMinutes+12);
+      if(s.playerRoom===s.npcRoom[id])log(RPG.get(id).name+' thấy The TIU và bỏ chạy!','warn');
+    }
+    function caught(s,id,log=()=>{}){
+      const f=RPG.get(id);if(!f?.alive||f.inParty)return;
+      ensure(s).cooldowns[id]=s.gameMinutes+60;
+      const lost=RPG.tiuPenalty(f);f.hp=Math.max(1,Math.round(f.hp*.65));
+      addHistory(s,{ids:[id],room:s.npcRoom[id],text:'The TIU bắt '+f.name+' · −'+lost+' ĐRL. '+f.name+' hoảng sợ tháo chạy.'},log);
+    }
     function goal(s,id){
       const task=ensure(s).tasks[id];
-      if(!task||!planValid(s,task,id)||fightFor(s,id))return null;
+      if(fightFor(s,id))return null;
+      if(!task||!planValid(s,task,id)){
+        const mate=partner(s,id),a=mate&&s.worldActors?.[mate.id];
+        if(a&&!a.panicking&&!fightFor(s,mate.id)&&(id<mate.id||s.npcApproach?.id===mate.id)&&
+          !(s.tiuOn&&a.room===s.monsterRoom)&&!(s.worldActors[id]?.caughtUntil>s.gameMinutes)){
+          const me=s.worldActors[id];
+          if(me.room!==a.room||Math.hypot(me.x-a.x,me.y-a.y)>1.4)return {room:a.room,x:a.x,y:a.y};
+          return {room:me.room,x:me.x,y:me.y};
+        }
+        return null;
+      }
       if(kind(task)==='duel'||kind(task)==='aid'||kind(task)==='stalk'){
         const a=actorOf(s,task.target);if(!a)return null;
         return {room:roomOf(s,task.target),x:a.x,y:a.y};
@@ -206,7 +250,8 @@
       if(!a||!b||a.id===b.id||!a.alive||!b.alive||a.inParty||b.inParty||ids.some(id=>fightFor(s,id)||s.npcApproach?.id===id)||s.npcRoom[a.id]!==s.npcRoom[b.id])return null;
       const room=s.npcRoom[a.id];
       ids.forEach(id=>{delete w.tasks[id];});
-      const B=Combat.create({allies:[a],enemies:[b],autoPlayer:true,maxRounds:24,chapter:s.chapter,night:s.night,aiLevel:1});
+      const level=Math.min(5,(s.chapter===2?4:s.night)+(s.ng||0)+(RPG.player().curfew?1:0));
+      const B=Combat.create({allies:[a],enemies:[b],autoPlayer:true,maxRounds:24,chapter:s.chapter,night:s.night,aiLevel:level,allyAiLevel:level});
       const fight={id:'npc-'+w.nextId++,room,ids:ids.slice(),reason,remaining:4,seed:Math.floor(rng()*0xffffffff)>>>0,snapshot:Combat.snapshot(B)};
       w.battles.push(fight);const pair=ids.slice().sort().join(':');w.pairs[pair]=(w.pairs[pair]||0)+1;
       addHistory(s,{kind:'fight',ids:ids.slice(),room,text:'⚔ '+a.name+' và '+b.name+' đang giao chiến tại '+rooms[room].name+(reason==='incident'?' để tranh quyền xử lý sự cố.':'.')},log);
@@ -288,8 +333,8 @@
         if(s.activeEvents[room].deadline<=s.gameMinutes)continue;
         const claimants=contenders(s,room).filter(f=>!skipIds.includes(f.id));
         if(claimants.length>=2){
-          const hostile=claimants.find(f=>['TRONG','TOBY'].includes(f.id));
-          if(hostile){startFight(s,[hostile.id,claimants.find(f=>f!==hostile).id],'incident',log);continue;}
+          const hostile=claimants.find(f=>['TRONG','TOBY'].includes(f.id)&&claimants.some(o=>o!==f&&o.id!==partner(s,f.id)?.id));
+          if(hostile){startFight(s,[hostile.id,claimants.find(f=>f!==hostile&&f.id!==partner(s,hostile.id)?.id).id],'incident',log);continue;}
         }
         const workers=claimants.filter(f=>!fightFor(s,f.id));if(!workers.length)continue;
         workers.forEach(f=>{w.tasks[f.id].progress+=minutes;});
@@ -298,7 +343,7 @@
       }
       if(s.gameMinutes<w.nextThink)return;w.nextThink=s.gameMinutes+8;
       for(const f of active){
-        if(skipIds.includes(f.id)||fightFor(s,f.id)||w.tasks[f.id]||s.npcApproach?.id===f.id)continue;
+        if(s.worldActors?.[f.id]?.panicking||skipIds.includes(f.id)||fightFor(s,f.id)||w.tasks[f.id]||s.npcApproach?.id===f.id)continue;
         if((w.cooldowns[f.id]||0)>s.gameMinutes)continue;
         const plan=choosePlan(s,f);
         if(plan){
@@ -309,7 +354,7 @@
         }
       }
     }
-    return {personality,memoryText,remember,avoidsAmbush,choosePlan,describeTask,ensure,goal,fightFor,startFight,contenders,repairMinutes,rewardEvent,interrupt,release,advance,eventGoal,finishAll};
+    return {partner,backup,panic,caught,personality,memoryText,remember,avoidsAmbush,choosePlan,describeTask,ensure,goal,fightFor,startFight,contenders,repairMinutes,rewardEvent,interrupt,release,advance,eventGoal,finishAll};
   }
   root.NPCWorld={create,valid};if(typeof module!=='undefined')module.exports=root.NPCWorld;
 })(typeof window!=='undefined'?window:globalThis);

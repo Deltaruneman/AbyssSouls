@@ -36,7 +36,7 @@ async function run(){
     ? 'C:/Program Files/CocCoc/Browser/Application/browser.exe'
     : 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe');
   console.log('Browser:',executable);
-  browser=spawn(executable,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--remote-allow-origins=*',`--user-data-dir=${path.join(output,'profile')}`,'about:blank'],{windowsHide:true,stdio:'ignore'});
+  browser=spawn(executable,['--headless=new','--disable-extensions','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--remote-allow-origins=*',`--user-data-dir=${path.join(output,'profile')}`,'about:blank'],{windowsHide:true,stdio:'ignore'});
   browser.on('error',e=>{console.error(e);process.exitCode=1;});
   const portfile=path.join(output,'profile','DevToolsActivePort');
   for(let i=0;i<100&&!fs.existsSync(portfile);i++)await sleep(100);

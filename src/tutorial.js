@@ -29,7 +29,7 @@
       { sel: "#roomBanner", title: "Tương tác theo vị trí", text: "Đến gần NPC, cửa hoặc vật thể để hiện hành động tương ứng. Bấm <b>E</b>, bấm nhãn tương tác ở đáy phòng hoặc chạm <b>Tương tác</b> trên điện thoại. Đối tượng đang chọn có một vòng sáng mảnh." },
       { title: "Thoại và lựa chọn", text: "Chạm khung thoại để hiện chữ và sang câu tiếp; nút <b>Tua</b> dừng trước đáp án để bạn tự chọn. Chạm đáp án trên màn hình. Máy tính còn nhận <b>J / Enter / Space</b>, <b>Ctrl</b> và phím <b>1–4</b>. Lựa chọn có thể thay đổi quan hệ và kết thúc." },
       { sel: "#mapToggleBtn", title: "Bản đồ khuôn viên", text: "Bấm <b>Sơ đồ</b> để xem vị trí và các phòng nối trực tiếp; phòng của bạn có nền vàng. Bấm <b>M</b> hoặc <b>Phóng to</b> để mở bản đồ lớn và chọn phòng viền sáng để di chuyển." },
-      { sel: "#nightBrief", title: "Mục tiêu và cảnh báo", text: "Thanh này ưu tiên sự cố gần nhất hoặc mục tiêu của đêm. Bấm <b>Q</b> để mở Nhật ký, xem thứ hạng, mini-boss, thời tiết và tiến độ nhiệm vụ. Sương mù che dấu vết The TIU; mất điện làm nó đi nhanh; trăng máu tốn thêm thể lực." },
+      { sel: "#nightBrief", title: "Mục tiêu và cảnh báo", text: "Thanh này ưu tiên sự cố gần nhất hoặc mục tiêu của đêm. Bấm <b>Nhiệm vụ</b> để ghim tiến độ, xem thứ hạng và vị trí mini-boss. Bấm <b>Q</b> để đọc Nhật ký đầy đủ. Sương mù che dấu vết The TIU; mất điện làm nó đi nhanh; trăng máu tốn thêm thể lực." },
       { sel: "#logToggleBtn", title: "Nhật ký ca trực", text: "Bấm <b>Ca trực</b> để xem sự cố, NPC di chuyển, phần thưởng, trận đấu và cảnh báo. Bảng mặc định đóng; thông báo quan trọng hiện ngắn rồi tự ẩn. Sơ đồ và Ca trực mở lần lượt để dành chỗ cho phòng." },
       { sel: "#hudMenuBtn", title: "Mở lại bất kỳ lúc nào", text: "Khi đang khám phá, chọn <b>⋯ → Hướng dẫn</b> hoặc bấm <b>H</b> để xem danh sách mọi bài. Bài đã xem vẫn có thể xem lại; dùng <b>Đặt lại tất cả</b> để bật lại hướng dẫn tự động." }
     ] },
@@ -48,7 +48,7 @@
       { sel: "#roomBanner", title: "Bắt đầu xử lý", text: "Đến gần biểu tượng sự cố trong phòng rồi bấm <b>E</b> hoặc <b>Tương tác</b>. Hoàn thành mini-game nhận ĐRL; thất bại mất cơ hội nhận thưởng và có thể làm The TIU áp sát." },
       { title: "Các dạng thử thách", text: "Tìm biểu tượng khác lạ hoặc quả bóng thật; đảo đèn cho khớp mẫu; nối hai đầu dây cùng màu; trả lời câu hỏi; gõ lại chuỗi mũi tên; hoặc sắp số theo thứ tự. Màn hình của từng thử thách luôn ghi luật và thời gian còn lại. Làm sai có thể kết thúc ngay." },
       { title: "Ưu tiên theo khoảng cách", text: "Phần thưởng sự cố tăng theo đêm. Ưu tiên sự cố gần, còn nhiều thời gian và đường đi an toàn; đừng cố chạy vòng xa khi thể lực thấp hoặc The TIU đang sát bên." },
-      { title: "Mini-boss canh phòng", text: "Một số đêm có phòng bị mini-boss và tay sai chặn. Mục tiêu đêm cho biết vị trí. Bạn có thể chọn chiến đấu hoặc lùi; thắng nhận ĐRL, EXP và linh kiện." },
+      { title: "Mini-boss canh phòng", text: "Xem bảng Nhiệm vụ để tìm vị trí mini-boss. Đến đúng phòng rồi chọn Đấu mini-boss nếu muốn nhận thử thách. Thắng nhận ĐRL, EXP và linh kiện." },
       { title: "Bẫy và phục kích", text: "Bẫy gài đặt tại phòng hiện tại, tồn tại giới hạn thời gian và làm đối thủ bước vào mất HP, mất lượt đầu ở trận kế tiếp. Đổi lại, hoạt động gây tiếng động có thể khiến The TIU nhảy đến gần." }
     ] },
     social: { name: "NPC, đồng đội & nhiệm vụ", icon: "🤝", steps: [
@@ -62,7 +62,7 @@
     ] },
     battle: { name: "Chiến đấu từ cơ bản đến nâng cao", icon: "⚔️", steps: [
       { sel: "#pkAllyInfo", title: "Đọc thẻ chiến đấu", text: "<b>HP</b> là máu, <b>TL</b> là thể lực dùng kỹ năng, <b>Nộ</b> tích khi tấn công hoặc chịu đòn. Khi Nộ đầy và đạt cấp yêu cầu, bạn có thể dùng Ultimate." },
-      { sel: "#pkEnemySprites .duelCard", title: "Theo dõi đối thủ", text: "Thẻ địch hiển thị HP, Nộ, trạng thái, hệ đã khám phá và ý định lượt này. Máy quay soi cung cấp thêm thông tin. Auto tự chọn lệnh, không dùng vật phẩm hay chọn hội thoại; Ultimate ở 70% và bỏ QTE phòng thủ." },
+      { sel: "#pkEnemySprites .duelCard", title: "Theo dõi đối thủ", text: "Thẻ địch hiển thị HP, Nộ, trạng thái, hệ đã khám phá và ý định lượt này. Máy quay soi cung cấp thêm thông tin. AUTO ưu tiên Ultimate, kỹ năng cấp cao đến thấp rồi đánh thường. Ultimate ở 70% và bỏ QTE phòng thủ. Cài đặt có thêm AUTO chiến thuật. Cả hai đều để bạn tự dùng đồ và chọn hội thoại." },
       { sel: "#pkMenu", title: "Lệnh mỗi lượt", text: "Chọn bằng nút, phím mũi tên + Enter, hoặc phím số. <b>Tấn công</b> tạo Nộ và hồi một ít TL; <b>Kỹ năng</b> tốn TL, có hồi chiêu; <b>Phòng thủ</b> giảm sát thương và hồi TL; vật phẩm có hiệu ứng riêng." },
       { title: "Chọn mục tiêu và lượt đi", text: "Tốc độ quyết định thứ tự hành động. Kỹ năng có thể đánh một mục tiêu, nhiều mục tiêu hoặc hỗ trợ đồng đội. Một số kẻ địch bị khiêu khích, tàng hình hoặc được triệu hồi nên lựa chọn mục tiêu hợp lệ sẽ thay đổi." },
       { sel: "#pkTextBox", title: "Hệ và điểm yếu", text: "Đòn trúng điểm yếu gây thêm sát thương; đòn bị kháng gây ít hơn. Điểm yếu: <b>Chém → Pháp sư</b>, <b>Lôi → Đấu sĩ</b>, <b>Băng → Sát thủ</b>, <b>Độc → Triệu hồi</b>, <b>Hỏa → Hộ tế</b>, <b>Hư Không → The TIU</b>. Thử đòn để khám phá hệ; thông tin đã biết được lưu lại." },

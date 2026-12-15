@@ -42,9 +42,9 @@
       }
       return s.worldActors;
     }
-    function path(room,from,target){
+    function path(room,from,target,nearest=false){
       const m=map(room),sx=Math.floor(from.x),sy=Math.floor(from.y),tx=Math.floor(target.x),ty=Math.floor(target.y);
-      if(!floor(m,sx,sy)||!floor(m,tx,ty))return null;
+      if(!floor(m,sx,sy)||(!nearest&&!floor(m,tx,ty)))return null;
       const key=(x,y)=>x+','+y,start=key(sx,sy),goal=key(tx,ty),queue=[[sx,sy]],seen=new Map([[start,null]]);
       for(let i=0;i<queue.length&&!seen.has(goal);i++){
         const [x,y]=queue[i];
@@ -53,8 +53,13 @@
           if(floor(m,nx,ny)&&!seen.has(k)){seen.set(k,[x,y]);queue.push([nx,ny]);}
         }
       }
-      if(!seen.has(goal))return null;
       const out=[];let p=[tx,ty];
+      if(!seen.has(goal)){
+        if(!nearest)return null;
+        const distance=([x,y])=>(x+.5-target.x)**2+(y+.5-target.y)**2;
+        p=queue.reduce((best,v)=>distance(v)<distance(best)?v:best);
+        if(key(...p)===start)return null;
+      }
       while(key(...p)!==start){out.push({x:p[0]+.5,y:p[1]+.5});p=seen.get(key(...p));}
       return out.reverse();
     }
@@ -78,7 +83,7 @@
     // A visible departure still walks to its door; arrivals spawn at the entry.
     function patrol(s,to,{player,safe=()=>false,onRoomChange=()=>{}}){
       const a=s.worldActors?.TIU;
-      if(!s.tiuOn||!a||s.tiuChase?.active||a.to||!rooms[a.room]?.connects.includes(to))return false;
+      if(!s.tiuOn||!a||s.tiuChase?.active||a.prey||a.to||!rooms[a.room]?.connects.includes(to))return false;
       if(a.room===player.room)return plan(s,'TIU',to);
       const from=a.room;
       Object.assign(a,spawn(to,'TIU',from),{moving:false});delete a.gx;delete a.gy;cache.delete(a);
@@ -93,7 +98,8 @@
       for(let n=0;n<8&&distance>1e-8;n++){
         let step=cache.get(a);
         if(!step){
-          const route=path(a.room,a,target);if(!route)return false;
+          const route=path(a.room,a,target,true);
+          if(!route)return false;
           step=route[0]||{x:target.x,y:target.y};cache.set(a,step);
         }
         const dx=step.x-a.x,dy=step.y-a.y,len=Math.hypot(dx,dy);
@@ -103,18 +109,53 @@
       }
       return moved;
     }
-    function update(s,dt,{ids,player,safe=()=>false,onRoomChange=()=>{},npcGoal=()=>null}){
+    function update(s,dt,{ids,player,safe=()=>false,onRoomChange=()=>{},npcGoal=()=>null,onNpcCaught=()=>{},onPanic=()=>{}}){
       const actors=ensure(s,ids);
+      if(s.tiuChase?.active&&safe(player.room)){
+        s.tiuChase.active=false;Hunt.lost(s);
+        if(actors.TIU){actors.TIU.to=null;cache.delete(actors.TIU);}
+      }
       detect(s,player,safe);
+      const hunter=actors.TIU;
+      let prey=null;
+      if(s.tiuOn&&hunter&&!safe(hunter.room)){
+        const dist=id=>Math.hypot(actors[id].x-hunter.x,actors[id].y-hunter.y);
+        const chasing=s.tiuChase?.active;
+        // During a player chase, intercept only students within a short detour.
+        const reach=!chasing?Infinity:hunter.room===player.room
+          ?Math.min(3,Math.hypot(player.x-hunter.x,player.y-hunter.y)):0;
+        const eligible=id=>ids.includes(id)&&actors[id]&&!safe(actors[id].room)&&
+          !(actors[id].caughtUntil>s.gameMinutes)&&(!chasing||(actors[id].room===hunter.room&&dist(id)<reach));
+        if(eligible(hunter.prey)&&hunter.preyUntil>s.gameMinutes)prey=actors[hunter.prey];
+        else{
+          const closest=ids.filter(id=>eligible(id)&&actors[id].room===hunter.room).sort((a,b)=>dist(a)-dist(b))[0];
+          hunter.prey=closest||null;
+          if(closest){hunter.preyUntil=s.gameMinutes+(chasing?3:25);prey=actors[closest];}
+        }
+      }else if(hunter)hunter.prey=null;
       for(const id of [...ids,...(s.tiuOn?['TIU']:[])]){
         const a=actors[id];if(!a)continue;
         a.moving=false;
-        const tiu=id==='TIU',hunting=tiu?!!s.tiuChase?.active&&s.gameMinutes>=s.invulnUntil&&!safe(player.room):s.npcApproach?.id===id;
+        const tiu=id==='TIU';
+        const quarry=tiu&&prey?prey:player;
+        const panic=!tiu&&s.tiuOn&&!safe(a.room)&&(hunter?.room===a.room||hunter?.prey===id);
+        if(panic){
+          if(!a.panicking||!a.to){
+            if(!a.panicking)onPanic(id);
+            a.panicking=true;
+            const exits=map(a.room).exits;
+            const score=d=>(safe(d.to)?100:0)-(d.to===hunter.room?100:0)+
+              (hunter.room===a.room?Math.hypot(d.x+.5-hunter.x,d.y+.5-hunter.y):0)-1.3*Math.hypot(d.x+.5-a.x,d.y+.5-a.y);
+            const exit=exits.slice().sort((x,y)=>score(y)-score(x))[0];
+            if(exit)plan(s,id,exit.to);
+          }
+        }else if(!tiu)a.panicking=false;
+        const hunting=tiu?!!prey||(!!s.tiuChase?.active&&s.gameMinutes>=s.invulnUntil&&!safe(player.room)):!panic&&s.npcApproach?.id===id;
         if(tiu&&!hunting&&a.room!==player.room&&!(s.tiuHunt?.ambush?.room===a.room&&s.tiuHunt.ambush.expires>s.gameMinutes))continue;
-        if(!tiu&&s.npcWorld?.battles?.some(b=>b.ids.includes(id)))continue;
-        if(hunting&&a.room===player.room){a.to=null;delete a.gx;delete a.gy;}
-        else if(hunting&&!a.to){
-          const next=roomStep(a.room,player.room,tiu?safe:()=>false);if(next)plan(s,id,next);
+        if(!tiu&&!panic&&s.npcWorld?.battles?.some(b=>b.ids.includes(id)))continue;
+        if(hunting&&a.room===quarry.room){a.to=null;delete a.gx;delete a.gy;}
+        else if(hunting){
+          const next=roomStep(a.room,quarry.room,tiu?safe:()=>false);if(next)plan(s,id,next);
         }
         let target;
         const ambush=tiu&&!hunting&&s.tiuHunt?.ambush;
@@ -122,8 +163,8 @@
           const door=map(a.room)?.exits?.find(e=>e.to===ambush.from);
           if(door){a.to=null;target={x:door.x+.5,y:door.y+.5};}
         }
-        if(hunting&&a.room===player.room)target=player;
-        const goal=!tiu&&!hunting?npcGoal(id):null;
+        if(hunting&&a.room===quarry.room)target=quarry;
+        const goal=!tiu&&!hunting&&!panic?npcGoal(id):null;
         if(goal){
           if(goal.room===a.room){a.to=null;target=goal;}
           else{const next=roomStep(a.room,goal.room,()=>false);if(next)plan(s,id,next);}
@@ -141,7 +182,7 @@
           }
           target={x:a.gx,y:a.gy};
         }
-        const speed=tiu?(4.8+Math.max(0,(s.night||1)-1)*.3)*(s.mod==='blackout'?1.3:1):hunting?2.3:1.35;
+        const speed=tiu?(hunting?5.8+Math.max(0,(s.night||1)-1)*.35:2.4)*(s.mod==='blackout'?1.3:1):panic?4.4:hunting?2.3:1.35;
         a.moving=move(a,target,Math.min(.05,dt)*speed);
         if(Math.hypot(a.x-target.x,a.y-target.y)<.02){
           if(a.to){
@@ -152,6 +193,16 @@
             onRoomChange(id,from,to);
             if(tiu)detect(s,player,safe);
           }else{delete a.gx;delete a.gy;a.idle=1.5+rng()*3;}
+        }
+      }
+      if(s.tiuOn&&hunter&&!safe(hunter.room)){
+        for(const id of ids){
+          const a=actors[id];
+          if(!a||a.room!==hunter.room||a.caughtUntil>s.gameMinutes||Math.hypot(a.x-hunter.x,a.y-hunter.y)>=.75)continue;
+          if(!a.panicking){onPanic(id);a.panicking=true;}
+          a.caughtUntil=s.gameMinutes+60;
+          if(hunter.prey===id)hunter.prey=null;
+          onNpcCaught(id);
         }
       }
     }

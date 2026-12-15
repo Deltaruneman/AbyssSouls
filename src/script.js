@@ -76,10 +76,10 @@ try{
   const _v = localStorage.getItem('uit_master_volume');
   if(_v!==null){ const n = parseInt(_v,10); if(!isNaN(n)) _storedVol = Math.max(0,Math.min(100,n)); }
 }catch(e){}
-const SETTINGS = { masterVolume:_storedVol, shake:true, flash:true, storyPace:true, instantText:false, battleAuto:false, battleFast:false };
+const SETTINGS = { masterVolume:_storedVol, shake:true, flash:true, storyPace:true, instantText:false, battleAuto:false, tacticalAuto:false, battleFast:false };
 try{
   const prefs = JSON.parse(localStorage.getItem('tiu_preferences') || '{}');
-  ['shake','flash','storyPace','instantText','battleAuto','battleFast'].forEach(k=>{ if(typeof prefs[k]==='boolean') SETTINGS[k]=prefs[k]; });
+  ['shake','flash','storyPace','instantText','battleAuto','tacticalAuto','battleFast'].forEach(k=>{ if(typeof prefs[k]==='boolean') SETTINGS[k]=prefs[k]; });
 }catch(e){}
 function savePreferences(){ try{localStorage.setItem('tiu_preferences',JSON.stringify(SETTINGS));}catch(e){} }
 function reducedMotion(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
@@ -150,7 +150,7 @@ const NIGHT_MODS = {
   blackout:  { icon:'🔦', name:'Mất điện',        desc:'Cả khuôn viên chìm trong bóng tối: The TIU tuần tra nhanh hơn 30%.' },
   midterm:   { icon:'📚', name:'Đêm thi giữa kỳ', desc:'Sự cố xảy ra thường xuyên hơn 25%, nhưng giải xong thưởng ĐRL x1.5.' },
   fog:       { icon:'🌫️', name:'Sương mù dày',    desc:'Không thấy được vị trí The TIU lần cuối. Hãy tự dò đường.' },
-  bloodmoon: { icon:'🌕', name:'Trăng máu',       desc:'Đi lại tốn thể lực x1.5, nhưng có thêm điểm nhặt đồ và một mini-boss canh giữ.' }
+  bloodmoon: { icon:'🌕', name:'Trăng máu',       desc:'Đổi phòng tốn 12 thể lực. Có thêm điểm nhặt đồ và một thử thách mini-boss.' }
 };
 function pickNightMod(chapter, night, ng){
   if(chapter===2 && night===2) return null;            // trận cuối: không biến cố
@@ -158,7 +158,7 @@ function pickNightMod(chapter, night, ng){
   return pick(Object.keys(NIGHT_MODS));
 }
 function curNg(){ const p = RPG.getState() && RPG.player(); return (p && p.ngPlus) || 0; }
-function moveCost(){ return Math.round(RPG.CFG.STAMINA_MOVE_COST * (S && S.mod==='bloodmoon' ? 1.5 : 1)); }
+function moveCost(){ return S?.mod==='bloodmoon'?RPG.CFG.STAMINA_BLOODMOON_COST:RPG.CFG.STAMINA_MOVE_COST; }
 function tiuMoveRoll(night){
   const r = TIU_MOVE_EVERY[night] || TIU_MOVE_EVERY[1], k = (S && S.mod==='blackout') ? 0.7 : 1;
   return rand(Math.round(r[0]*k), Math.round(r[1]*k));
@@ -190,9 +190,8 @@ const NIGHT_NAMES = {
   2: [null, 'ĐÊM 1 — CHUẨN BỊ', 'ĐÊM 2 — ĐẠI CHIẾN']
 };
 function nightName(ch, n){ return (NIGHT_NAMES[ch] || NIGHT_NAMES[1])[n] || ('ĐÊM '+n); }
-const TIU_MOVE_EVERY = { 1:[28,40], 2:[16,26], 3:[11,19] };
+const TIU_MOVE_EVERY = { 1:[34,48], 2:[20,32], 3:[14,24] };
 const EVENT_EVERY = { 1:[70,90], 2:[42,68], 3:[30,52] };   // sự cố do The TIU gây ra (chỉ Chapter 1)
-const TIU_INVULN_MIN = 40;      // sau khi bị bắt, TIU bị đẩy đi và không bắt lại trong khoảng này
 const TIU_CHASE_CHANCE = 0.35;  // xác suất mỗi bước TIU tiến thẳng về phía người chơi
 const NPC_MOVE_EVERY = [45,75]; // các NPC đi lang thang theo chu kỳ này (phút game)
 const NPC_MOVE_CHANCE = 0.6;
@@ -271,14 +270,14 @@ function freshState(night, chapter, opts){
   }
   const npcRoom = {};
   RPG.NPC_ROSTER.forEach(n=>{ npcRoom[n.id] = n.homeRoom; });
-  // Mini-boss canh giữ một số phòng (đánh bại -> linh kiện + ĐRL + EXP)
+  // Optional challenges remain available for Linh and Toby's quests.
   const guardians = {};
-  let gCount = (chapter===1 ? ({1:1,2:2,3:2}[night] || 1) : (night===1 ? 3 : 0)) + (mod==='bloodmoon' ? 1 : 0) + (ng>0 && !(chapter===2 && night===2) ? 1 : 0);
+  const gCount = (chapter===1 ? (night===1?1:2) : (night===1?2:0)) + (mod==='bloodmoon'?1:0);
   const gKinds = shuffle(Object.keys(RPG.MOB_KINDS));
   shuffle(nonSafe.filter(r=>r!==startRoom)).slice(0, gCount).forEach((r,i)=>{ guardians[r] = { kind:gKinds[i % gKinds.length], defeated:false }; });
   const tiuVariant = chapter===1 ? Math.min(night-1, 2) : 3;
   return {
-    mod, guardians, tiuVariant, prevRoom:null, guardianPending:null, ng,
+    mod, guardians, tiuVariant, prevRoom:null, ng,
     chapter, night, standalone:false, introPending:true,
     gameMinutes:0, nightStartClockMin:0, nightTotalMin:chapter===1 && RPG.player().curfew ? 360 : GAME_MINUTES_TOTAL,
     opening,
@@ -891,7 +890,7 @@ let lastHudKey='';
 function refreshHud(){
   const meNow=S&&RPG.player();
   const key=S?JSON.stringify([S.running,S.chapter,S.night,S.mod,S.ng,formatClock(S.gameMinutes),
-    meNow.classId,meNow.drl,meNow.level,meNow.exp,meNow.hp,meNow.maxHp,Math.round(S.stamina||0),
+    meNow.classId,meNow.drl,meNow.level,meNow.exp,meNow.hp,meNow.maxHp,Math.floor((S.stamina||0)*10),
     moveCost(),tiuTraceText(),!!S.tiuChase?.active,SETTINGS.shake]):'';
   if(key===lastHudKey)return;
   lastHudKey=key;RENDER_METRICS.hudPaints++;
@@ -934,7 +933,7 @@ function refreshHud(){
   const en = $('energyOuter');
   if(en){
     const mx = RPG.CFG.STAMINA_MAX;
-    const cur = Math.max(0, Math.min(mx, Math.round(S.stamina||0)));
+    const cur = Math.max(0, Math.min(mx, Math.floor((S.stamina||0)*10)/10));
     const lab = en.querySelector('.hud-label');
     if(lab) lab.textContent = 'THỂ LỰC '+cur+'/'+mx;
     const ef = $('energyFill');
@@ -1080,10 +1079,10 @@ function standingText(me){
 
 function nextTask(me){
   if(S.tiuChase?.active)return 'Thoát truy đuổi · Tìm cửa xanh';
-  if(S.chapter===2)return S.night===1?'Chuẩn bị · Mở Nhật ký để vào chung kết':'Thắng trận cuối để tốt nghiệp';
+  if(S.chapter===2)return S.night===1?'Sẵn sàng? Chọn Kết thúc chuẩn bị':'Thắng trận cuối để tốt nghiệp';
   const request=Journey.request();
-  if(request)return 'Tin nhắn từ '+request.name+' · Mở Nhật ký';
-  if(me.level>=3&&!me.training)return 'Mở Nhật ký · Luyện kỹ năng';
+  if(request)return 'Tin nhắn từ '+request.name+' · Xem Nhiệm vụ';
+  if(me.level>=3&&!me.training)return 'Nhiệm vụ · Luyện kỹ năng';
   const here=wanderingNPCs().find(f=>S.npcRoom[f.id]===S.playerRoom&&!S.talked[f.id]);
   if(S.opening&&here)return 'Đến gần '+here.name+' để trò chuyện';
   const tasks=RPG.NPC_ROSTER.map(n=>RPG.get(n.id)).filter(f=>f.alive&&!me.bonds?.[f.id])
@@ -1119,9 +1118,42 @@ function nearestIncident(){
   return next;
 }
 
+function refreshPinnedTasks(){
+  const p=RPG.player(),body=$('pinnedTaskBody');
+  const actions=Journey.actions(false);
+  const jobs=RPG.NPC_ROSTER.map(n=>RPG.get(n.id)).filter(f=>f.alive&&!p.bonds?.[f.id]).map(f=>{
+    const quest=QUESTS[f.id],step=quest?.steps[p.quests?.[f.id]?.step];
+    if(!step)return '';
+    const done=questStepDone(step);
+    if(done&&f.inParty)actions.push({label:'Báo cáo · '+f.name,onClick:()=>openQuestModal(RPG.get(f.id))});
+    const progress=!done?questProgressText(step):f.inParty?'Đã hoàn thành bước này':'Gặp tại '+(ROOM_DEF[S.npcRoom[f.id]]?.name||'khuôn viên')+' để báo cáo';
+    return '<li><b>'+escapeTutorialHtml(f.name)+'</b> · '+escapeTutorialHtml(quest.title)+'<br>'+escapeTutorialHtml(progress)+'</li>';
+  }).join('');
+  const team=RPG.NPC_ROSTER.flatMap(n=>{
+    const mate=NPC_WORLD.partner(S,n.id);
+    return mate&&n.id<mate.id?[n.name+' + '+mate.name]:[];
+  }).join(' · ');
+  const bosses=Object.keys(S.guardians||{}).filter(room=>!S.guardians[room].defeated);
+  const destinations=bosses.map(r=>ROOM_DEF[r].name).join(', ');
+  const objective=S.chapter===2?'Trang bị '+Object.values(p.equip||{}).filter(Boolean).length+'/3':standingText(p);
+  const notes=[objective,'La Peace '+(p.pieces||[]).length+'/3'];
+  if(S.mod)notes.push(NIGHT_MODS[S.mod].name);
+  const html='<strong>Nhiệm vụ · '+formatClock(S.nightTotalMin)+'</strong><p>'+escapeTutorialHtml(notes.join(' · '))+'</p>'+
+    '<ul>'+jobs+'</ul>'+(destinations?'<p>Thử thách · '+escapeTutorialHtml(destinations)+'</p>':'')+
+    (team?'<p>Nhóm NPC · '+escapeTutorialHtml(team)+'</p>':'');
+  if(body.innerHTML!==html)body.innerHTML=html;
+  if(bosses.includes(S.playerRoom))actions.push({label:'Đấu mini-boss',onClick:()=>offerGuardian(S.playerRoom)});
+  const key=actions.map(a=>a.label).join('|'),host=$('pinnedTaskActions');
+  if(host.dataset.key!==key){
+    host.dataset.key=key;host.replaceChildren();
+    actions.forEach(a=>{const b=document.createElement('button');b.className='taskAction';b.textContent=a.label;b.onclick=()=>{if(window.TiuGame.canExplore())a.onClick();};host.append(b);});
+  }
+  $('prepareEarlyBtn').classList.toggle('hidden',!(S.chapter===2&&S.night===1&&S.running));
+}
 function refreshNightBrief(){
   const el=$('nightBrief');if(!el||!S)return;
   const me=RPG.player();
+  refreshPinnedTasks();
   const next=nearestIncident();
   const ambush=S.tiuHunt?.ambush&&S.tiuHunt.ambush.expires>S.gameMinutes?S.tiuHunt.ambush:null;
   const shared=next&&S.activeEvents[next.room].opening&&next.worker==='TOBY';
@@ -1132,7 +1164,7 @@ function refreshNightBrief(){
     const step=QUESTS[f.id]?.steps[me.quests?.[f.id]?.step];
     return step&&questStepDone(step);
   });
-  if(ready&&!S.tiuChase?.active)goal=ready.inParty?'Mở Nhật ký báo cáo cho '+ready.name:'Gặp '+ready.name+' để báo cáo';
+  if(ready&&!S.tiuChase?.active)goal=ready.inParty?'Báo cáo cho '+ready.name+' · Nhiệm vụ':'Gặp '+ready.name+' để báo cáo';
   el.classList.toggle('quest-ready',!!ready);
   const detail=ambush?'Cảnh giác tại '+ROOM_DEF[ambush.room].name+' · Q xem cách thoát':next?(next.worker?'Còn khoảng ':'Còn ')+next.left+' phút · '+(next.distance===0?(shared?'Đến gần và tương tác':'Ngay tại khu vực này'):'Cách '+next.distance+' chặng'):standingText(me);
   const rank=RPG.standing(me);
@@ -1396,7 +1428,7 @@ function activatePersonalQuests(){
     if(!f?.alive||!q||!(f.trust>=QUEST_TRUST)||me.bonds?.[id]||me.quests?.[id])continue;
     me.quests??={};
     me.quests[id]={step:0};
-    addLog('📜 Nhiệm vụ mới · '+f.name+' — '+q.title+'. Xem Nhật ký để biết chi tiết.', 'good');
+    addLog('📜 Nhiệm vụ mới · '+f.name+' — '+q.title+'. Xem bảng Nhiệm vụ để theo dõi.', 'good');
     scheduleAutoSave();
   }
 }
@@ -1580,7 +1612,7 @@ function movePlayerNow(dest){
   if(S.running) checkEncounter();
   S.prevRoom = from;
   { const mp = RPG.player(); mp.visited = mp.visited || {}; mp.visited[S.playerRoom] = true; }
-  { const g = S.guardians && S.guardians[S.playerRoom]; if(g && !g.defeated && S.running) S.guardianPending = S.playerRoom; }
+
   if(tiredMove && S.running) S.exhaustPending = true;   // sẽ bị đánh lén khi tới nơi (checkExhaustion xử lý)
   refreshAll();
   return true;
@@ -1671,7 +1703,7 @@ function wanderingNPCs(){
 function moveNPCs(){
   ensureWorldActors();
   wanderingNPCs().forEach(f=>{
-    if(NPC_WORLD.fightFor(S,f.id)||NPC_WORLD.goal(S,f.id))return;
+    if(S.worldActors[f.id]?.panicking||NPC_WORLD.fightFor(S,f.id)||NPC_WORLD.goal(S,f.id))return;
     if(Math.random() > NPC_MOVE_CHANCE) return;
     const from = S.npcRoom[f.id];
     const to = pick(ROOM_DEF[from].connects);
@@ -1739,7 +1771,7 @@ function roomDistance(a,b){
 function moveMonster(){
   ensureWorldActors();
   const from = S.monsterRoom;
-  if(S.tiuChase?.active) return;
+  if(S.tiuChase?.active||S.worldActors.TIU?.prey) return;
   const pending=S.worldActors.TIU?.to;
   if(pending){
     if(from===S.playerRoom)return;
@@ -1750,6 +1782,7 @@ function moveMonster(){
   let opts = ROOM_DEF[from].connects.filter(r=>!isRoomSafe(r));
   if(opts.length===0) opts = ROOM_DEF[from].connects.slice();
   let next;
+  if(S.tiuLureRoom===from)delete S.tiuLureRoom;
   const huntTarget=S.tiuLureRoom||window.TiuHunt.target(S,ROOM_DEF,{safe:isRoomSafe,log:addLog});
   if(huntTarget===from)return;
   if(huntTarget || (window.TiuHunt.mode(S)===1&&Math.random() < TIU_CHASE_CHANCE)){
@@ -1777,19 +1810,13 @@ function caughtByTIU(){
 
 /* ---- ĐI KHI THIẾU THỂ LỰC: tới nơi -> thoại -> 1 người còn sống (không cùng đội) đánh lén: vào trận 50% HP, mọi skill đang hồi chiêu.
         Khu an toàn (Căn tin đang mở) hoặc không còn ai để đánh lén thì thoát. ---- */
-/* ---- Mini-boss canh phòng: tới nơi -> chọn đánh hoặc lùi ---- */
-function processGuardian(){
-  if(!S || !S.running || S.paused || S.final || !S.guardianPending) return;
-  if(TRAVEL.busy || isBlockingOverlayOpen() || S.exhaustPending) return;
-  const room = S.guardianPending; S.guardianPending = null;
-  const g = S.guardians[room];
-  if(!g || g.defeated || S.playerRoom !== room) return;
-  const k = RPG.MOB_KINDS[g.kind], me = RPG.player();
-  addLog('⚔ '+k.name+' đang canh giữ '+ROOM_DEF[room].name+'!', 'warn');
-  showModal(k.icon+' '+k.name.toUpperCase()+' CHẶN ĐƯỜNG', `<p style="font-size:13px;">${k.name} cùng 2 tay sai canh giữ <b>${ROOM_DEF[room].name}</b>. Đánh bại chúng để nhận <b>linh kiện</b>, <b>ĐRL</b> và EXP.</p>
-    <p style="font-size:12px;color:var(--text-dim);">Mini-boss mạnh hơn đối thủ thường. Thua: mất tối đa 3 ĐRL và bị đẩy lui. Trận kéo dài ${RPG.CFG.BATTLE_MOB_MINUTES} phút.</p>`,
-    [{ label:'⚔ Chiến đấu', danger:true, onClick:()=>{ closeModal(true); startGuardianBattle(room); } },
-     { label:'↩ Lùi lại', primary:true, onClick:()=>{ closeModal(); retreatFromRoom(); } }]);
+function offerGuardian(room){
+  if(!window.TiuGame.canExplore()||room!==S.playerRoom||!S.guardians?.[room]||S.guardians[room].defeated)return;
+  const name=RPG.MOB_KINDS[S.guardians[room].kind].name;
+  showModal('THỬ THÁCH TÙY CHỌN','<p>'+name+' và hai tay sai · '+RPG.CFG.BATTLE_MOB_MINUTES+' phút</p><p>Thắng nhận linh kiện, EXP và ĐRL. Thua mất tối đa 3 ĐRL và bị đẩy lui.</p>',[
+    {label:'Bỏ qua',onClick:()=>closeModal()},
+    {label:'Chiến đấu',danger:true,onClick:()=>{closeModal(true);startGuardianBattle(room);}}
+  ]);
 }
 function retreatFromRoom(){
   if(S.prevRoom && S.prevRoom !== S.playerRoom){ S.playerRoom = S.prevRoom; addLog('Bạn lùi lại '+ROOM_DEF[S.playerRoom].name+'.', ''); }
@@ -1847,6 +1874,7 @@ function checkNPCApproach(){
 /* ---- SỰ CỐ do The TIU gây ra: giải minigame kịp giờ để kiếm ĐRL ---- */
 function lureTIUNear(room){
   ensureWorldActors();
+  if(S.monsterRoom===room){delete S.tiuLureRoom;return;}
   S.tiuLureRoom=room;
   const next=WORLD_ACTORS.roomStep(S.monsterRoom,room,isRoomSafe);
   if(next){
@@ -2092,7 +2120,6 @@ function tick(now){
         checkEncounter();
         checkExhaustion();
         processPartyLeave();
-        processGuardian();
         if(now-(tick.lastUi||0)>=100){
           refreshHud();refreshMap();tick.lastUi=now;
         }
@@ -2158,7 +2185,7 @@ function processEscapedEncounter(){
   persistSave();
   S.escapedRooftop = true;
   S.paused = true;
-  S.guardianPending = null; S.exhaustPending = false;
+  S.exhaustPending = false;
   tdEnterRoom('E'); refreshAll();
   addLog('🖤 Dark Core dịch chuyển bạn lên sân thượng tòa E.', 'warn');
   playDLG(DLG.ESCAPED_INTRO, ()=>{
@@ -2198,10 +2225,16 @@ function unitLook(u){
 /* ---- Cấp độ giữ nguyên theo EXP đã kiếm; AI thông minh dần theo đêm. ---- */
 /* ---- AI thông minh dần theo đêm (0..5) ---- */
 function aiLevelNow(){
-  const base = S.chapter===1 ? (S.night-1) : (2 + S.night);   // Ch1: 0,1,2 · Ch2: 3,4
+  const base = S.chapter===1 ? S.night-1 : 2 + S.night;
   return Math.min(5, base + (S.ng||0) + (RPG.player().curfew?1:0));
 }
 function startBattle(opts){
+  if(opts.ambush&&opts.enemyIds?.length===1){
+    const mate=NPC_WORLD.backup(S,opts.enemyIds[0]);
+    if(mate){
+      opts.enemyIds.push(mate.id);addLog(mate.name+' hợp sức cùng '+RPG.get(opts.enemyIds[0]).name+'!','warn');
+    }
+  }
   persistSave();
   const me = RPG.player();
   // Trận thường gọn hơn để dành thời gian cho khám phá; trận nhóm và The TIU
@@ -2272,6 +2305,7 @@ function startBattle(opts){
   else if(opts.exhausted) openLine = '🪤 '+foe.name+' đánh lén! Bạn kiệt sức: chỉ còn '+Math.round(RPG.CFG.EXHAUST_HP_PCT*100)+'% HP và mọi skill đang hồi chiêu!';
   else if(opts.ambush) openLine = '🪤 '+foe.name+' úp sọt bạn! Bạn bị choáng và mất lượt đầu!';
   else openLine = foe.name+' muốn đấu với bạn!';
+  if(opts.ambush&&enemies.length>1)openLine=enemies[1].name+' đến tiếp viện! '+openLine;
   pkSay(openLine, battleNextRound);
 }
 
@@ -2355,7 +2389,8 @@ function queueBattleAuto(){
     if(BATTLE!==bt||bt.closed||!bt.auto||bt.B.over||bt.say||bt.pending[0]!==uid||document.hidden)return;
     const u=RPGCombat.unit(bt.B,uid);
     if(!u||u.action)return;
-    const action=window.BattleAuto.choose(bt.B,u,RPG,RPGCombat);
+    const choose=SETTINGS.tacticalAuto?window.BattleAuto.tactical:window.BattleAuto.choose;
+    const action=choose(bt.B,u,RPG,RPGCombat);
     if(action)commit(uid,action);
   },650);
 }
@@ -3356,7 +3391,8 @@ function buildSettings(){
     {key:'flash', label:'Hiệu ứng chớp đỏ', desc:'Chớp đỏ khi bị bắt và nhiễu sáng khi giải đố.'},
     {key:'storyPace', label:'Nhịp khám phá chậm', desc:'Thêm 50% thời gian thực để khám phá. Chi phí di chuyển, chiến đấu và phần thưởng giữ nguyên.'},
     {key:'instantText', label:'Hiện lời thoại ngay', desc:'Hiện đầy đủ chữ, không chờ hiệu ứng đánh máy.'},
-    {key:'battleAuto', label:'Auto chiến đấu', desc:'Tự chọn lệnh trong combat. Ghi nhớ cả khi đổi bằng nút Auto trong trận.'},
+    {key:'battleAuto', label:'Auto chiến đấu', desc:'Ưu tiên Ultimate, kỹ năng cấp cao đến cấp thấp rồi đánh thường.'},
+    {key:'tacticalAuto',label:'AUTO chiến thuật',desc:'Bật để AUTO linh hoạt phòng thủ, phản công và chọn đòn theo đối thủ thay cho thứ tự mặc định.'},
     {key:'battleFast', label:'Combat nhanh', desc:'Tăng tốc lời thoại và hoạt ảnh trong trận. Ghi nhớ cả khi đổi bằng nút Nhanh.'}
   ].forEach(r=>{
     const row = document.createElement('div');
@@ -3463,6 +3499,11 @@ $('startBtn').onclick = ()=>{
   ]);
 };
 $('journalBtn').onclick=()=>{if(window.TiuGame.canExplore()) openQuestLog();};
+$('tasksToggleBtn').onclick=()=>{
+  const panel=$('pinnedTasks'),closed=panel.classList.toggle('hidden');
+  $('tasksToggleBtn').setAttribute('aria-expanded',String(!closed));
+};
+$('prepareEarlyBtn').onclick=()=>{if(window.TiuGame.canExplore())Journey.ready();};
 $('nightBrief').onclick=e=>{if(e.target.closest('button')&&window.TiuGame.canExplore())openQuestLog();};
 $('chaseStatus').onclick=()=>{if(window.TiuGame.canExplore())openQuestLog();};
 $('profileBtn').onclick=()=>{
@@ -4579,7 +4620,7 @@ function runArrowQte(opts){
    Thiếu maps.js hoặc thiếu map của một phòng -> phòng đó tự dùng lại giao diện nút bấm cũ. */
 const TD_SPEED = 4.4;   // ô / giây
 const TD_SPRINT_MULT = 1.65;
-const TD_STAMINA_PER_TILE = 0.15;
+const TD_STAMINA_PER_TILE = 0.225;
 const TD_RADIUS = 0.3;  // bán kính va chạm của người chơi (đơn vị ô)
 const TD_BG_ALPHA = 0.38; // độ rõ của ảnh nền dưới lưới tile (0 = ẩn, 1 = rõ hết)
 const TD_REACH = 1.7;   // khoảng cách tối đa (đơn vị ô) để bấm E tương tác
@@ -4989,7 +5030,10 @@ function tdDraw(m, ts){
     } else if(it.kind==='npc'){
       const mt = it.meta;
       tdPortrait(ctx,mt,cx,cy,tp,selected,{time:t,moving:S.worldActors?.[mt.id]?.moving,facing:{x:S.worldActors?.[mt.id]?.faceX||0,y:S.worldActors?.[mt.id]?.faceY??1},phase:tdHash(mt.id||'npc')%6});
-      if(!selected&&!it.fight){
+      if(S.worldActors?.[mt.id]?.panicking){
+        ctx.fillStyle='#ffbd85';ctx.font='bold 12px Roboto, sans-serif';ctx.textAlign='center';
+        ctx.fillText('! '+mt.name+' · Chạy mau!',cx,cy-tp*.55);
+      }else if(!selected&&!it.fight){
         ctx.fillStyle = '#c1cad4'; ctx.font = '11px Roboto, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
         ctx.fillText(mt.name+(it.fight?' ⚔':it.task?({loot:' ◇',aid:' ♥',duel:' ⚔',retreat:' ↗'}[it.task.kind]||' 🔧'):''), cx, cy-tp*0.5);
       }
@@ -5050,7 +5094,12 @@ function tdLoop(ts){
   if(tdCanControl()){
     tdUpdate(m,dt);
     if(!S.escapedRooftop){
-      WORLD_ACTORS.update(S,dt,{ids:wanderingNPCs().map(f=>f.id),player:{room:S.playerRoom,x:TD.x,y:TD.y},safe:isRoomSafe,onRoomChange:actorEnteredRoom,npcGoal:id=>NPC_WORLD.goal(S,id)});
+      WORLD_ACTORS.update(S,dt,{
+        ids:wanderingNPCs().map(f=>f.id),player:{room:S.playerRoom,x:TD.x,y:TD.y},
+        safe:isRoomSafe,onRoomChange:actorEnteredRoom,npcGoal:id=>NPC_WORLD.goal(S,id),
+        onNpcCaught:id=>{NPC_WORLD.caught(S,id,addLog);markActionDirty();scheduleAutoSave();},
+        onPanic:id=>{NPC_WORLD.panic(S,id,addLog);markActionDirty();}
+      });
       checkEncounter();
       if(!S.paused)checkNPCApproach();
     }

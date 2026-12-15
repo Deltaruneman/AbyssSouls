@@ -59,7 +59,8 @@
 
     // ---- Thể lực khi di chuyển giữa các khu vực ----
     STAMINA_MAX: 100,
-    STAMINA_MOVE_COST: 5,                // mỗi lần đổi khu vực, chưa tính hồi
+    STAMINA_MOVE_COST: 7.5,              // 5 × 1,5 trước hồi phục
+    STAMINA_BLOODMOON_COST: 12,          // 8 × 1,5 theo chi phí Trăng máu cũ
     STAMINA_REGEN_PER_MIN: 0.4,          // hồi dần theo phút game (24/giờ)
     STAMINA_REST_GAIN: 50,               // "Nghỉ ngơi 1 giờ" ở Căn tin
     AMBUSH_REARM: 40,                    // (cũ) không còn dùng

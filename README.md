@@ -48,7 +48,7 @@ Trên điện thoại và máy tính bảng, game hỗ trợ đầy đủ cảm 
 
 Các nút hành động trên giao diện máy tính cũng có thể bấm trực tiếp; điều khiển bàn phím vẫn hoạt động song song với cảm ứng.
 
-Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, thể lực và dấu vết The TIU kèm số phút từ lần nhìn thấy. HP dưới hoặc bằng 25% được đánh dấu nguy cấp. Thanh mục tiêu chỉ hiện sự cố gần nhất hoặc mục tiêu đêm; **Q / Nhật ký** chứa thứ hạng, mini-boss, thời tiết và tiến độ nhiệm vụ. Sơ đồ nhỏ và bản phóng to dùng chung các nút tòa nhà, đường nối và hướng xoay 90° theo chiều kim đồng hồ. Cổng của từng phòng nằm về phía khu đích trên sơ đồ; có thể đóng để mở rộng phòng. **Ca trực** mặc định đóng, chỉ mở một bảng phụ mỗi lần; thông báo quan trọng tự ẩn sau 4,5 giây. Nhãn tương tác nằm ở đáy phòng để không che NPC.
+Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, thể lực và dấu vết The TIU kèm số phút từ lần nhìn thấy. HP dưới hoặc bằng 25% được đánh dấu nguy cấp. Bấm **Nhiệm vụ** để ghim hoặc thu gọn tiến độ nhiệm vụ, thứ hạng, thời tiết, vị trí mini-boss, mảnh La Peace và các nhóm sinh viên. Có thể trả lời tin nhắn, luyện kỹ năng và báo cáo với đồng đội từ bảng này. Trong lúc bị truy đuổi, bảng tạm ẩn để bạn nhìn rõ đường chạy. Sơ đồ nhỏ và bản phóng to dùng chung các nút tòa nhà, đường nối và hướng xoay 90° theo chiều kim đồng hồ. Cổng của từng phòng nằm về phía khu đích trên sơ đồ; có thể đóng để mở rộng phòng. **Ca trực** mặc định đóng, chỉ mở một bảng phụ mỗi lần; thông báo quan trọng tự ẩn sau 4,5 giây. Nhãn tương tác nằm ở đáy phòng để không che NPC.
 
 ## Vòng chơi
 
@@ -64,7 +64,7 @@ Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, t
 
 ### Chapter 2 — Chuẩn bị và đại chiến
 
-Sau ba đêm đầu, Chapter 2 có một đêm chuẩn bị và một trận cuối. Hãy tận dụng phần chuẩn bị để hoàn thiện trang bị, vật phẩm, La Peace và các mối quan hệ trước đại chiến. Mở **Q → Sẵn sàng vào chung kết** để xem phần chuẩn bị còn thiếu và xác nhận vào trận sớm. Đối thủ nhận các mảnh La Peace còn lại trên bản đồ.
+Sau ba đêm đầu, Chapter 2 có một đêm chuẩn bị và một trận cuối. Hãy tận dụng phần chuẩn bị để hoàn thiện trang bị, vật phẩm, La Peace và các mối quan hệ trước đại chiến. Bấm **Kết thúc chuẩn bị** trên thanh khám phá hoặc mở **Q → Sẵn sàng vào chung kết** để xem phần chuẩn bị còn thiếu và xác nhận vào trận sớm. Đối thủ nhận các mảnh La Peace còn lại trên bản đồ.
 
 ### Hồ sơ ca đêm
 
@@ -75,16 +75,16 @@ Menu chính lưu kỷ lục, thành tựu, hồ sơ sinh viên, ký ức và cá
 ### Khám phá và sinh tồn
 
 - Khuôn viên có bản đồ các phòng nối với nhau; bản đồ nhỏ và bản đồ lớn cho phép đi sang phòng liền kề. Mở bản đồ lớn để tạm dừng và lên kế hoạch; chọn phòng bằng mũi tên rồi Enter, hoặc bấm trực tiếp.
-- Di chuyển giữa hai phòng tốn 10 phút game và 5 thể lực ở nhịp thường. Đồng hồ dừng trong màn chuyển cảnh. Cảnh báo kiệt sức xét giờ đến nơi, gồm cả 10 phút di chuyển, khi kiểm tra giờ an toàn Căn tin. Thể lực tối đa là 100 và hồi theo thời gian.
-- Trong phòng, đi bộ tốn 0,15 thể lực mỗi ô; giữ **Shift** tăng tốc từ 4,4 lên 7,26 ô/giây và tốn 0,3 thể lực mỗi ô. Đứng yên hoặc bị vật cản chặn không tiêu thể lực. Hết thể lực sẽ trở lại đi bộ.
+- Di chuyển giữa hai phòng tốn 10 phút game và 7,5 thể lực trước khi tính hồi phục. Đồng hồ dừng trong màn chuyển cảnh. Cảnh báo kiệt sức xét giờ đến nơi, gồm cả 10 phút di chuyển, khi kiểm tra giờ an toàn Căn tin. Thể lực tối đa là 100 và hồi theo thời gian.
+- Trong phòng, đi bộ tốn 0,225 thể lực mỗi ô. Giữ **Shift** tăng tốc từ 4,4 lên 7,26 ô/giây và tốn 0,45 thể lực mỗi ô. Đứng yên hoặc bị vật cản chặn không tiêu thể lực. Hết thể lực sẽ trở lại đi bộ.
 - Nếu tiếp tục đi khi thiếu thể lực, bạn có thể bị phục kích khi đến nơi. Phục kích khiến trận bắt đầu với tối đa 50% HP và kỹ năng đang hồi chiêu.
 - Căn tin bán vật phẩm suốt đêm. Trong Chapter 1, đây là nơi an toàn để nghỉ từ 01:00–02:00 và 04:00–05:00. Nghỉ một giờ hồi HP cho bạn/đồng đội và hồi thể lực.
 - Player dùng ảnh `assets/images/icons/player.png` trong khung icon giống các NPC. NPC đi quanh phòng và tới cửa trước khi sang phòng khác; tương tác đi theo vị trí thực của họ. Vị trí nhân vật được giữ trong bản lưu.
-- Hao thể lực di chuyển giảm thêm 50%. Khi trăng máu, đổi phòng tốn 8 TL do làm tròn. Chạy vẫn tốn gấp đôi đi bộ trên cùng quãng đường.
-- **Đêm 1 – Tuần tra** giữ nhịp 28–40 phút game và 35% chọn đường về phía người chơi. Cắt đuôi sau hai lần đổi phòng.
-- **Đêm 2 – Lắng nghe** giữ nhịp 16–26 phút. Chạy đủ hai ô tạo tiếng động trong phạm vi hai cửa, giao tranh thu hút trong phạm vi ba cửa. Đi bộ giúp giữ yên lặng. Dấu âm thanh tồn tại 35 phút, mỗi lần ghi nhận cách nhau ít nhất 12 phút. Cắt đuôi sau hai lần đổi phòng.
-- **Đêm 3 – Chặn đường** giữ nhịp 11–19 phút, nghe thêm tiếng cửa và dự đoán một lối ra khác để mai phục. HUD, Nhật ký và bản đồ báo trước 12 phút game. The TIU tự tìm đường tới cửa được báo. Mai phục hết hạn sau 60 phút, hai kế hoạch cách nhau ít nhất 90 phút. Khi người chơi bước vào phòng mai phục có hai phút game để phản ứng. Cắt đuôi sau ba lần đổi phòng.
-- The TIU chỉ bắt khi chạm người chơi. Căn tin trong giờ an toàn không tạo dấu âm thanh hoặc điểm mai phục. Glitch, rung màn hình và viền đỏ kéo dài suốt cuộc đuổi bắt. Tắt rung/chớp hoặc bật giảm chuyển động vẫn giữ cảnh báo tĩnh. Chapter 2 giữ cơ chế tuần tra.
+- Khi trăng máu, đổi phòng tốn 12 thể lực trước khi tính hồi phục.
+- **Đêm 1 – Tuần tra** giữ nhịp 34–48 phút game và 35% chọn đường về phía người chơi. Cắt đuôi sau hai lần đổi phòng.
+- **Đêm 2 – Lắng nghe** giữ nhịp 20–32 phút. Chạy đủ hai ô tạo tiếng động trong phạm vi hai cửa, giao tranh thu hút trong phạm vi ba cửa. Đi bộ giúp giữ yên lặng. Dấu âm thanh tồn tại 35 phút, mỗi lần ghi nhận cách nhau ít nhất 12 phút. Cắt đuôi sau hai lần đổi phòng.
+- **Đêm 3 – Chặn đường** giữ nhịp 14–24 phút, nghe thêm tiếng cửa và dự đoán một lối ra khác để mai phục. HUD, Nhật ký và bản đồ báo trước 12 phút game. The TIU tự tìm đường tới cửa được báo. Mai phục hết hạn sau 60 phút, hai kế hoạch cách nhau ít nhất 90 phút. Khi người chơi bước vào phòng mai phục có hai phút game để phản ứng. Cắt đuôi sau ba lần đổi phòng.
+- Khi phát hiện người chơi, The TIU tăng tốc từ 5,8 ô/giây ở đêm đầu lên 6,5 ô/giây ở đêm 3. Nó có thể bắt sinh viên gần đó rồi tiếp tục đuổi bạn. NPC thấy The TIU sẽ bỏ dở công việc hoặc giao chiến để chạy về cửa. Nếu bị bắt, NPC mất tối đa 5 ĐRL và khoảng 35% HP hiện tại, còn ít nhất 1 HP và được miễn bắt lại trong 60 phút game. Căn tin trong giờ an toàn không tạo dấu âm thanh hoặc điểm mai phục. Glitch, rung màn hình và viền đỏ kéo dài suốt cuộc đuổi bắt. Tắt rung/chớp hoặc bật giảm chuyển động vẫn giữ cảnh báo tĩnh. Chapter 2 giữ cơ chế tuần tra.
 
 ### Sự cố và mini-boss
 
@@ -101,13 +101,15 @@ Thanh thời gian chuyển đỏ khi còn 5 giây. Ở các thử thách ngoài 
 
 Hướng dẫn tự động chỉ hiện một lần cho mỗi chủ đề trên trình duyệt này. Đóng bằng Esc cũng được ghi nhớ qua lần tải lại và hành trình mới. Dùng **H / Hướng dẫn** để chủ động xem lại, hoặc **Đặt lại tất cả** để bật lại các bài tự động.
 
-The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, ngoài sự cố mở đầu thì các sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss có tay sai canh một số phòng; thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
+The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, ngoài sự cố mở đầu thì các sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss là thử thách tùy chọn. Đến phòng được ghi trên bảng **Nhiệm vụ** và bấm **Đấu mini-boss** để nhận thử thách. Thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
 
 ### NPC và đồng đội
 
 - **Wibu thận trọng** ưu tiên La Peace, đồ nhặt và tránh nguy hiểm. **Lính bảo vệ** dùng Bim bim đang sở hữu để giúp người bị thương. **Trọng hiếu chiến** tìm đối thủ mạnh khi đủ HP. **Toby cơ hội** săn đối thủ yếu và có thể lần theo người chơi yếu máu chưa đủ Tin tưởng. NPC bị thương nặng hoặc gặp The TIU sẽ rút lui. Hợp tác và đánh lén để lại ký ức, ảnh hưởng quyết định sau đó. Xem quy tắc cụ thể trong [P2 hành vi NPC và săn đuổi](docs/p2-behavior.md).
 - NPC có thể di chuyển giữa các phòng. Chọn phản hồi tích cực để tăng Tin tưởng. Nhiệm vụ riêng tự mở ở **1 điểm**, còn mời vào đội cần **2 điểm**.
 - Người chơi và toàn bộ NPC bắt đầu **Lv1, EXP0** ở hành trình mới. NPC giữ cấp đã kiếm; không tăng cấp theo đêm hoặc bị đặt lại cấp ngẫu nhiên trước trận. Thắng đối thủ mạnh nhận nhiều EXP hơn, thắng đối thủ yếu nhận ít hơn. Sự cố cho tổng 12 EXP và 6/8/10 ĐRL theo đêm.
+- Từ đêm 2 của Chapter 1, Wibu có thể đi cùng Lính, Trọng có thể đi cùng Toby nếu cả hai còn thi đấu và chưa gia nhập đội bạn. Họ có thể di chuyển cùng nhau, chia điểm sự cố và tiếp viện khi phục kích nếu cùng phòng và chưa đủ thân với bạn. Các cặp ngừng hợp tác khi một người bị loại hoặc theo bạn.
+- Đối thủ càng về sau càng biết phòng thủ trước Ultimate, tập trung kết liễu mục tiêu ít HP và hồi phục lúc nguy cấp. Các trận NPC tự đấu cũng tăng độ khó theo đêm.
 - NPC tự tìm đường tới sự cố, làm việc trong 15 phút game (riêng Toby sửa đèn mở đầu trong 45 phút) và nhận thưởng. Wibu và Lính cùng chia công việc và tổng phần thưởng. Khi có Trọng hoặc Toby tranh sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
 - NPC có thể tự đánh nhau khi gặp nhau, kể cả đã từng bị bạn khiêu chiến. Trận diễn ra một lượt mỗi 4 phút game bằng combat engine thật; bản đồ hiện cả hai icon và dấu **⚔ ĐANG GIAO CHIẾN**. Đến gần để **Úp sọt cả hai**; họ giữ HP, TL chiến đấu, Nộ, hồi chiêu, trạng thái và triệu hồi đang có, rồi cùng đối đầu người chơi.
 - Khiêu chiến thường chỉ một lần/NPC/đêm; **thắng khiêu chiến giảm 1 Tin tưởng**, thấp nhất 0. Đây là hành động khác với đánh lén NPC đang sửa sự cố. NPC vừa thua nghỉ 65 phút game trước khi tự tìm hoạt động mới; người thắng nghỉ 35 phút (vẫn được tiếp tục sự cố vừa giành). Giao chiến tự động cùng một cặp giới hạn hai lần/đêm để hạn chế tăng trưởng quá nhanh.
@@ -121,7 +123,7 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 - Mỗi lượt, chọn tấn công, phòng thủ, kỹ năng, Ultimate hoặc vật phẩm. Tấn công và phòng thủ giúp hồi Thể Lực chiến đấu; kỹ năng tiêu Thể Lực và có hồi chiêu.
 - Đầu lượt, game tiết lộ hành động đã khóa của từng địch, gồm mục tiêu nếu có. Dùng thông tin này để cân nhắc phòng thủ, hạ gục hoặc khống chế kẻ địch trước khi chúng ra tay.
 - Thẻ chiến đấu có nhãn **BẠN / ĐỊCH**, HP, TL, Nộ và trạng thái; ý định và hệ đã khám phá nằm ngay trên thẻ địch. Menu hiển thị mô tả khi chọn lệnh, chi phí và lý do kỹ năng chưa sẵn sàng.
-- **AUTO** tự chọn đòn đánh, kỹ năng, Phòng thủ và Ultimate theo luật hiện có. Ultimate tự động dùng mức bỏ QTE **70% hiệu lực**; QTE phòng thủ được bỏ qua, không nhận thêm hiệu quả đỡ/parry từ QTE. Auto không dùng vật phẩm hoặc chọn hội thoại. Bấm Auto/`R` để tắt, hoặc chọn một lệnh để lấy lại điều khiển. **NHANH** chỉ thay đổi tốc độ lời thoại và hoạt ảnh, độc lập với Auto. Hai lựa chọn được lưu ngay trên thiết bị, áp dụng cho trận sau và khi mở lại game; cũng có thể đổi trong **Cài đặt**.
+- **AUTO** ưu tiên Ultimate, sau đó dùng kỹ năng khả dụng theo cấp mở khóa từ cao xuống thấp, cuối cùng đánh thường. AUTO bỏ qua chiêu không có mục tiêu phù hợp hoặc không tạo hiệu ứng. Bật **Cài đặt → AUTO chiến thuật** để dùng cách chọn lệnh linh hoạt, gồm phòng thủ, giải độc và phản công. Ultimate tự động dùng mức bỏ QTE **70% hiệu lực**; QTE phòng thủ được bỏ qua, không nhận thêm hiệu quả đỡ/parry từ QTE. Auto không dùng vật phẩm hoặc chọn hội thoại. Bấm Auto/`R` để tắt, hoặc chọn một lệnh để lấy lại điều khiển. **NHANH** chỉ thay đổi tốc độ lời thoại và hoạt ảnh, độc lập với Auto. Hai lựa chọn được lưu ngay trên thiết bị, áp dụng cho trận sau và khi mở lại game; cũng có thể đổi trong **Cài đặt**.
 - Trận thường tiêu tốn 40 phút, trận phục kích 45 phút, trận mini-boss 55 phút và trận The TIU 60 phút trong đồng hồ game. HP và hồi chiêu còn lại ảnh hưởng các trận sau.
 - Nộ tích lũy trong trận. Khi đầy, Ultimate có thể được dùng; QTE mũi tên giúp tăng hiệu quả. Một số trận có QTE để né hoặc đỡ đòn.
 - Hệ thuộc tính có điểm yếu và kháng. Trạng thái như Cháy, Độc, Đóng băng, Tê liệt và Choáng có thể ảnh hưởng sát thương hoặc lượt hành động; biểu tượng trên thẻ cho biết số lượt còn lại, chạm/bấm biểu tượng để đọc tên trạng thái.
@@ -219,7 +221,7 @@ Từ lượt 2 (hoặc khi đối thủ còn nửa HP), tab **NÓI CHUYỆN** tr
 
 Tin tưởng nằm trong khoảng 0–3. Chọn phản hồi tích cực có thể nhận +1 ngay từ cuộc hội thoại đầu tiên. Mỗi cuộc hội thoại chỉ cộng một lần, kể cả khi tải lại. Chỉ bấm Nói chuyện chưa tự cộng điểm. Phản hồi tiêu cực có thể làm giảm Tin tưởng.
 
-Khi đạt **1 điểm**, nhiệm vụ riêng của NPC tự xuất hiện trong **Nhật ký (Q)**, kể cả khi tải bản lưu cũ đã đủ điểm. Tiến độ được giữ nếu Tin tưởng giảm. Gặp NPC và chọn **Nhiệm vụ riêng** để báo cáo từng bước. Nếu đã mời họ vào đội (cần **2 điểm**), chọn tên họ trong Nhật ký để báo cáo.
+Khi đạt **1 điểm**, nhiệm vụ riêng của NPC tự xuất hiện trong **Nhật ký (Q)**, kể cả khi tải bản lưu cũ đã đủ điểm. Tiến độ được giữ nếu Tin tưởng giảm. Gặp NPC và chọn **Nhiệm vụ riêng** để báo cáo từng bước. Nếu đã mời họ vào đội (cần **2 điểm**), bấm **Báo cáo** trên bảng Nhiệm vụ hoặc chọn tên họ trong Nhật ký.
 
 NPC có nhiệm vụ đang mở và còn ít nhất 1 điểm Tin tưởng sẽ tránh phục kích khi bạn yếu hoặc kiệt sức, trừ khi bạn từng đánh lén họ nhiều lần hơn số lần giúp họ xử lý sự cố. NPC đã Gắn bó hoặc có ít nhất 2 điểm Tin tưởng luôn tránh hai kiểu phục kích này.
 
@@ -227,9 +229,9 @@ Thắng một trận **khiêu chiến thường** giảm đúng 1 Tin tưởng v
 
 Ngoài các trận khiêu chiến và đánh lén, hội thoại cam kết vẫn có thử thách một lần: thắng và giữ đúng lời nhận +1; thắng còn tối đa 35% HP, không bỏ QTE sau lời hứa có thể thêm +1. Phá lời có thể mất 1 điểm. Đánh lén NPC đang sửa sự cố không có lựa chọn cam kết đấu công bằng. Điểm và dữ liệu Tin tưởng của NPC cũ được giữ khi tải lại.
 
-[Kết quả 64.000 trận mô phỏng sau cập nhật](docs/journey-balance.md) có so sánh các cặp AUTO cấp 1 trước và sau điều chỉnh.
+[Kết quả 64.000 trận mô phỏng trước khi đổi thứ tự AUTO](docs/journey-balance.md) có so sánh các cặp AUTO cấp 1 trước và sau điều chỉnh.
 
-Công cụ combat_balance đo tỷ lệ thắng theo Class, cấp và cặp đấu, gồm AI NPC và AUTO của người chơi. Các trận dùng cùng điều kiện khởi đầu và nguồn ngẫu nhiên có thể lặp lại. Dùng --seed 918273 để kiểm tra bằng một bộ số ngẫu nhiên khác. Thêm --json để lấy kết quả chi tiết và số trận thua ngay lượt đầu. Đây là phép đo hành vi AI, cần kết hợp chơi thử thủ công trước khi điều chỉnh chỉ số.
+Công cụ combat_balance đo tỷ lệ thắng theo Class, cấp và cặp đấu, gồm AI NPC, AUTO chiến thuật và AUTO ưu tiên kỹ năng. Các trận dùng cùng điều kiện khởi đầu và nguồn ngẫu nhiên có thể lặp lại. Dùng --seed 918273 để kiểm tra bằng một bộ số ngẫu nhiên khác. Thêm --json để lấy kết quả chi tiết và số trận thua ngay lượt đầu. Đây là phép đo hành vi AI, cần kết hợp chơi thử thủ công trước khi điều chỉnh chỉ số.
 
 Menu chọn Class nằm trong src/class_picker.js và styles/class_picker.css. Phím mũi tên hoặc WASD di chuyển giữa các thẻ, Enter/Space mở thẻ, 1–5 chọn nhanh, Tab chuyển nút và Esc quay lại. Cảm ứng dùng cùng luồng xem và xác nhận. Chế độ giảm chuyển động mở thông tin trực tiếp, bỏ hiệu ứng xoay. Đổi kích thước trong lúc xoay hoặc Esc sẽ hủy animation an toàn, không tự bắt đầu hành trình.
 

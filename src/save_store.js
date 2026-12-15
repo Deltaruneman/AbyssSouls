@@ -57,6 +57,8 @@
       if(!object(s.worldActors)||!Object.entries(s.worldActors).every(([id,a])=>
         ['TIU',...ids.filter(id=>id!=='PLAYER')].includes(id)&&object(a)&&rooms.includes(a.room)&&
         Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.y>=0&&a.x<100&&a.y<100&&
+        (a.prey==null||(a.prey!=='PLAYER'&&ids.includes(a.prey)&&Number.isFinite(a.preyUntil)))&&
+        (a.caughtUntil===undefined||Number.isFinite(a.caughtUntil))&&(a.panicking===undefined||typeof a.panicking==='boolean')&&
         (a.to==null||rooms.includes(a.to))&&['gx','gy','idle'].every(k=>a[k]===undefined||Number.isFinite(a[k]))&&
         ['faceX','faceY'].every(k=>a[k]===undefined||(Number.isFinite(a[k])&&Math.abs(a[k])<=1))))return false;
     }

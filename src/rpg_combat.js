@@ -772,7 +772,13 @@
       if(!legalTargets(B,t,false).includes(u))return n;
       return n+aiDamage(t,u,t.rage>=RPG.CFG.RAGE_MAX?2:1,t.isSummon?'void':RPG.basicElement(t.f),true);
     },0);
-    const finish=(t,damage)=>Math.min(t.hp,damage)+(damage>=t.hp&&damage>0?atk*(t.isSummon ? .5 : 1.1):0);
+    // Later opponents focus exposed students ahead of expendable summons.
+    const finish=(t,damage)=>{
+      const knockout=damage>=t.hp&&damage>0;
+      const priority=L>=2&&!t.isSummon;
+      const pressure=priority&&t.hp<t.maxHp*.35?Math.min(damage,t.hp)*.25:0;
+      return Math.min(t.hp,damage)+pressure+(knockout?atk*(t.isSummon ? .5:priority?1.7:1.1):0);
+    };
     for(const t of legal){
       const cls=u.f?.classId,el=u.isSummon?'void':RPG.basicElement(u.f);
       let power=cls==='fighter'&&u.guardReady?1.35:cls==='assassin'?1+.12*(u.chainTarget===t.uid?Math.min(3,u.chain||0):0):1;
@@ -865,11 +871,21 @@
       const bad=['burn','poison','freeze','paralyze'].filter(k=>u.st[k]);
       if(bad.length)add({type:'item',id:'antidote'},bad.length*atk*.6+(u.st.poison?.stacks||0)*atk*.2);
     }
-    const ultimateThreat=en.some(t=>!t.isSummon&&t.rage>=RPG.CFG.RAGE_MAX&&legalTargets(B,t,false).includes(u));
+    const ultimateThreat=en.some(t=>{
+      if(t.isSummon||t.rage<RPG.CFG.RAGE_MAX||!legalTargets(B,t,false).includes(u))return false;
+      if(L<2)return true;
+      const ult=RPG.getUltimate(t.f);
+      return ult.unlocked&&ult.target!=='summon'&&(ult.id!=='bitterMedicine'||u.st.poison);
+    });
     const exhausted=u.sp<20&&RPG.getSkills(u.f).some(s=>s.unlocked&&!(u.cds[s.id]>0)&&!canPay(u,s));
     const recovery=exhausted?Math.min(RPG.CFG.SP_ON_DEFEND,RPG.CFG.SP_MAX-u.sp)*.8+atk*.8:0;
     const detox = u.f.classId==='fighter' && u.st.poison ? u.st.poison.dmg * Math.min(3,u.st.poison.turns) : 0;
     add({type:'defend'},recovery+detox+(ultimateThreat&&!u.guardReady&&L>=1?threat*.85:exhausted?threat*.25:0));
+    if(L>=3&&u.hp<u.maxHp*.45&&threat>=u.hp){
+      for(const c of candidates){
+        if(c.action.id==='blessing'||c.action.id==='bimbim'||c.action.id==='counter')c.score+=threat*.5;
+      }
+    }
     // Later nights reduce variation; all candidates obey the same resource rules.
     for(const c of candidates)c.score*=1+(rng()-.5)*Math.max(.03,.16-L*.02);
     candidates.sort((a,b)=>b.score-a.score);

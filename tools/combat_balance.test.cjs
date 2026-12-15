@@ -53,11 +53,16 @@ test('resuming an older NPC battle updates base stats without discarding command
   assert.equal(u.sp,17);assert.equal(u.rage,31);assert.deepEqual(u.cds,{summonSword:2});
   assert.deepEqual(Combat.snapshot(Combat.restore(Combat.snapshot(restored))),Combat.snapshot(restored));
 });
-test('no class becomes nearly unwinnable or dominant across all opponents at any sampled level',()=>{
+test('NPC and tactical AUTO stay within class win-rate limits, priority AUTO completes every matchup',()=>{
   const result=spawnSync(process.execPath,[require.resolve('./combat_balance.cjs'),'--trials','80','--seed','918273','--json'],{encoding:'utf8',windowsHide:true});
   assert.equal(result.status,0,result.stderr);
   const report=JSON.parse(result.stdout);
   for(const sample of report.results)for(const row of sample.rows){
+    if(sample.mode==='auto'){
+      assert.equal(row.matchups.length,4);
+      for(const m of row.matchups)assert(m.trials===80&&m.meanRounds>=1&&m.meanRounds<=24);
+      continue;
+    }
     assert(row.winRate>=15&&row.winRate<=85,JSON.stringify({mode:sample.mode,level:sample.level,classId:row.classId,winRate:row.winRate}));
   }
 });
