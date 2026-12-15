@@ -132,6 +132,12 @@ function floor(ctx,m,id,tp,ox,oy){
  const a=layer(m,id,tp);
  ctx.save();ctx.beginPath();ctx.rect(ox,oy,a.width,a.height);ctx.clip();ctx.drawImage(a.canvas,ox,oy);ctx.restore();
 }
+function danger(s,x,y){
+ if(!s.tiuOn||s.escapedRooftop)return 0;
+ const a=s.worldActors?.TIU;
+ const distance=a&&a.room===s.playerRoom?Math.hypot(a.x-x,a.y-y):Infinity;
+ return Math.max(s.tiuChase?.active ? .32 : 0,Number.isFinite(distance)?1-Math.min(1,distance/10):0);
+}
 function lighting(ctx,m,id,tp,ox,oy,o){
  if(!profiles[id])return;
  const p=profiles[id],a=layer(m,id,tp),scale=.5,w=Math.ceil(a.width*scale),h=Math.ceil(a.height*scale);
@@ -153,7 +159,17 @@ function lighting(ctx,m,id,tp,ox,oy,o){
  // Soft colored pools add warmth without full-screen flashes.
  ctx.globalCompositeOperation='screen';
  const wave=o.flash&&!o.reduced?1+Math.sin(o.time*.8)*.035:1;
- ctx.globalAlpha=(o.blackout ? .045 : .10)*wave/.15;ctx.drawImage(a.glow,ox,oy,a.width,a.height);
+ const threat=o.danger||0;
+ ctx.globalAlpha=(o.blackout ? .045 : .10)*wave/.15*(1-.75*threat);ctx.drawImage(a.glow,ox,oy,a.width,a.height);
+ if(threat){
+  // Darken only the floor beyond the player. Actors and exit icons draw later.
+  const px=ox+o.x*tp,py=oy+o.y*tp;
+  const shade=ctx.createRadialGradient(px,py,tp*1.3,px,py,tp*6);
+  shade.addColorStop(0,'transparent');shade.addColorStop(1,'#11091e');
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=threat*(o.flash&&!o.reduced ? .38+.04*Math.sin(o.time*3) : .38);
+  ctx.fillStyle=shade;ctx.fillRect(ox,oy,a.width,a.height);
+ }
  ctx.restore();
  last={frames:last.frames+1,room:id,lights:a.lights.length,motes:o.reduced?0:a.motes.length,maskBuilds,time:o.time,cacheSize:layers.size};
 }
@@ -181,8 +197,8 @@ function pose(time,moving,sprinting,reduced,phase=0,facing={x:0,y:1}){
  const t=reduced?0:time,step=moving&&!reduced?Math.sin(t*(sprinting?19:12)+phase):0;
  const length=Math.hypot(facing.x,facing.y),valid=Number.isFinite(length)&&length>1e-8;
  const x=valid?facing.x/length:0,y=valid?facing.y/length:1,lean=moving?step*.025:0;
- return {bob:moving?Math.abs(step)*.045:Math.sin(t*2+phase)*.012,step:step*.13,lean,
+ return {bob:reduced?0:moving?Math.abs(step)*(sprinting ? .068 : .045):Math.sin(t*2+phase)*.012,step:step*(sprinting ? .17 : .13),lean,
   heading:Math.atan2(-x,y),leanX:y*lean,leanY:-x*lean};
 }
-root.RoomAtmosphere={floor,lighting,foreground,pose,visibility,status:()=>({...last})};
+root.RoomAtmosphere={floor,lighting,foreground,pose,visibility,danger,status:()=>({...last})};
 })(typeof window!=='undefined'?window:globalThis);

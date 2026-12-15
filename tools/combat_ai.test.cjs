@@ -9,7 +9,7 @@ function fixture(cls='assassin',level=8){
 }
 test('assassin base stats and Trace on apply the requested balance at runtime',()=>{
   const {B,u}=fixture('assassin',1);
-  assert.equal(RPG.CLASSES.assassin.base.atk,60);assert.equal(RPG.CLASSES.assassin.base.spd,70);
+  assert.deepEqual(RPG.CLASSES.assassin.base,{hp:65,atk:62,def:11,spd:70});
   assert.equal(RPG.CFG.STAMINA_MOVE_COST,10);
   Combat.beginRound(B);B.units.find(x=>x.side==='E').action={type:'defend'};
   const before=Combat.eff(u,'atk');

@@ -5,15 +5,18 @@ const RPG=require('../src/rpg_core.js'),Combat=require('../src/rpg_combat.js');
 const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
 
 test('TIU pursuit FX survive a room exit and independently respect shake, flash and reduced motion',()=>{
-  const classes=new Set();
+  const classes=new Set(),status={};
   const ctx={S:{running:true,tiuOn:true,tiuChase:{active:true,rooms:0},paused:false},SETTINGS:{shake:true,flash:true},
+    window:{TiuHunt:{escapeRooms:()=>2}},$:()=>status,
     reduce:false,battle:false,isBattleActive:()=>ctx.battle,reducedMotion:()=>ctx.reduce,
     shakeFxAllowed:()=>ctx.SETTINGS.shake&&!ctx.reduce,
     document:{body:{classList:{toggle(k,on){if(on)classes.add(k);else classes.delete(k);}}}}};
   vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function syncTiuChaseFx('),source.indexOf('function tdLoop(')),ctx);
   const sync=()=>ctx.syncTiuChaseFx();sync();
   assert.deepEqual([...classes],['tiu-chase-active','tiu-chase-shake','tiu-chase-glitch']);
+  assert.match(status.textContent,/2 lần/);
   ctx.S.tiuChase.rooms=1;sync();assert(classes.has('tiu-chase-active'));
+  assert.match(status.textContent,/1 lần/);
   ctx.SETTINGS.shake=false;sync();assert(!classes.has('tiu-chase-shake'));assert(classes.has('tiu-chase-glitch'));
   ctx.SETTINGS.shake=true;ctx.SETTINGS.flash=false;sync();assert(classes.has('tiu-chase-shake'));assert(!classes.has('tiu-chase-glitch'));
   ctx.SETTINGS.flash=true;ctx.reduce=true;sync();assert.deepEqual([...classes],['tiu-chase-active']);

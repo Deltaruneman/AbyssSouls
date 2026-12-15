@@ -16,6 +16,14 @@ test('actor poses distinguish walking and sprinting and remain still with reduce
  assert.deepEqual(art.pose(1,false,false,true,2),art.pose(50,false,false,true,2));
  const idle=art.pose(.6,false,false,false);assert.equal(idle.step,0);assert(Math.abs(idle.bob)<=.012);
 });
+test('danger follows distance, persists across exits and clears after escape',()=>{
+ const s={tiuOn:true,playerRoom:'A',worldActors:{TIU:{room:'A',x:3,y:2}}};
+ assert.equal(art.danger(s,3,2),1);
+ assert(art.danger(s,5,2)>art.danger(s,9,2));
+ s.playerRoom='B';assert.equal(art.danger(s,3,2),0);
+ s.tiuChase={active:true};assert(art.danger(s,3,2)>0);
+ s.escapedRooftop=true;assert.equal(art.danger(s,3,2),0);
+});
 test('visibility remains finite at map edges and inside tight passages',()=>{
  const m={tiles:[[1,1,1],[1,0,1],[1,1,1]]};
  const rays=art.visibility(m,1.5,1.5);

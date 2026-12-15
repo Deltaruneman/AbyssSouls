@@ -86,7 +86,7 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 ### NPC và đồng đội
 
 - **Wibu thận trọng** ưu tiên La Peace, đồ nhặt và tránh nguy hiểm. **Lính bảo vệ** dùng Bim bim đang sở hữu để giúp người bị thương. **Trọng hiếu chiến** tìm đối thủ mạnh khi đủ HP. **Toby cơ hội** săn đối thủ yếu và có thể lần theo người chơi yếu máu chưa đủ Tin tưởng. NPC bị thương nặng hoặc gặp The TIU sẽ rút lui. Hợp tác và đánh lén để lại ký ức, ảnh hưởng quyết định sau đó. Xem quy tắc cụ thể trong [P2 hành vi NPC và săn đuổi](docs/p2-behavior.md).
-- NPC có thể di chuyển giữa các phòng. Chọn phản hồi tích cực trong hội thoại để tăng Tin tưởng; đạt ngưỡng cần thiết để mời họ vào đội hoặc nhận nhiệm vụ riêng.
+- NPC có thể di chuyển giữa các phòng. Chọn phản hồi tích cực để tăng Tin tưởng. Nhiệm vụ riêng tự mở ở **1 điểm**, còn mời vào đội cần **2 điểm**.
 - Người chơi và toàn bộ NPC bắt đầu **Lv1, EXP0** ở hành trình mới. NPC giữ cấp đã kiếm; không tăng cấp theo đêm hoặc bị đặt lại cấp ngẫu nhiên trước trận. Thắng đối thủ mạnh nhận nhiều EXP hơn, thắng đối thủ yếu nhận ít hơn. Sự cố cho tổng 12 EXP và 6/8/10 ĐRL theo đêm.
 - NPC tự tìm đường tới sự cố, làm việc trong 15 phút game và nhận thưởng. Wibu và Lính cùng chia công việc và tổng phần thưởng. Khi có Trọng hoặc Toby tranh sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
 - NPC có thể tự đánh nhau khi gặp nhau, kể cả đã từng bị bạn khiêu chiến. Trận diễn ra một lượt mỗi 4 phút game bằng combat engine thật; bản đồ hiện cả hai icon và dấu **⚔ ĐANG GIAO CHIẾN**. Đến gần để **Úp sọt cả hai**; họ giữ HP, TL chiến đấu, Nộ, hồi chiêu, trạng thái và triệu hồi đang có, rồi cùng đối đầu người chơi.
@@ -107,7 +107,7 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 - Hệ thuộc tính có điểm yếu và kháng. Trạng thái như Cháy, Độc, Đóng băng, Tê liệt và Choáng có thể ảnh hưởng sát thương hoặc lượt hành động; biểu tượng trên thẻ cho biết số lượt còn lại, chạm/bấm biểu tượng để đọc tên trạng thái.
 - HP được giữ lại giữa các trận; nhân vật thua còn ít nhất 1 HP. Đầu đêm mới, đội hình hồi phục. Thắng trận có thể cho EXP, ĐRL, linh kiện hoặc vật phẩm.
 - Có năm Class: Đấu Sĩ, Sát Thủ, Pháp Sư, Dược Sư và Triệu Hồi. Class quyết định chỉ số, hệ cơ bản, kỹ năng và Ultimate. Cấp tối đa là 8.
-- Sát Thủ có chỉ số gốc 60 ATK, 70 SPD; Trace on tăng 10 ATK trong 2 lượt.
+- Sát Thủ có chỉ số gốc 65 HP, 62 ATK, 11 DEF và 70 SPD. Trace on tăng 10 ATK trong 2 lượt.
 - Pháp Sư có 100 HP và 25 DEF gốc. Triệu Hồi Sư có 120 HP, 40 ATK và 30 SPD gốc. Ma Kiếm có 60% HP và 70% ATK của chủ, Hộ Vệ có 85% HP của chủ, Ma Kiếm Sĩ có 120% ATK của chủ.
 - Độc dược gây độc với hệ số 0,4 mỗi tầng. Đại dịch hạch đặt hai tầng, tối đa ba tầng thường. Chi tiết phép đo trước và sau nằm trong [báo cáo cân bằng](docs/combat-balance.md).
 - AI trong trận thường đánh giá sát thương theo DEF và hệ, ưu tiên kết liễu, tránh mục tiêu miễn nhiễm, chọn hồi phục/thanh tẩy khi cần và giữ TL khi đòn thường hiệu quả hơn. AI dùng chuỗi đánh, ấn phép, triệu hồi/hợp thể và Ultimate theo tình trạng hiện tại; áp dụng cho địch, đồng đội và các trận NPC tự đánh nhau.
@@ -195,7 +195,11 @@ Số sát thương/hồi máu vẫn hiện rõ ở chế độ giảm chuyển �
 
 Từ lượt 2 (hoặc khi đối thủ còn nửa HP), tab **NÓI CHUYỆN** trong menu chiến đấu mở hội thoại có thể làm đối thủ mạnh/yếu hơn hoặc đưa ra cam kết để tăng Tin tưởng. Người chơi tự chọn nói hoặc tiếp tục chiến đấu; mở tab hay quay lại không tốn lượt và không đánh dấu đã nói. Mỗi đối thủ chỉ nhận một phản hồi, tối đa hai đối thủ trong trận nhóm. Quái không trao điểm tin cậy.
 
-Tin tưởng nằm trong khoảng 0–3, cần 2 để mời đồng đội/nhận nhiệm vụ riêng. Chọn phản hồi tích cực có thể nhận +1 ngay từ cuộc hội thoại đầu tiên; mỗi cuộc hội thoại chỉ cộng một lần, và cờ đã nhận được lưu để tải lại không nhận lặp. Chỉ bấm Nói chuyện chưa tự cộng điểm; phản hồi tiêu cực có thể làm giảm Tin tưởng.
+Tin tưởng nằm trong khoảng 0–3. Chọn phản hồi tích cực có thể nhận +1 ngay từ cuộc hội thoại đầu tiên. Mỗi cuộc hội thoại chỉ cộng một lần, kể cả khi tải lại. Chỉ bấm Nói chuyện chưa tự cộng điểm. Phản hồi tiêu cực có thể làm giảm Tin tưởng.
+
+Khi đạt **1 điểm**, nhiệm vụ riêng của NPC tự xuất hiện trong **Nhật ký (Q)**, kể cả khi tải bản lưu cũ đã đủ điểm. Tiến độ được giữ nếu Tin tưởng giảm. Gặp NPC và chọn **Nhiệm vụ riêng** để báo cáo từng bước. Nếu đã mời họ vào đội (cần **2 điểm**), chọn tên họ trong Nhật ký để báo cáo.
+
+NPC có nhiệm vụ đang mở và còn ít nhất 1 điểm Tin tưởng sẽ tránh phục kích khi bạn yếu hoặc kiệt sức, trừ khi bạn từng đánh lén họ nhiều lần hơn số lần giúp họ xử lý sự cố. NPC đã Gắn bó hoặc có ít nhất 2 điểm Tin tưởng luôn tránh hai kiểu phục kích này.
 
 Thắng một trận **khiêu chiến thường** giảm đúng 1 Tin tưởng với đối thủ, thấp nhất 0. Cam kết trong trận khiêu chiến không thưởng Tin tưởng, nên không bù lại khoản giảm này. Thua trận không áp dụng khoản giảm Tin tưởng này.
 

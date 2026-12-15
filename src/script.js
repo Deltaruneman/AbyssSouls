@@ -400,6 +400,7 @@ function applyFx(fx, ctx){
     const f = id && RPG.get(id);
     if(f && typeof f.trust==='number'){
       const delta = RPG.dialogueTrust(f, fx, STORY.stage[id] || 0);
+      if(delta>0)activatePersonalQuests();
       if(delta) addLog('💬 '+f.name+(delta>0?' tin tưởng vì bạn đã lắng nghe':' mất lòng tin ở bạn')+' (Tin tưởng '+f.trust+'/'+RPG.CFG.TRUST_MAX+').', delta>0?'good':'');
     }
   }
@@ -931,6 +932,7 @@ function refreshHud(){
     ef.style.width = (cur/mx*100)+'%';
     ef.classList.toggle('low', cur>0 && cur<=moveCost());
     ef.classList.toggle('empty', cur<=0);
+    en.classList.toggle('energy-warning',cur<=moveCost());
   }
 
   const tiuEl = $('tiuLastSeen');
@@ -1077,7 +1079,15 @@ function refreshNightBrief(){
     else if(S.scavenge[S.playerRoom])goal='Tìm và nhặt vật phẩm trong phòng';
     else goal='Qua cửa xanh để tìm sinh viên khác';
   }
-  const detail=ambush?'Cảnh giác tại '+ROOM_DEF[ambush.room].name+' · Q xem cách thoát':next?'Còn '+next.left+' phút · '+(next.distance===0?'Ngay tại khu vực này':'Cách '+next.distance+' chặng'):standingText(me)+' · Q để mở Nhật ký';
+  // Promote nearby hand-ins without displacing timed events or ambushes.
+  const ready=!ambush&&!next&&!S.escapedRooftop&&RPG.NPC_ROSTER.map(n=>RPG.get(n.id)).find(f=>{
+    if(!f?.alive||me.bonds?.[f.id]||(!f.inParty&&S.npcRoom[f.id]!==S.playerRoom))return false;
+    const step=QUESTS[f.id]?.steps[me.quests?.[f.id]?.step];
+    return step&&questStepDone(step);
+  });
+  if(ready)goal=ready.inParty?'Mở Nhật ký báo cáo cho '+ready.name:'Gặp '+ready.name+' để báo cáo';
+  el.classList.toggle('quest-ready',!!ready);
+  const detail=ambush?'Cảnh giác tại '+ROOM_DEF[ambush.room].name+' · Q xem cách thoát':next?'Còn '+next.left+' phút · '+(next.distance===0?'Ngay tại khu vực này':'Cách '+next.distance+' chặng'):standingText(me);
   el.classList.toggle('urgent',(!!next&&next.left<=10)||(S.chapter===1&&RPG.standing(me).atRisk));
   const html='<div class="briefCopy"><strong>'+escapeTutorialHtml(goal)+'</strong><span>'+escapeTutorialHtml(detail)+'</span></div><button type="button" title="Nhật ký [Q]" aria-label="Mở nhật ký">Q</button>';
   if(el.innerHTML!==html)el.innerHTML=html;
@@ -1289,9 +1299,9 @@ function refreshBagBadge(){
   if(el && S) el.textContent = bagTotalCount();
 }
 /* ============== NHIỆM VỤ RIÊNG CỦA ĐỒNG ĐỘI ==============
-   Mỗi NPC có 1 chuỗi nhiệm vụ (cần Tin tưởng >= 2). Hoàn thành: quà, và thành "Gắn bó"
+   Mỗi NPC có 1 chuỗi nhiệm vụ. Hoàn thành: quà, và thành "Gắn bó"
    (không phản bội ở Chapter 2, không bỏ đội vì thiếu ĐRL, mở kết thúc tốt). */
-const QUEST_TRUST = 2;   // chỉ nhận nhiệm vụ riêng khi đạt 2 điểm Tin tưởng trở lên
+const QUEST_TRUST = 1;
 const QUESTS = {
   WIBU:  { title:'Chiếc máy chơi game hỏng', gift:{ items:{ bimbim:2 } }, steps:[
             { type:'comp',  need:{ wire:2, tape:1 }, text:'Mang cho Wibu 2 Dây điện + 1 Băng keo để sửa máy chơi game của cậu ta.' },
@@ -1331,11 +1341,21 @@ function questProgressText(step){
   }
   return '';
 }
-function getQuest(id){ const me = RPG.player(); me.quests = me.quests || {}; return me.quests[id]; }
+function activatePersonalQuests(){
+  const me=RPG.player();
+  if(!me)return;
+  for(const {id} of RPG.NPC_ROSTER){
+    const f=RPG.get(id),q=QUESTS[id];
+    if(!f?.alive||!q||!(f.trust>=QUEST_TRUST)||me.bonds?.[id]||me.quests?.[id])continue;
+    me.quests??={};
+    me.quests[id]={step:0};
+    addLog('📜 Nhiệm vụ mới · '+f.name+' — '+q.title+'. Xem Nhật ký để biết chi tiết.', 'good');
+    scheduleAutoSave();
+  }
+}
 function openQuestModal(f){
   const q = QUESTS[f.id], me = RPG.player();
   if(!q){ addLog(f.name+' chưa có nhiệm vụ nào cho bạn.', ''); return; }
-  if(f.trust < QUEST_TRUST && !(me.quests && me.quests[f.id]) && !(me.bonds && me.bonds[f.id])){ addLog('💬 '+f.name+' chưa đủ tin tưởng để nhờ bạn việc riêng (cần '+QUEST_TRUST+').', 'warn'); return; }
   me.quests = me.quests || {}; me.bonds = me.bonds || {};
   let st = me.quests[f.id];
   if(me.bonds[f.id]){
@@ -1343,14 +1363,13 @@ function openQuestModal(f){
     return;
   }
   if(!st){
-    showModal('📜 '+q.title, `<p style="font-size:13px;"><b>${f.name}</b> nhờ bạn một việc riêng.</p><p style="font-size:12px;color:var(--text-dim);">${q.steps.length} bước · thưởng: vật phẩm, và <b>Gắn bó</b> (họ sẽ không phản bội bạn).</p>`,
-      [{ label:'Nhận nhiệm vụ', primary:true, onClick:()=>{ me.quests[f.id] = { step:0 }; addLog('📜 Nhận nhiệm vụ: '+q.title+' ('+f.name+').', 'good'); openQuestModal(f); } },
-       { label:'Để sau', onClick:()=>closeModal() }]);
+    addLog('Cần '+QUEST_TRUST+' điểm Tin tưởng để mở nhiệm vụ của '+f.name+'.','warn');
     return;
   }
-  const step = q.steps[st.step], done = questStepDone(step);
+  const index=st.step,step = q.steps[index], done = questStepDone(step);
   showModal('📜 '+q.title+' ('+(st.step+1)+'/'+q.steps.length+')', `<p style="font-size:13px;">${step.text}</p><p style="font-size:12px;color:${done?'var(--amber)':'var(--text-dim)'};">${questProgressText(step)}${done?' ✓':''}</p>`,
     [{ label: done ? '✔ Báo cáo / nộp' : 'Chưa hoàn thành', primary:true, disabled:!done, onClick:()=>{
+        if(me.bonds[f.id]||st.step!==index||!questStepDone(step))return;
         if(step.type==='comp') Object.keys(step.need).forEach(k=>{ me.components[k] -= step.need[k]; });
         if(step.type==='item') Object.keys(step.need).forEach(k=>RPG.removeItem(me, k, step.need[k]));
         st.step++;
@@ -1372,13 +1391,17 @@ function openQuestLog(){
     if(!f.alive) return `<div class="shopItem" style="opacity:.5;"><span>${f.name}: đã bị loại</span></div>`;
     if(me.bonds[n.id]) return `<div class="shopItem menuSelected"><span>🤝 <b>${f.name}</b> — ${q.title}<br><span style="font-size:11px;color:var(--text-dim);">Hoàn thành · Gắn bó</span></span></div>`;
     const st = me.quests[n.id];
-    if(!st) return `<div class="shopItem"><span>❔ <b>${f.name}</b> — ${q.title}<br><span style="font-size:11px;color:var(--text-dim);">${f.trust>=QUEST_TRUST?'Nói chuyện với họ để nhận nhiệm vụ.':'Cần Tin tưởng '+QUEST_TRUST+'/'+RPG.CFG.TRUST_MAX+' (hiện '+f.trust+') — lắng nghe và giữ cam kết trong trận.'}</span></span></div>`;
+    if(!st) return `<div class="shopItem"><span>❔ <b>${f.name}</b> — ${q.title}<br>Tự mở khi đạt ${QUEST_TRUST} điểm Tin tưởng · Hiện có ${f.trust}/${RPG.CFG.TRUST_MAX}</span></div>`;
     const step = q.steps[st.step];
     return `<div class="shopItem"><span>📜 <b>${f.name}</b> — ${q.title} (${st.step+1}/${q.steps.length})<br><span style="font-size:11px;color:var(--text-dim);">${step.text}<br>${questProgressText(step)}</span></span></div>`;
   }).join('');
   const history=(STORY.history||[]).slice().reverse().map(l=>'<article class="journalLine"><small>CHƯƠNG '+l.chapter+' · ĐÊM '+l.night+' · '+escapeTutorialHtml(l.speaker)+'</small><p>'+escapeTutorialHtml(l.text)+'</p></article>').join('');
   const overview=nightBriefDetails()+'<div class="journalOverview"><span class="storyEyebrow">CHƯƠNG '+S.chapter+' · '+nightName(S.chapter,S.night)+'</span><h3>'+(S.chapter===1?'Sống sót. Tìm đồng minh. Tìm sự thật.':'Quyết định cách đối đầu với The TIU.')+'</h3><p>Nói chuyện với những người còn ở lại, hoàn thành nhiệm vụ riêng và khám phá La Peace. Các mối quan hệ và lựa chọn của bạn sẽ mở những hướng kết thúc khác nhau.</p></div>';
-  showModal('📖 NHẬT KÝ HÀNH TRÌNH', overview+npcActivityHtml()+rows+'<h3>Lời thoại đã nghe</h3>'+(history||'<p>Chưa ghi nhận lời thoại.</p>')+`<p style="font-size:11px;color:var(--text-dim);margin-top:8px;">Nói chuyện với NPC để nhận / nộp nhiệm vụ. Mini-boss xuất hiện ở các phòng được báo trong Mục tiêu đêm.</p>`, [{label:'Đóng', onClick:()=>closeModal()}]);
+  const allies=RPG.partyAllies().filter(f=>me.quests[f.id]&&!me.bonds[f.id]);
+  showModal('📖 NHẬT KÝ HÀNH TRÌNH', overview+'<h3>Nhiệm vụ riêng</h3><p>Gặp người giao nhiệm vụ để báo cáo. Với đồng đội, chọn tên ở dưới.</p>'+rows+npcActivityHtml()+'<h3>Lời thoại đã nghe</h3>'+(history||'<p>Chưa ghi nhận lời thoại.</p>'), [
+    {label:'Đóng',onClick:()=>closeModal()},
+    ...allies.map(f=>({label:f.name,onClick:()=>openQuestModal(f)}))
+  ]);
 }
 
 function isBagOpen(){ return $('mgModal') && !$('mgModal').classList.contains('hidden') && $('mgTitle').textContent.indexOf('TÚI ĐỒ')>=0; }
@@ -1737,7 +1760,7 @@ function checkExhaustion(){
   if(TRAVEL.busy || isBlockingOverlayOpen()) return;   // đợi hết loading/jumpscare/hội thoại khác
   S.exhaustPending = false;
   const safe = isRoomSafe(S.playerRoom);
-  const pool = safe ? [] : RPG.aliveFighters().filter(f=>!f.isPlayer && !f.inParty && !NPC_WORLD.fightFor(S,f.id));
+  const pool = safe ? [] : RPG.aliveFighters().filter(f=>!f.isPlayer && !f.inParty && !NPC_WORLD.fightFor(S,f.id)&&!NPC_WORLD.avoidsAmbush(f));
   const foe = pool.length ? pick(pool) : null;
   if(!foe){
     addLog('😮‍💨 Bạn đi khi đã kiệt sức, may mà không ai rình quanh đây.', 'warn');
@@ -1758,10 +1781,10 @@ function ambushBy(f, extra){
 function checkNPCApproach(){
   const pending=S.npcApproach;if(!pending)return;
   const f=RPG.get(pending.id),a=S.worldActors?.[pending.id];
-  if(pending.opportunist&&(RPG.player().hp>RPG.player().maxHp*.65||(f?.trust||0)>=2||RPG.player().bonds?.[f?.id]||(f?.npcMemory?.helped||0)>(f?.npcMemory?.attacked||0))){
+  if(!f||!f.alive||f.inParty){delete S.npcApproach;return;}
+  if((pending.opportunist&&RPG.player().hp>RPG.player().maxHp*.65)||((pending.opportunist||pending.exhausted)&&NPC_WORLD.avoidsAmbush(f))){
     delete S.npcApproach;addLog(f.name+' bỏ ý định đánh lén khi thấy bạn đã hồi phục hoặc đủ tin cậy.','good');markActionDirty();return;
   }
-  if(!f||!f.alive||f.inParty){delete S.npcApproach;return;}
   if(NPC_WORLD.fightFor(S,f.id))return;
   if(!a||a.room!==S.playerRoom||Math.hypot(a.x-TD.x,a.y-TD.y)>1.1)return;
   delete S.npcApproach;
@@ -1867,7 +1890,7 @@ function openNPCMenu(meta){
     {id:'talk',label:'Nói chuyện',sub:S.talked[f.id]?'Hôm nay đã trò chuyện':'Tìm hiểu đối phương · tăng Tin tưởng',primary:true,disabled:!!S.talked[f.id],onClick:()=>npcTalk(f)},
     {id:'duel',label:working?'Đánh lén':'Khiêu chiến',sub:working?'Giảm 25% HP địch · suy yếu 2 lượt':S.duelDone[f.id]?'Hôm nay đã khiêu chiến':'Thắng trận sẽ giảm 1 Tin tưởng',danger:true,disabled:!working&&!!S.duelDone[f.id],onClick:()=>working?npcSneakAttack([f.id],S.playerRoom):npcChallenge(f)},
     {id:'recruit',label:'Mời vào đội',sub:rc.ok?'Cùng khám phá và chiến đấu':rc.reason==='trust'?'Cần Tin tưởng '+RPG.CFG.RECRUIT_TRUST+' / '+RPG.CFG.TRUST_MAX:rc.reason==='full'?'Đội hình đã đầy':'Đã trong đội hình',disabled:!rc.ok,onClick:()=>npcRecruit(f)},
-    {id:'quest',label:'Nhiệm vụ riêng',sub:(me.bonds&&me.bonds[f.id])?'Đã Gắn bó':!QUESTS[f.id]?'Chưa có nhiệm vụ riêng':f.trust>=QUEST_TRUST?'Tìm hiểu câu chuyện của nhân vật':'Cần Tin tưởng '+QUEST_TRUST+' / '+RPG.CFG.TRUST_MAX,disabled:!(f.trust>=QUEST_TRUST&&QUESTS[f.id]),onClick:()=>{closeModal(true);openQuestModal(f);}},
+    {id:'quest',label:'Nhiệm vụ riêng',sub:me.bonds?.[f.id]?'Đã Gắn bó':me.quests?.[f.id]?QUESTS[f.id].title:'Tự mở khi đạt '+QUEST_TRUST+' điểm Tin tưởng',disabled:!me.quests?.[f.id]&&!me.bonds?.[f.id],onClick:()=>{closeModal(true);openQuestModal(f);}},
     ...(working?[{id:'incident',label:'Tranh chấp sự cố',sub:'Tham gia xử lý sự cố tại đây',onClick:()=>startMinigame(S.playerRoom)}]:[])
   ];
   showModal('GẶP GỠ · '+ROOM_DEF[S.playerRoom].name,body,actions.concat({label:'Rời đi',back:true,onClick:()=>closeModal()}));
@@ -2292,7 +2315,8 @@ function ensureUnitView(u){
   card.style.setProperty('--c', look.bg);
   card.setAttribute('aria-label',(enemy?'Địch: ':u.f&&u.f.isPlayer?'Bạn: ':'Đồng đội: ')+u.name);
   card.innerHTML = `<div class="dcName"><span class="pkName">${escapeTutorialHtml(u.name)}</span><span class="dcSide">${enemy?'ĐỊCH':u.isSummon?'TRIỆU HỒI':u.f.isPlayer?'BẠN':'ĐỒNG ĐỘI'}</span></div>
-    <div class="dcArt">${look.glyph?'<span class="glyph">'+look.glyph+'</span>':''}${iconTag(look.meta, 'pkImg')}<button type="button" class="pkSt" aria-label="Xem trạng thái"></button><span class="pkThreat"></span></div>
+    <div class="dcArt">${look.glyph?'<span class="glyph">'+look.glyph+'</span>':''}${iconTag(look.meta, 'pkImg')}</div>
+    <button type="button" class="pkSt" aria-label="Xem trạng thái"></button><span class="pkThreat"></span>
     <div class="dcText"><span class="dcClass">${cdef ? ((!u.f.tiu&&!u.f.escapedOne?gameIcon('class',u.f.classId,cdef.icon):'')+cdef.name) : 'Triệu hồi'}</span><span class="pkLv"></span></div>
     <div class="dcBars">
       <div class="pkHpRow"><span class="pkHpLbl">HP</span><div class="pkTrack"><div class="pkHpFill"></div></div><span class="pkNum"></span></div>
@@ -2805,6 +2829,7 @@ function spendTime(minutes, label){
 function battleFinish(){
   const B = BATTLE.B, opts = BATTLE.opts;
   const sum = RPGCombat.settle(B);
+  activatePersonalQuests();
   if(!sum) return;
   B.units.filter(u=>!u.isSummon&&!u.f.isPlayer&&!u.f.tiu&&!u.f.mob&&!u.f.escapedOne).forEach(u=>{
     const f=u.f;f.npcStats=f.npcStats||{wins:0,losses:0,events:0};
@@ -3133,6 +3158,7 @@ function endFinal(won, path){
 /* ============== FLOW ============== */
 function refreshAll(){
   if(!S) return;
+  activatePersonalQuests();
   refreshHud(); refreshMap(); refreshActionPane();
 }
 function beginNight(chapter, night, opts){
@@ -3350,6 +3376,7 @@ $('startBtn').onclick = ()=>{
 };
 $('journalBtn').onclick=()=>{if(window.TiuGame.canExplore()) openQuestLog();};
 $('nightBrief').onclick=e=>{if(e.target.closest('button')&&window.TiuGame.canExplore())openQuestLog();};
+$('chaseStatus').onclick=()=>{if(window.TiuGame.canExplore())openQuestLog();};
 $('profileBtn').onclick=()=>{
   if(!window.TiuGame.canExplore())return;
   const me=RPG.player(),st=RPG.getStats(me),need=RPG.CFG.EXP_TABLE[Math.min(RPG.CFG.MAX_LEVEL,me.level+1)];
@@ -4630,14 +4657,21 @@ function tdIcon(ctx,ch,cx,cy,size){
   ctx.fillText(ch,cx,cy);
 }
 function tdPortrait(ctx,meta,cx,cy,tp,selected,motion={}){
-  const r=tp*.36,pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reducedMotion(),motion.phase||0,motion.facing||{x:0,y:1})||{bob:0,step:0,leanX:0,leanY:0,heading:0};
+  const r=tp*(motion.player ? .425 : .395),pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reducedMotion(),motion.phase||0,motion.facing||{x:0,y:1})||{bob:0,step:0,leanX:0,leanY:0,heading:0};
   ctx.save();
   // Rotate the gait around the actor, keeping portrait artwork upright.
   ctx.save();ctx.translate(cx,cy);ctx.rotate(pose.heading);
   ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath();ctx.ellipse(0,tp*.28,tp*(motion.moving ? .34 : .29),tp*.12,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=motion.player?'#c7c5af':'#6f8190';
-  ctx.fillRect(-tp*.18,tp*(.26+pose.step),tp*.10,tp*.18);
-  ctx.fillRect(tp*.08,tp*(.26-pose.step),tp*.10,tp*.18);ctx.restore();
+  ctx.fillRect(-tp*.18,tp*(.30+pose.step),tp*.10,tp*.18);
+  ctx.fillRect(tp*.08,tp*(.30-pose.step),tp*.10,tp*.18);
+  if(motion.moving){
+    // Hands swing opposite the forward foot, in the local walking direction.
+    for(const side of [-1,1]){
+      ctx.beginPath();ctx.arc(side*r,side*pose.step*tp,tp*.073,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.restore();
   cy+=(pose.leanY-pose.bob)*tp;
   cx+=pose.leanX*tp;
   ctx.fillStyle=meta.avatarBg||'#242830';ctx.strokeStyle=selected?'#e2be78':'#85909c';ctx.lineWidth=1.5;
@@ -4684,7 +4718,7 @@ function tdDraw(m, ts){
     if(img){ ctx.save(); ctx.globalAlpha = TD_BG_ALPHA; ctx.drawImage(img, ox, oy, tp*m.cols, tp*m.rows); ctx.restore(); }
     tdDrawTiles(ctx,m,tp,ox,oy,!!img);
   }else if(TD.debug){ tdDrawTestTiles(ctx,m,tp,ox,oy,true); }
-  const atmosphere=window.RoomAtmosphere,ambience={x:TD.x,y:TD.y,time:t,reduced:reducedMotion(),flash:SETTINGS.flash,blackout:S.mod==='blackout'};
+  const atmosphere=window.RoomAtmosphere,ambience={x:TD.x,y:TD.y,time:t,reduced:reducedMotion(),flash:SETTINGS.flash,blackout:S.mod==='blackout',danger:TD.danger};
   if(!TD.testColors&&atmosphere){
     atmosphere.floor(ctx,m,skin,tp,ox,oy);
     atmosphere.lighting(ctx,m,skin,tp,ox,oy,ambience);
@@ -4712,6 +4746,23 @@ function tdDraw(m, ts){
         const facing=window.RoomTiles?.doorFacing(m,it.pos[0],it.pos[1])||'south';
         const angle={south:-Math.PI/2,north:Math.PI/2,east:Math.PI,west:0}[facing];
         ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);tdIcon(ctx,'➜',0,0,tp*.45);ctx.restore();
+        // Place the destination inside the room, leaving the arrow unobstructed.
+        if(tp>=28 || selected){
+          ctx.save();
+          const label=ROOM_DEF[it.to].name,size=Math.min(14,Math.max(10,Math.round(tp*.22)));
+          ctx.font='700 '+size+'px Roboto, sans-serif';
+          const width=Math.ceil(ctx.measureText(label).width)+12,height=size+8;
+          const dx=it.pos[0]===0?1:it.pos[0]===m.cols-1?-1:0;
+          const dy=dx?0:it.pos[1]===0?1:-1;
+          const x=Math.max(2,Math.min(W-width-2,cx-width/2+dx*(tp*.55+width/2)));
+          const y=Math.max(2,Math.min(H-height-2,cy-height/2+dy*(tp*.55+height/2)));
+          if(cx>=0&&cx<W&&cy>=0&&cy<H){
+            ctx.fillStyle=selected?'#b8ffda':'#071610d9';ctx.fillRect(x,y,width,height);
+            ctx.fillStyle=selected?'#0b221c':'#a8f2cc';ctx.textAlign='center';ctx.textBaseline='middle';
+            ctx.fillText(label,x+width/2,y+height/2);
+          }
+          ctx.restore();
+        }
       }
     } else if(it.kind==='event'){
       const pulse = 0.5+0.5*Math.sin(t*5);
@@ -4753,10 +4804,12 @@ function tdDraw(m, ts){
   }
 }
 function syncTiuChaseFx(){
-  const key=JSON.stringify([!!S?.running,!!S?.tiuOn,!!S?.tiuChase?.active,!!S?.escapedRooftop,!!S?.paused,isBattleActive(),shakeFxAllowed(),SETTINGS.flash,reducedMotion()]);
+  const remaining=S?.tiuChase?.active?Math.max(0,window.TiuHunt.escapeRooms(S)-S.tiuChase.rooms):0;
+  const key=JSON.stringify([!!S?.running,!!S?.tiuOn,!!S?.tiuChase?.active,remaining,!!S?.escapedRooftop,!!S?.paused,isBattleActive(),shakeFxAllowed(),SETTINGS.flash,reducedMotion()]);
   if(syncTiuChaseFx.key===key)return;syncTiuChaseFx.key=key;
   const active=!!(S&&S.running&&S.tiuOn&&S.tiuChase?.active&&!S.escapedRooftop&&!isBattleActive());
   document.body.classList.toggle('tiu-chase-active',active);
+  $('chaseStatus').textContent=active?'Cắt đuôi · Đổi phòng '+remaining+' lần nữa':'';
   document.body.classList.toggle('tiu-chase-shake',active&&!S.paused&&shakeFxAllowed());
   document.body.classList.toggle('tiu-chase-glitch',active&&!S.paused&&SETTINGS.flash&&!reducedMotion());
 }
@@ -4794,7 +4847,17 @@ function tdLoop(ts){
   syncTiuChaseFx();
   S.tdX = Math.round(TD.x*100)/100; S.tdY = Math.round(TD.y*100)/100; S.tdRoom = S.playerRoom;
   tdResize();
-  if(tdCanControl())TD.sceneTime=(TD.sceneTime||0)+dt;
+  TD.danger=window.RoomAtmosphere?.danger(S,TD.x,TD.y)||0;
+  if(tdCanControl()){
+    TD.sceneTime=(TD.sceneTime||0)+dt;
+    if(TD.danger>0&&!document.hidden){
+      TD.beatPhase=(TD.beatPhase||0)+dt*(.92+TD.danger*1.28);
+      if(TD.beatPhase>=1){
+        TD.beatPhase-=1;
+        window.CombatAudio?.play({type:'heartbeat',danger:TD.danger});
+      }
+    }else TD.beatPhase=0;
+  }
   const drawKey=JSON.stringify([TD.room,TD.skin,TD.x,TD.y,TD.W,TD.H,TD.dpr,TD.testColors,TD.debug,TD.viewZoom,reducedMotion(),SETTINGS.flash,S.mod]);
   const changed=TD.drawDirty||TD.drawKey!==drawKey||TD.drawState!==S;
   const still=!tdCanControl();

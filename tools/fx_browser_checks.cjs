@@ -11,7 +11,7 @@ module.exports=async function({evaluate,sleep,send}) {
   // Verify the browser actually synthesizes each cue, with a real offline audio graph.
   const cues=await evaluate(`(async()=>{
     const source=await(await fetch('src/combat_audio.js')).text(),out=[];
-    for(const event of [{type:'damage',amount:5},{type:'damage',amount:5,critical:true},{type:'parry'},{type:'heal',amount:5}]){
+    for(const event of [{type:'damage',amount:5},{type:'damage',amount:5,critical:true},{type:'parry'},{type:'heal',amount:5},{type:'heartbeat',danger:1}]){
       const offline=new OfflineAudioContext(1,24000,48000);
       const root={document:{addEventListener(){}},AudioContext:function(){
         return new Proxy(offline,{get(target,key){

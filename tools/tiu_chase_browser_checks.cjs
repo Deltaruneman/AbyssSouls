@@ -19,6 +19,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
     await evaluate(`S.paused=true;S.tiuChase.rooms=1;S.monsterRoom=S.playerRoom==='A'?'B':'A';S.worldActors.TIU.room=S.monsterRoom;`);
     await sleep(60);
     assert(await evaluate(`document.body.classList.contains('tiu-chase-active')`),'Warning ended after only one exit');
+    assert(await evaluate(`document.querySelector('#chaseStatus').offsetWidth>0&&document.querySelector('#chaseStatus').textContent.includes((TiuHunt.escapeRooms(S)-1)+' lần')`));
     await evaluate(`S.tiuChase={active:false,rooms:2,cooldownUntil:S.gameMinutes+5}`);
     await waitFor(`!document.body.classList.contains('tiu-chase-active')`);
     assert(await evaluate(`getComputedStyle(document.querySelector('#tiuChaseFx')).display==='none'`));

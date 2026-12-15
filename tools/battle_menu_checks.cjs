@@ -12,7 +12,7 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
  await evaluate(`document.querySelector('#pkAuto').click();document.querySelector('#pkMenu .fgoAtk').click()`);await sleep(800);
  assert(await evaluate(`document.querySelector('#pkAuto').getAttribute('aria-pressed')==='false' && document.querySelector('#pkMenu').dataset.mode==='fight' && !testBattle.playerUnit.action`),'Manual command failed to reclaim control');
  await key('Escape');await waitFor(main);
- for(const [name,width,height]of [['desktop',1440,900],['large',2560,1440],['portrait',390,844],['small',320,568],['landscape',844,390],['tablet',1024,768]]){
+ for(const [name,width,height]of [['desktop',1440,900],['laptop',1366,640],['large',2560,1440],['portrait',390,844],['small',320,568],['landscape',844,390],['tablet',1024,768]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1100});await sleep(100);
   // Exercise wide HP values even when this run did not roll a summoner.
   assert(await evaluate(`(()=>{
@@ -29,6 +29,10 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   for(const [part,r]of Object.entries(layout)){assert(r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1,name+' clips '+part+': '+JSON.stringify(r));}
   assert(layout.player.right<=layout.menu.x+1||layout.player.bottom<=layout.menu.y+1,name+' menu covers player');
   assert(layout.enemy.right<=layout.menu.x+1||layout.enemy.bottom<=layout.menu.y+1,name+' menu covers enemy');
+  assert(await evaluate(`[...document.querySelectorAll('.duelCard:not(.summon)')].every(card=>{
+    const art=card.querySelector('.dcArt').getBoundingClientRect(),bars=card.querySelector('.dcBars').getBoundingClientRect();
+    return innerWidth>760&&innerHeight>500 ? art.right<=bars.left+1||bars.right<=art.left+1 : art.bottom<=bars.top+1;
+  })`),name+' portrait overlaps stats');
   await screenshot('battle-menu-'+name);
  }
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});

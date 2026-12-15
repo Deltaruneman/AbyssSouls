@@ -49,6 +49,10 @@ test('Trong seeks a stronger opponent while Toby seeks a weak one and respects t
  RPG.get('TRONG').hp=10;assert.equal(world.choosePlan(s,RPG.get('TRONG')).kind,'retreat');
  s.playerRoom='A';RPG.player().hp=30;RPG.get('TOBY').trust=0;
  assert.equal(world.choosePlan(s,RPG.get('TOBY')).kind,'stalk');
+  RPG.get('TOBY').trust=1;RPG.player().quests={TOBY:{step:0}};
+  assert.notEqual(world.choosePlan(s,RPG.get('TOBY'))?.kind,'stalk');
+  world.remember('TOBY','attacked');
+  assert.equal(world.choosePlan(s,RPG.get('TOBY')).kind,'stalk');
  RPG.get('TOBY').trust=2;assert.notEqual(world.choosePlan(s,RPG.get('TOBY'))?.kind,'stalk');
 });
 test('friendly personalities share incident rewards without creating more DRL or EXP',()=>{

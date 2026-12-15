@@ -28,6 +28,19 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
     assert(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),'Horizontal overflow '+name);
     assert(await evaluate(`(()=>{const c=document.querySelector('#mobileControls').getBoundingClientRect(),b=document.querySelector('#app').getBoundingClientRect();return c.bottom<=innerHeight+1&&c.left>=0&&c.right<=innerWidth+1&&b.bottom<=innerHeight+1;})()`),'Dock outside viewport '+name);
     await screenshot('mobile-'+name);
+    assert(await evaluate(`(()=>{
+      const status=document.querySelector('#chaseStatus'),old=status.textContent;
+      const classes=document.body.classList,active=classes.contains('tiu-chase-active');
+      try {
+        classes.add('tiu-chase-active');
+        status.textContent='Cắt đuôi · Đổi phòng 3 lần nữa';
+        const box=status.getBoundingClientRect(),bar=status.parentElement.getBoundingClientRect();
+        if(!box.width||box.right>innerWidth+1||box.bottom>bar.bottom+1||
+          status.scrollWidth>status.clientWidth+1||status.scrollHeight>status.clientHeight+1)
+          throw Error(JSON.stringify({box,bar,scroll:[status.scrollWidth,status.scrollHeight]}));
+        return true;
+      } finally {status.textContent=old;classes.toggle('tiu-chase-active',active);}
+    })()`),'Clipped chase status '+name);
   }
   // New game and class selection use actual taps. Text insertion represents the soft keyboard.
   await tap('#startBtn');await waitFor(`!!document.querySelector('#playerNameInput')`);
@@ -167,5 +180,13 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   assert(await evaluate(`document.body.classList.contains('touch-ui')`));
   await load(walk);await layout('tablet');
   await send('Emulation.setDeviceMetricsOverride',{width:320,height:568,deviceScaleFactor:1,mobile:true});await sleep(100);await layout('small-phone');
+  const partySave=structuredClone(walk);
+  Object.assign(partySave.rpg.fighters.WIBU,{inParty:true,trust:2});
+  Object.assign(partySave.rpg.fighters.PLAYER.components,{wire:2,tape:1});
+  await load(partySave);await shortcut('journal');
+  await tapText('#mgFooter','Wibu');
+  await tapText('#mgFooter','Báo cáo');
+  assert(await evaluate('RPG.player().quests.WIBU.step===1 && RPG.player().components.wire===0 && RPG.player().components.tape===0'));
+  await closeModal();
   console.log('PASS mobile: combat/target/talk/ultimate/QTE and Auto toggle/stop with touch, portrait/landscape, wide tablet and small phone.');
 };

@@ -8,6 +8,7 @@ module.exports=async function({evaluate,key,click,waitFor,screenshot,send,sleep,
     await send('Page.reload');await waitFor(`typeof TiuGame!=='undefined'`);await click('#continueBtn');await waitFor(`TiuGame.canExplore()&&RoomTiles.status().lastRoom==='A'`);await sleep(100);
   }
   await load(fixture);
+  assert(await evaluate('RPG.player().quests?.WIBU?.step===0'),'Existing save should unlock the quest');
   const positions=await evaluate(`(()=>{const probe=NPCWorld.create({RPG,Combat:RPGCombat,maps:TD_MAPS,rooms:{}}),g=probe.eventGoal('A'),p=[[0,1],[0,-1],[1,0],[-1,0]].map(([x,y])=>[g.x+x,g.y+y]).find(([x,y])=>[0,2,4,9].includes(TD_MAPS.A.tiles[Math.floor(y)]?.[Math.floor(x)]));return {g,p};})()`);
   const working=structuredClone(fixture);working.state.activeEvents.A={start:20,deadline:1000};working.state.npcWorld.tasks.WIBU={room:'A',progress:0};working.state.duelDone.WIBU=true;
   Object.assign(working.state.worldActors.WIBU,positions.g);[working.state.tdX,working.state.tdY]=positions.p;
@@ -33,9 +34,28 @@ module.exports=async function({evaluate,key,click,waitFor,screenshot,send,sleep,
   const won=await evaluate(`JSON.parse(localStorage.getItem('uit_savegame_v2'))`);assert.equal(won.rpg.fighters.WIBU.trust,1);assert(won.state.duelDone.WIBU);
   await load(won);await key('e','KeyE');assert(await evaluate(`Array.from(document.querySelectorAll('#mgFooter button')).some(b=>b.textContent.includes('Khiêu chiến')&&b.disabled)`),'Ordinary challenge remained repeatable');
   const conversation=structuredClone(fixture);conversation.rpg.fighters.WIBU.trust=0;
-  await load(conversation);await key('e','KeyE');await click('#mgFooter button.primary');await finishDialogue();await waitFor('TiuGame.canExplore()');
+  await load(conversation);
+  assert(await evaluate('!RPG.player().quests?.WIBU'),'No quest at zero trust');
+  await key('e','KeyE');await click('#mgFooter button.primary');await finishDialogue();await waitFor('TiuGame.canExplore()');
+  assert(await evaluate("RPG.player().quests.WIBU.step===0&&!RPG.canRecruit(RPG.get('WIBU')).ok"));
   assert(await evaluate(`RPG.get('WIBU').trust===1&&RPG.get('WIBU').dialogueTrustStages['1']===true`),'First conversation did not award trust');
   await key('Escape');await click('#pauseSaveBtn');const talked=await evaluate(`JSON.parse(localStorage.getItem('uit_savegame_v2'))`);assert.equal(talked.rpg.fighters.WIBU.trust,1);assert(talked.rpg.fighters.WIBU.dialogueTrustStages['1']);
+  assert.equal(talked.rpg.fighters.PLAYER.quests.WIBU.step,0);
+  await load(talked);
+  await key('q','KeyQ');await waitFor("document.querySelector('#mgBody').textContent.includes('Mang cho Wibu')");
+  await screenshot('personal-quest-trust-one');
+  const ready=structuredClone(talked);
+  ready.rpg.fighters.PLAYER.quests.WIBU.step=1;
+  ready.rpg.fighters.PLAYER.tiuKills=1;
+  ready.rpg.fighters.WIBU.trust=0;
+  await load(ready);
+  const snacks=await evaluate("RPG.countItem(RPG.player(),'bimbim')");
+  await key('e','KeyE');await click('[data-npc-action="quest"]');
+  await waitFor("document.querySelector('#mgTitle').textContent.includes('2/2')");
+  await evaluate("const report=document.querySelector('#mgFooter button.primary');report.click();report.click()");
+  await finishDialogue();await waitFor('TiuGame.canExplore()');
+  assert(await evaluate('RPG.player().bonds.WIBU'));
+  assert.equal(await evaluate("RPG.countItem(RPG.player(),'bimbim')"),snacks+2);
   await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(original)})`);await send('Page.reload');await waitFor(`typeof TiuGame!=='undefined'`);await click('#continueBtn');await waitFor('TiuGame.canExplore()');
   console.log('PASS: direct sneak action while NPC repairs, weakness on enemy only, safe NPC restore, challenge win -1 trust, challenge lock, first-conversation trust and persistence.');
 };

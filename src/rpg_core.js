@@ -170,7 +170,7 @@
 
     assassin: {
       id: "assassin", name: "Sát Thủ", icon: "🗡️",
-      base: { hp: 60, atk: 60, def: 10, spd: 70 },
+      base: { hp: 65, atk: 62, def: 11, spd: 70 },
       skills: [
         { id: "nimble", lvl: 1, name: "Trace on ", target: "self",
           desc: "Tăng 10 ATK trong 2 turn.",

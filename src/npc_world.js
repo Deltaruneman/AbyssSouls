@@ -57,6 +57,12 @@
       if(!f.npcMemory)f.npcMemory={helped:0,attacked:0,challenged:0};
       f.npcMemory[kind]=Math.min(999,(f.npcMemory[kind]||0)+1);
     }
+    function avoidsAmbush(f){
+      const player=RPG.player(),memory=f.npcMemory||{};
+      if(player.bonds?.[f.id]||f.trust>=2)return true;
+      const goodwill=(memory.helped||0)-(memory.attacked||0);
+      return goodwill>0||!!(goodwill===0&&f.trust>=1&&player.quests?.[f.id]);
+    }
     function memoryText(f){
       const m=f.npcMemory||{};
       if((m.attacked||0)>(m.helped||0))return 'Còn cảnh giác vì bạn từng đánh lén.';
@@ -100,7 +106,7 @@
         const patient=patients[0];
         if(patient&&distance(myRoom,roomOf(s,patient.id))<=2)return {kind:'aid',room:roomOf(s,patient.id),target:patient.id,progress:0};
       }
-      if(f.id==='TOBY'&&player.hp<=player.maxHp*.4&&(f.trust||0)<2&&!player.bonds?.[f.id]&&(memories.helped||0)<=(memories.attacked||0)&&!safe(s.playerRoom)&&distance(myRoom,s.playerRoom)<=1&&f.hp>=f.maxHp*.6&&!s.npcApproach){
+      if(f.id==='TOBY'&&player.hp<=player.maxHp*.4&&!avoidsAmbush(f)&&!safe(s.playerRoom)&&distance(myRoom,s.playerRoom)<=1&&f.hp>=f.maxHp*.6&&!s.npcApproach){
         return {kind:'stalk',room:s.playerRoom,target:'PLAYER',progress:0};
       }
       const foes=roster().filter(o=>o.id!==f.id&&!fightFor(s,o.id)&&s.npcApproach?.id!==o.id&&!safe(s.npcRoom[o.id])&&
@@ -300,7 +306,7 @@
         }
       }
     }
-    return {personality,memoryText,remember,choosePlan,describeTask,ensure,goal,fightFor,startFight,contenders,rewardEvent,interrupt,release,advance,eventGoal,finishAll};
+    return {personality,memoryText,remember,avoidsAmbush,choosePlan,describeTask,ensure,goal,fightFor,startFight,contenders,rewardEvent,interrupt,release,advance,eventGoal,finishAll};
   }
   root.NPCWorld={create,valid};if(typeof module!=='undefined')module.exports=root.NPCWorld;
 })(typeof window!=='undefined'?window:globalThis);
