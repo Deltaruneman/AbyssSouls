@@ -119,12 +119,14 @@ test('returning to TIU after two exits immediately starts a fresh chase, includi
 });
 const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
 function mover(){
-  const ctx={TD:{x:0,y:0,keys:{d:true}},S:{stamina:100},TD_SPEED:4.4,TD_SPRINT_MULT:1.65,TD_STAMINA_PER_TILE:.6,tdCollides:()=>false,Math};
+  const cost=Number(source.match(/const TD_STAMINA_PER_TILE = ([\d.]+)/)[1]);
+  const ctx={TD:{x:0,y:0,keys:{d:true}},S:{stamina:100},TD_SPEED:4.4,TD_SPRINT_MULT:1.65,TD_STAMINA_PER_TILE:cost,tdCollides:()=>false,Math};
   vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function tdUpdate('),source.indexOf('function tdInteract()')),ctx);return ctx;
 }
 test('Shift is faster and costs exactly twice the stamina for the same distance, without wall drain',()=>{
   const walk=mover(),run=mover();run.TD.keys.shift=true;
   walk.tdUpdate({},.05);run.tdUpdate({},.05/1.65);
+  assert(Math.abs((100-walk.S.stamina)-walk.TD.x*.15)<1e-9);
   assert(Math.abs(walk.TD.x-run.TD.x)<1e-9);assert(Math.abs((100-run.S.stamina)-2*(100-walk.S.stamina))<1e-9);
   const fast=mover();fast.TD.keys.shift=true;fast.tdUpdate({},.05);assert(fast.TD.x>walk.TD.x*1.6);
   const blocked=mover();blocked.TD.keys.shift=true;blocked.tdCollides=()=>true;blocked.tdUpdate({},.05);assert.equal(blocked.S.stamina,100);assert.equal(blocked.TD.sprinting,false);

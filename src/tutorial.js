@@ -10,8 +10,15 @@
   const LS = "tiu_tut_done";
   const storage = () => localStorage;
   const $ = (id) => document.getElementById(id);
-  const done = () => { try { return JSON.parse(storage().getItem(LS) || "{}"); } catch (e) { return {}; } };
-  const markDone = (k) => { try { const d = done(); d[k] = true; storage().setItem(LS, JSON.stringify(d)); } catch (e) { /* bỏ qua */ } };
+  const seen = {};
+  const done = () => {
+    try { const saved=JSON.parse(storage().getItem(LS)||"{}"); if(saved&&typeof saved==="object")Object.assign(seen,saved); } catch(e) {}
+    return seen;
+  };
+  const markDone = (k) => {
+    done()[k]=true;
+    try { storage().setItem(LS,JSON.stringify(seen)); } catch(e) {}
+  };
 
   /* ------------------------------ NỘI DUNG CÁC BÀI ------------------------------ */
   const TOURS = {
@@ -92,7 +99,7 @@
 
   /* ------------------------------ ENGINE ĐÈN RỌI ------------------------------ */
   let active = null;            // { key, steps, i, prevPaused, shownAt }
-  const snoozed = {};           // bài đã bị đóng bằng Esc trong phiên này (không tự bật lại, chưa tính là "đã xem")
+  const snoozed = {};           // suppress tours whose overlay could not be shown
   let lastInputAt = 0;          // lần cuối người chơi bấm phím / chuột (để không bật hướng dẫn khi họ đang bấm liên tục để bỏ qua thoại)
   let idleSince = 0;
   const STEP_GUARD_MS = 700;    // sau khi một bước hiện ra, bỏ qua phím trong 0,7 giây để không bị "nhảy bước" do bấm nhanh
@@ -179,18 +186,22 @@
       return false;
     }
     render();
+    // Showing a tour once is enough to suppress future automatic popups,
+    // including after Escape, reload, or starting another journey.
+    markDone(key);
     return true;
   }
   function next() { if (!active) return; if (active.i >= active.steps.length - 1) finish("done"); else { active.i++; active.shownAt = Date.now(); render(); } }
   function back() { if (active && active.i > 0) { active.i--; active.shownAt = Date.now(); render(); } }
-  /* mode: 'done' = xem hết · 'never' = bấm "Bỏ qua" (không hiện lại) · 'snooze' = Esc (hôm nay thôi, chưa tính đã xem) */
+  /* All dismissal paths remember the tour. Manual replay is always available. */
   function finish(mode) {
     if (!active) return;
-    if (mode === "snooze") { snoozed[active.key] = true; toast("Bấm H hoặc chọn ⋯ → Hướng dẫn để xem lại bất cứ lúc nào."); }
-    else markDone(active.key);
+    markDone(active.key);
+    if (mode === "snooze") toast("Bấm H hoặc chọn ⋯ → Hướng dẫn để xem lại bất cứ lúc nào.");
     layer.classList.remove("on");
     if (typeof S !== "undefined" && S && S.running && typeof isBattleActive === "function" && !isBattleActive()) { S.paused = active.prevPaused; S.lastTick = performance.now(); }
     active = null;
+    lastInputAt=Date.now();idleSince=0;
   }
 
   /* ------------------------------ MENU HƯỚNG DẪN (H) ------------------------------ */
@@ -199,7 +210,7 @@
     if (typeof showModal !== "function") return;
     const rows = Object.keys(TOURS).map((k) => `<div class="shopItem"><span>${TOURS[k].icon} <b>${TOURS[k].name}</b><br><span style="font-size:12px;color:var(--text-dim);">${TOURS[k].steps.length} bước${done()[k] ? " · đã xem" : ""}</span></span><button class="btn primary" data-tut="${k}">Xem</button></div>`).join("");
     try { showModal("❓ HƯỚNG DẪN", rows + `<p style="font-size:12px;color:var(--text-dim);margin-top:8px;">Bài Chiến đấu cần đang trong một trận để rọi đúng vào từng phần giao diện.</p>`, [
-      { label: "Đặt lại tất cả (xem lại từ đầu)", onClick: () => { try { storage().removeItem(LS); } catch (e) { /* bỏ qua */ } Object.keys(snoozed).forEach((k) => delete snoozed[k]); idleSince = 0; openMenu(); } },
+      { label: "Đặt lại tất cả (xem lại từ đầu)", onClick: () => { Object.keys(seen).forEach(k=>delete seen[k]); try { storage().removeItem(LS); } catch (e) { /* bỏ qua */ } Object.keys(snoozed).forEach((k) => delete snoozed[k]); idleSince = 0; openMenu(); } },
       { label: "Đóng", primary: true, onClick: () => closeModal() }]); } catch (e) { toast("Không mở được menu hướng dẫn: " + (e && e.message)); try { console.error(e); } catch (x) { /* bỏ qua */ } return; }
     document.querySelectorAll("#mgBody [data-tut]").forEach((b) => {
       b.onclick = () => { const k = b.getAttribute("data-tut"); delete snoozed[k]; closeModal(); setTimeout(() => start(k, true), 60); };
@@ -214,7 +225,8 @@
   function poll() {
     if (active) { if (layer && !layerWorks()) finish("snooze"); return; }
     const d = done();
-    const calm = Date.now() - lastInputAt > 1500;
+    if(document.hidden)return;
+    const calm = Date.now() - lastInputAt > 5000;
     if (!idle()) idleSince = 0; else if (!idleSince) idleSince = Date.now();
     const settled = idleSince && Date.now() - idleSince > 1500 && calm;
     // Trận đầu tiên: khi menu lệnh đã hiện
@@ -254,6 +266,8 @@
     }, true);
     window.addEventListener("keydown", () => { lastInputAt = Date.now(); }, true);
     window.addEventListener("mousedown", () => { lastInputAt = Date.now(); }, true);
+    window.addEventListener("pointerdown", () => { lastInputAt = Date.now(); }, true);
+    window.addEventListener("pointermove", e => { if(e.buttons)lastInputAt=Date.now(); }, true);
     window.addEventListener("resize", () => { if (active) render(); });
     setInterval(poll, 800);
   }

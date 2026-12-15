@@ -1,0 +1,101 @@
+/* Incident puzzles share the modal with inventory and dialogue. */
+#mgModal[data-minigame="1"] {
+  background:radial-gradient(ellipse at center,#0a1422bb,#03070cf5);
+  --signal:#f7c16d;
+  --good:#88e8ca;
+}
+#mgModal[data-minigame="1"] #mgBox {
+  width:min(590px,96vw);max-height:calc(100dvh - 24px);
+  padding:clamp(12px,3vw,26px);border:1px solid #425268;border-top:3px solid var(--signal);
+  border-radius:10px;background:linear-gradient(145deg,#1c2838,#0c121b 78%);
+  box-shadow:0 18px 80px #0009;
+}
+#mgModal[data-minigame="1"] #mgTitle {
+  color:#fff1da;font-size:clamp(16px,3vw,23px);letter-spacing:.5px;
+  margin:0 0 14px;line-height:1.24;flex-shrink:0;
+}
+#mgModal[data-minigame="1"] #mgTimer {
+  margin:0;flex-shrink:0;font:500 14px/1.4 Roboto,sans-serif;
+}
+.incidentMeter{display:flex;align-items:center;justify-content:space-between;color:var(--signal)}
+.incidentCost{align-self:center;font-size:12px;color:#dda593}
+#incidentClock{font-weight:700;font-variant-numeric:tabular-nums}
+.incidentTrack{background:#060c13;margin:7px 0 10px;height:6px;border-radius:4px;overflow:hidden}
+.incidentTrack div{background:var(--signal);height:100%;transform-origin:left}
+#mgTimer.urgent{--signal:#ff8b81}
+#incidentFeedback{color:#c9d5e4;min-height:1.5em}
+#incidentFeedback.warning{color:#ffac99}
+#mgModal[data-minigame="1"] #mgBody{
+  padding:10px 7px;max-height:none;overflow:auto;overscroll-behavior:contain;
+}
+#mgModal[data-minigame="1"] #mgFooter{
+  margin:6px 0 0;padding:12px 0 0;border-top:1px solid #39475b;justify-content:space-between;
+}
+#mgModal[data-minigame="1"] .btn{border-radius:5px;box-shadow:none;min-height:40px;font:700 14px Roboto,sans-serif}
+#mgModal[data-minigame="1"] #mgFooter .btn:not(.primary){
+  order:-1;color:#c7cfdc;background:none;border-color:#485970;
+}
+#mgModal[data-minigame="1"] #mgBody button{touch-action:manipulation}
+#mgModal[data-minigame="1"] #mgBody button:focus-visible{outline:2px solid #ffdc96;outline-offset:2px}
+#mgBody .stageGrid{width:min(100%,390px,62dvh);margin:auto;gap:7px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#mgBody .stageCell,#mgBody .stageCell.odd{
+  background:#1e3042;border:1px solid #465f76;color:#ecf5ff;border-radius:6px;
+  font:600 clamp(20px,4vh,32px)/1 "Segoe UI Symbol",sans-serif;padding:0;min-width:0;
+}
+#mgBody .stageCell:hover,#mgBody .stageCell.kb{background:#36475a}
+#mgBody .stageCell.miss,#mgBody .qOpt.miss{background:#4a262b;border-color:#d27975}
+#mgBody .floorRow,#mgBody .floorHead{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;align-items:center;
+  text-align:center;font-size:13px;padding:3px 0;
+}
+#mgBody .floorHead{font-size:12px;color:#c2cede}
+#mgBody .floorRow{border-bottom:1px solid #344457}
+#mgBody .floorRow b{color:#ffd99c}
+#mgBody .floorRow.matched b{color:var(--good)}
+#mgBody .floorRow .floorLamp{
+  width:auto!important;height:auto;border-radius:4px;padding:3px 0;
+  font-size:13px;color:#b1c0d2;background:#111b28;border:1px solid #39495b;
+}
+#mgBody .floorRow .floorLamp.on{color:#201808;background:#ffd589;border-color:#ffdf99;box-shadow:none}
+#mgBody .floorRow .fbtn{width:100%;padding:4px;min-height:36px;background:#24364a;color:white;border-color:#52677c}
+#wireBoardWrap{width:100%;background:repeating-linear-gradient(0deg,transparent 0 54px,#43506533 54px 56px)}
+#wireLeftCol,#wireRightCol{width:44px}
+#mgModal[data-minigame="1"] #mgBody .wireEndpoint{color:#080e15;font:700 20px "Segoe UI Symbol",sans-serif;padding:0;touch-action:none;user-select:none;cursor:grab}
+#mgBody .wireEndpoint:active{cursor:grabbing}
+#mgBody .wireEndpoint.done{opacity:.65!important}
+.incidentQuestion{font:700 18px/1.4 Roboto,sans-serif;margin:0 0 14px}
+#mgBody .qOpt{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px;background:#192737;color:#f0f4fa;border-color:#45586d;text-transform:none}
+#mgBody .qOpt::before{content:attr(data-number);color:#f6ca89;font-size:16px}
+#mgBody .qOpt.answered{opacity:.75;outline:none}
+#mgBody .qOpt.correct{border-color:var(--good);background:#183d39;color:var(--good);opacity:1}
+#mgBody .qOpt.correct::before{content:'✓'}
+#mgBody #arrowSeq{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px!important}
+#mgBody #arrowSeq div{width:100%!important;height:clamp(32px,8vw,50px)!important}
+#mgBody .puzzleDirectionPad button{width:clamp(45px,16vw,66px);aspect-ratio:1}
+#mgBody .puzzleDirectionPad button:active{background:#75542d}
+.chaseHelp{text-align:center;color:#bbc9d9;font-size:12px}
+#mgBody .bookRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}
+#mgBody .bookTile{
+  width:auto;min-height:clamp(68px,12vh,94px);border-radius:4px 8px 8px 4px;
+  border:1px solid #867054;border-left:7px double #be9765;
+  background:linear-gradient(110deg,#493a30,#271f1d);color:#ffdfa8;
+  font:700 26px Georgia,serif;box-shadow:inset 0 -5px #d6bf9a;
+}
+#mgBody .bookTile.picked{background:#142e2d;color:var(--good);border-color:#477b73;box-shadow:none;opacity:.75}
+@media(max-width:480px){
+  #mgFooter:has(.primary) .incidentCost{font-size:10px}
+  #incidentFeedback{min-height:2.8em;font-size:13px}
+  #mgModal[data-minigame="1"] #mgBody{padding-inline:5px}
+  #mgModal[data-minigame="1"] #mgFooter .btn{padding:6px 9px;font-size:12px}
+  #mgBody .floorHead{font-size:11px}
+}
+@media(max-height:520px){
+  #mgModal[data-minigame="1"] #mgBox{padding:9px 14px}
+  #mgModal[data-minigame="1"] #mgTitle{font-size:16px;margin-bottom:3px}
+  #mgModal[data-minigame="1"] #mgFooter{padding-top:4px;margin:0}
+  .incidentTrack{margin:3px 0 4px}
+  #mgBody .stageGrid{gap:4px;width:min(100%,55dvh)}
+  #mgBody #arrowSeq{margin:6px 0!important}
+  #mgBody .puzzleDirectionPad{margin:6px 0}
+  #mgBody .puzzleDirectionPad button{width:48px}
+}

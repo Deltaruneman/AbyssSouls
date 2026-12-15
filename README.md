@@ -68,18 +68,31 @@ Sau ba đêm đầu, Chapter 2 có một đêm chuẩn bị và một trận cu�
 ### Khám phá và sinh tồn
 
 - Khuôn viên có bản đồ các phòng nối với nhau; bản đồ nhỏ và bản đồ lớn cho phép đi sang phòng liền kề. Mở bản đồ lớn để tạm dừng và lên kế hoạch; chọn phòng bằng mũi tên rồi Enter, hoặc bấm trực tiếp.
-- Di chuyển giữa hai phòng tốn 10 phút game và 10 thể lực ở nhịp thường; biến cố có thể tăng chi phí thể lực. Đồng hồ dừng trong màn chuyển cảnh. Cảnh báo kiệt sức xét giờ đến nơi, gồm cả 10 phút di chuyển, khi kiểm tra giờ an toàn Căn tin. Thể lực tối đa là 100 và hồi theo thời gian.
-- Trong phòng, đi bộ tốn 0,6 thể lực mỗi ô; giữ **Shift** tăng tốc từ 4,4 lên 7,26 ô/giây và tốn 1,2 thể lực mỗi ô. Đứng yên hoặc bị vật cản chặn không tiêu thể lực. Hết thể lực sẽ trở lại đi bộ.
+- Di chuyển giữa hai phòng tốn 10 phút game và 5 thể lực ở nhịp thường. Đồng hồ dừng trong màn chuyển cảnh. Cảnh báo kiệt sức xét giờ đến nơi, gồm cả 10 phút di chuyển, khi kiểm tra giờ an toàn Căn tin. Thể lực tối đa là 100 và hồi theo thời gian.
+- Trong phòng, đi bộ tốn 0,15 thể lực mỗi ô; giữ **Shift** tăng tốc từ 4,4 lên 7,26 ô/giây và tốn 0,3 thể lực mỗi ô. Đứng yên hoặc bị vật cản chặn không tiêu thể lực. Hết thể lực sẽ trở lại đi bộ.
 - Nếu tiếp tục đi khi thiếu thể lực, bạn có thể bị phục kích khi đến nơi. Phục kích khiến trận bắt đầu với tối đa 50% HP và kỹ năng đang hồi chiêu.
 - Căn tin bán vật phẩm suốt đêm. Trong Chapter 1, đây là nơi an toàn để nghỉ từ 01:00–02:00 và 04:00–05:00. Nghỉ một giờ hồi HP cho bạn/đồng đội và hồi thể lực.
 - Player dùng ảnh `assets/images/icons/player.png` trong khung icon giống các NPC. NPC đi quanh phòng và tới cửa trước khi sang phòng khác; tương tác đi theo vị trí thực của họ. Vị trí nhân vật được giữ trong bản lưu.
-- Hao thể lực di chuyển giảm 50%: đổi phòng tốn 10 TL (15 khi trăng máu); đi trong phòng tốn 0,3 TL/ô. Chạy vẫn tốn gấp đôi đi bộ trên cùng quãng đường.
+- Hao thể lực di chuyển giảm thêm 50%. Khi trăng máu, đổi phòng tốn 8 TL do làm tròn. Chạy vẫn tốn gấp đôi đi bộ trên cùng quãng đường.
 - **Đêm 1 – Tuần tra** giữ nhịp 28–40 phút game và 35% chọn đường về phía người chơi. Cắt đuôi sau hai lần đổi phòng.
 - **Đêm 2 – Lắng nghe** giữ nhịp 16–26 phút. Chạy đủ hai ô tạo tiếng động trong phạm vi hai cửa, giao tranh thu hút trong phạm vi ba cửa. Đi bộ giúp giữ yên lặng. Dấu âm thanh tồn tại 35 phút, mỗi lần ghi nhận cách nhau ít nhất 12 phút. Cắt đuôi sau hai lần đổi phòng.
 - **Đêm 3 – Chặn đường** giữ nhịp 11–19 phút, nghe thêm tiếng cửa và dự đoán một lối ra khác để mai phục. HUD, Nhật ký và bản đồ báo trước 12 phút game. The TIU tự tìm đường tới cửa được báo. Mai phục hết hạn sau 60 phút, hai kế hoạch cách nhau ít nhất 90 phút. Khi người chơi bước vào phòng mai phục có hai phút game để phản ứng. Cắt đuôi sau ba lần đổi phòng.
 - The TIU chỉ bắt khi chạm người chơi. Căn tin trong giờ an toàn không tạo dấu âm thanh hoặc điểm mai phục. Glitch, rung màn hình và viền đỏ kéo dài suốt cuộc đuổi bắt. Tắt rung/chớp hoặc bật giảm chuyển động vẫn giữ cảnh báo tĩnh. Chapter 2 giữ cơ chế tuần tra.
 
 ### Sự cố và mini-boss
+
+Thanh thời gian chuyển đỏ khi còn 5 giây. Ở các thử thách ngoài Tòa D, mỗi lần chọn sai hoặc xác nhận sai trừ 3 giây và giữ tiến độ. Chuyển sang thẻ trình duyệt khác sẽ tạm dừng đồng hồ.
+
+| Khu vực | Mục tiêu |
+|---|---|
+| Tòa A | Tìm ký hiệu khác biệt qua 3 vòng. Dùng phím lên/xuống để đổi hàng. |
+| Tòa B | Chỉnh 7 tầng cho đúng trạng thái Bật/Tắt rồi chọn Xác nhận. |
+| Tòa C | Kéo thả giữa hai đầu cùng ký hiệu hoặc màu, từ trái sang phải hoặc từ phải sang trái. Có thể chọn lần lượt hai đầu bằng bàn phím hoặc chạm. |
+| Tòa D | Đúng 2 trong tối đa 3 câu. Thời gian xem đáp án không tính vào 30 giây. |
+| Tòa E | Nhập chuỗi hướng từ trái sang phải. Nếu sai, tiếp tục tại ô sáng. |
+| Thư viện | Xếp sách từ số 1 theo thứ tự tăng dần. Số sách tăng theo đêm. |
+
+Hướng dẫn tự động chỉ hiện một lần cho mỗi chủ đề trên trình duyệt này. Đóng bằng Esc cũng được ghi nhớ qua lần tải lại và hành trình mới. Dùng **H / Hướng dẫn** để chủ động xem lại, hoặc **Đặt lại tất cả** để bật lại các bài tự động.
 
 The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss có tay sai canh một số phòng; thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
 

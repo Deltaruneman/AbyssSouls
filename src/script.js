@@ -691,7 +691,13 @@ document.addEventListener('keydown', (e)=>{
     i = i < 0 ? 0 : (i + d + enabled.length) % enabled.length;
     kbSelect(enabled[i], 'key');
   };
-  if(k==='arrowdown' || k==='s' || k==='arrowright' || k==='d'){ eat(); move(1); }
+  if(scope==='modal'&&KB.cur?.classList.contains('stageCell')&&['arrowup','w','arrowdown','s'].includes(k)){
+    eat();
+    const cells=Array.from(KB.cur.parentElement.children);
+    const delta=k==='arrowup'||k==='w'?-5:5;
+    kbSelect(cells[(cells.indexOf(KB.cur)+delta+cells.length)%cells.length],'key');
+  }
+  else if(k==='arrowdown' || k==='s' || k==='arrowright' || k==='d'){ eat(); move(1); }
   else if(k==='arrowup' || k==='w' || k==='arrowleft' || k==='a'){ eat(); move(-1); }
   else if(confirmKey){ eat(); if(!e.repeat){ const b = enabled.includes(KB.cur) ? KB.cur : enabled[0]; b.click(); } }
   else if(k>='1' && k<='9'){
@@ -3724,7 +3730,7 @@ function startMinigamePressureFx(box){
   const minGap = Math.max(2000, 5200 - nightFactor*900);
   const maxGap = Math.max(minGap+700, 8000 - nightFactor*1100);
   const fire = ()=>{
-    if(box.closest('#mgModal') && !document.getElementById('mgModal').classList.contains('hidden')){
+    if(!document.hidden && box.closest('#mgModal') && !document.getElementById('mgModal').classList.contains('hidden')){
       box.classList.remove('pressureGlitch');
       if(shakeFxAllowed()){
         void box.offsetWidth; box.classList.add('pressureGlitch');
@@ -3774,27 +3780,46 @@ function startMinigame(room){
   const gameState=S; let finished=false;
   const cleanups=[];
   const ev = ROOM_DEF[room].event;
-  const isGridEvent = false;
   const modal = document.getElementById('mgModal');
   delete modal.dataset.menu;
   modal.dataset.minigame='1';
   modal.dataset.kb = ROOM_DEF[room].event==='wibu' ? 'sequence' : '1';
   KB.cur=null;
   modal.classList.remove('hidden');
-  document.getElementById('mgTitle').textContent = isGridEvent
-    ? '⚡ KHỞI ĐỘNG LẠI CẦU DAO TỔNG — '+ROOM_DEF[room].name
-    : eventLabel(ev)+' — '+ROOM_DEF[room].name;
+  document.getElementById('mgTitle').textContent = eventLabel(ev)+' — '+ROOM_DEF[room].name;
   const body = document.getElementById('mgBody');
   const footer = document.getElementById('mgFooter');
-  body.innerHTML=''; footer.innerHTML='';
-  let timerEl = document.getElementById('mgTimer');
-  let timeLeft, timerHandle;
+  body.innerHTML=''; footer.innerHTML='';footer.classList.remove('decision-pair');
+  const timerEl = $('mgTimer');
+  timerEl.innerHTML='<div class="incidentMeter"><strong id="incidentProgress"></strong><span id="incidentClock"></span></div><div class="incidentTrack"><div></div></div><div id="incidentFeedback" role="status"></div>';
+  const clock=$('incidentClock'),bar=timerEl.querySelector('.incidentTrack div'),feedback=$('incidentFeedback');
+  let timeLeft, timerHandle, budget, lastTick, feedbackTimer;
+  function progress(label,count,total){
+    $('incidentProgress').textContent=label+' · '+count+'/'+total;
+  }
+  function hint(text,warning=false){
+    feedback.textContent=text;
+    feedback.classList.toggle('warning',warning);
+  }
+  function paintClock(){
+    clock.textContent=Math.ceil(timeLeft/1000)+' giây';
+    bar.style.transform='scaleX('+Math.max(0,timeLeft/budget)+')';
+    timerEl.classList.toggle('urgent',timeLeft<=5000);
+  }
+  function mistake(message){
+    if(finished)return;
+    timeLeft-=3000;
+    if(timeLeft<=0){finish(false,'Không còn thời gian sau lỗi cuối.');return;}
+    hint('−3 giây · '+message,true);
+    paintClock();
+  }
   startMinigamePressureFx(document.getElementById('mgBox'));
 
-  function finish(success){
+  function finish(success,reason='Bạn đã bỏ cuộc.'){
     if(finished)return; finished=true;
     cleanups.forEach(fn=>fn());
-    clearInterval(timerHandle);
+    clearInterval(timerHandle);clearTimeout(feedbackTimer);
+    timerEl.replaceChildren();timerEl.classList.remove('urgent');
     stopMinigamePressureFx();
     modal.classList.add('hidden'); modal.dataset.kb=''; modal.dataset.minigame=''; KB.cur=null;
     if(S!==gameState)return;
@@ -3803,76 +3828,98 @@ function startMinigame(room){
       NPC_WORLD.rewardEvent(S,room,['PLAYER'].concat(shared),addLog);
     } else {
       delete S.activeEvents[room];
-      addLog('Bạn thất bại ở sự cố tại '+ROOM_DEF[room].name+'!','warn');
+      addLog('Sự cố tại '+ROOM_DEF[room].name+' thất bại. '+reason,'warn');
       if(S.tiuOn && Math.random()<0.6) lureTIUNear(room);
     }
     markActionDirty();
     refreshAll();
   }
 
-  function startTimer(seconds, onTimeout){
-    timeLeft = seconds;
-    timerEl.textContent = 'Thời gian còn lại: '+timeLeft+'s';
-    timerHandle = setInterval(()=>{
-      if(document.hidden)return;
-      timeLeft--;
-      timerEl.textContent = 'Thời gian còn lại: '+timeLeft+'s';
-      if(timeLeft<=0){ clearInterval(timerHandle); onTimeout(); }
-    },1000);
+  function startTimer(seconds){
+    budget=timeLeft=Math.round(seconds*1000);
+    lastTick=performance.now();
+    function tick(){
+      if(document.hidden||finished||modal.dataset.kb==='feedback')return;
+      const now=performance.now();
+      timeLeft-=now-lastTick;lastTick=now;
+      if(timeLeft<=0)finish(false,'Đã hết giờ.');
+      else paintClock();
+    }
+    const resume=()=>{lastTick=performance.now();};
+    document.addEventListener('visibilitychange',resume);
+    cleanups.push(()=>document.removeEventListener('visibilitychange',resume));
+    paintClock();
+    timerHandle=setInterval(tick,100);
   }
 
   if(ev==='stage'){
     // spot the odd cell among grid within time
-    let round=0, totalRounds=3, solved=0;
+    const pairs=shuffle([['●','◉'],['▲','▼'],['◆','◇'],['■','▣'],['✚','✖']]);
+    let round=0, totalRounds=3;
     function newRound(){
-      body.innerHTML='<p style="font-size:12px;color:var(--text-dim);">Tìm vật thể bất thường trên sân khấu trước khi hết giờ!</p><div class="stageGrid"></div>';
+      progress('Sân khấu',round+1,totalRounds);
+      hint('Chọn ký hiệu duy nhất khác các ô còn lại.');
+      body.innerHTML='<div class="stageGrid"></div>';
       const grid = body.querySelector('.stageGrid');
       const oddIdx = Math.floor(Math.random()*20);
       for(let i=0;i<20;i++){
         const c=document.createElement('button');
         c.type='button';
         c.className='stageCell'+(i===oddIdx?' odd':'');
-        c.textContent = i===oddIdx?'◆':'♦';
+        c.textContent = pairs[round][i===oddIdx?1:0];
         c.onclick=()=>{
-          if(i===oddIdx){ solved++; round++; if(round<totalRounds) newRound(); else finish(true); }
-          else { finish(false); }
+          if(i===oddIdx){ round++; if(round<totalRounds) newRound(); else finish(true); }
+          else { c.classList.add('miss');mistake('Ô này giống các ô khác. Thử lại.'); }
         };
         grid.appendChild(c);
       }
       kbReset('modal');
     }
     newRound();
-    startTimer(18, ()=>finish(false));
+    startTimer(18);
   }
 
   else if(ev==='floors'){
     const target = Array.from({length:7},()=>Math.random()<0.5);
-    const current = Array.from({length:7},()=>Math.random()<0.5);
-    body.innerHTML = '<p style="font-size:12px;color:var(--text-dim);">Chỉnh đèn từng tầng khớp với sơ đồ yêu cầu rồi bấm Xác nhận.</p>';
+    const faults=shuffle(target.map((_,i)=>i)).slice(0,Math.min(6,2+S.night));
+    const current=target.map((v,i)=>faults.includes(i)?!v:v);
+    hint('Đảo đèn để khớp yêu cầu, rồi xác nhận.');
     const listWrap=document.createElement('div');
     for(let i=0;i<7;i++){
       const row=document.createElement('div'); row.className='floorRow';
-      row.innerHTML = `<span style="width:70px;">Tầng ${i+1}</span>
-        <span style="width:70px;color:var(--text-dim);">Yêu cầu:</span><span class="floorLamp ${target[i]?'on':''}"></span>
-        <span style="width:70px;color:var(--text-dim);margin-left:14px;">Hiện tại:</span><span class="floorLamp fl-${i} ${current[i]?'on':''}"></span>
-        <button class="btn fbtn" data-i="${i}">Đảo</button>`;
+      row.innerHTML = `<b>Tầng ${i+1}</b><span class="floorLamp ${target[i]?'on':''}">${target[i]?'Bật':'Tắt'}</span>
+        <span class="floorLamp fl-${i}"></span><button class="btn fbtn" data-i="${i}" aria-label="Đảo đèn tầng ${i+1}">Đảo</button>`;
       listWrap.appendChild(row);
     }
+    listWrap.className='floorPanel';
+    listWrap.insertAdjacentHTML('afterbegin','<div class="floorHead"><span></span><span>Yêu cầu</span><span>Hiện tại</span></div>');
     body.appendChild(listWrap);
+    function updateFloors(){
+      listWrap.querySelectorAll('.floorRow').forEach((row,i)=>{
+        const lamp=row.querySelector('.fl-'+i);
+        lamp.textContent=current[i]?'Bật':'Tắt';
+        lamp.classList.toggle('on',current[i]);
+        row.classList.toggle('matched',target[i]===current[i]);
+      });
+      const matches=target.filter((v,i)=>v===current[i]).length;
+      progress('Tầng khớp',matches,7);
+      hint(matches===7?'Đã khớp tất cả. Bấm Xác nhận.':'Đảo đèn để khớp yêu cầu, rồi xác nhận.');
+    }
+    updateFloors();
     listWrap.querySelectorAll('.fbtn').forEach(btn=>{
       btn.onclick=()=>{
         const i=+btn.dataset.i; current[i]=!current[i];
-        listWrap.querySelector('.fl-'+i).classList.toggle('on',current[i]);
+        updateFloors();
       };
     });
     const confirmBtn=document.createElement('button');
     confirmBtn.className='btn primary'; confirmBtn.textContent='Xác nhận';
     confirmBtn.onclick=()=>{
       const ok = target.every((v,i)=>v===current[i]);
-      finish(ok);
+      if(ok)finish(true);else mistake('Vẫn còn tầng chưa khớp.');
     };
     footer.appendChild(confirmBtn);
-    startTimer(28, ()=>finish(false));
+    startTimer(28);
   }
 
   else if(ev==='wire'){
@@ -3889,13 +3936,13 @@ function startMinigame(room){
     const wireCount = Math.min(ALL_COLORS.length, 4 + (S.night-1));
     const colors = shuffle(ALL_COLORS.slice()).slice(0, wireCount);
     const leftOrder = shuffle(colors.slice());
-    let rightOrder;
-    do{ rightOrder = shuffle(colors.slice()); }
-    while(wireCount>1 && rightOrder.every((c,i)=>c.id===leftOrder[i].id));
+    const rightOrder=shuffle(colors.slice());
+    if(rightOrder.every((c,i)=>c.id===leftOrder[i].id))rightOrder.push(rightOrder.shift());
 
     const rowH = 44, rowGap = 12, boardH = wireCount*(rowH+rowGap)-rowGap;
+    progress('Dây đã nối',0,wireCount);
+    hint('Kéo thả giữa hai đầu cùng ký hiệu · Bắt đầu từ bên nào cũng được.');
     body.innerHTML = `
-      <p style="font-size:12px;color:var(--text-dim);">Tủ điện bị đấu lộn dây! Bấm 1 đầu dây bên trái rồi bấm đầu dây <b>cùng màu</b> bên phải để nối lại — nối sai sẽ làm chập mạch ngay lập tức.</p>
       <div id="wireBoardWrap" style="position:relative;height:${boardH}px;margin:6px auto 4px;max-width:340px;">
         <svg id="wireSvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;"></svg>
         <div id="wireLeftCol" style="position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:${rowGap}px;"></div>
@@ -3906,70 +3953,110 @@ function startMinigame(room){
     const rightCol = body.querySelector('#wireRightCol');
     const svg = body.querySelector('#wireSvg');
 
-    let selectedLeft = null;
-    let selectedLeftEl = null;
-    let connected = 0;
-    const leftEls = {}, rightEls = {};
+    let selected=null,drag=null,connected=0,suppressClickUntil=0;
+    const leftEls={},rightEls={};
+    const preview=document.createElementNS('http://www.w3.org/2000/svg','line');
+    preview.setAttribute('stroke','#fff0bd');preview.setAttribute('stroke-width','3');
+    preview.setAttribute('stroke-dasharray','6 4');preview.style.display='none';
+    svg.appendChild(preview);
 
-    function mkEndpoint(c){
-      const d = document.createElement('button');
-      d.type='button';d.setAttribute('aria-label',c.name);
-      d.className = 'wireEndpoint';
-      d.title = c.name;
-      d.style.cssText = `width:${rowH}px;height:${rowH}px;border-radius:50%;background:${c.hex};
-        border:3px solid #12100e;cursor:pointer;box-shadow:2px 3px 0 rgba(0,0,0,0.6);outline:3px solid transparent;`;
-      return d;
+    function select(endpoint){
+      if(selected)selected.el.style.outlineColor='transparent';
+      selected=endpoint;
+      if(selected){
+        selected.el.style.outlineColor='#fff';
+        hint('Đã chọn '+selected.el.textContent+' · Nối sang cột đối diện.');
+      }
     }
-
-    leftOrder.forEach(c=>{
-      const d = mkEndpoint(c);
-      d.onclick = ()=>{
-        if(d.classList.contains('done')) return;
-        if(selectedLeftEl) selectedLeftEl.style.outlineColor = 'transparent';
-        selectedLeft = c.id;
-        selectedLeftEl = d;
-        d.style.outlineColor = '#fff';
+    function connect(endpoint){
+      if(finished||endpoint.el.disabled)return;
+      if(!selected||selected.side===endpoint.side){select(endpoint);return;}
+      if(selected.id!==endpoint.id){
+        mistake('Sai cặp. Nối hai đầu cùng ký hiệu.');
+        return;
+      }
+      const first=selected,second=endpoint;
+      drawWireLine(leftEls[first.id],rightEls[first.id]);
+      for(const item of [first,second]){
+        item.el.classList.add('done');item.el.disabled=true;
+        item.el.style.outlineColor='transparent';
+      }
+      select(null);connected++;
+      progress('Dây đã nối',connected,wireCount);
+      hint('Đã nối đúng. Kéo dây tiếp theo từ một trong hai phía.');
+      if(connected===wireCount)finish(true);
+    }
+    function drawPreview(x,y){
+      const rect=wrapEl.getBoundingClientRect(),r=drag.endpoint.el.getBoundingClientRect();
+      preview.setAttribute('x1',r.left+r.width/2-rect.left);
+      preview.setAttribute('y1',r.top+r.height/2-rect.top);
+      preview.setAttribute('x2',x-rect.left);
+      preview.setAttribute('y2',y-rect.top);
+      preview.style.display='';
+    }
+    const endpoints=new Map();
+    function mkEndpoint(c,side){
+      const el=document.createElement('button');
+      el.type='button';el.className='wireEndpoint';el.title=c.name;
+      el.setAttribute('aria-label',(side==='left'?'Trái':'Phải')+' · '+c.name);
+      el.textContent=['◆','▲','●','■','✚','★'][ALL_COLORS.indexOf(c)];
+      el.style.cssText='width:'+rowH+'px;height:'+rowH+'px;border-radius:50%;background:'+c.hex+';border:3px solid #12100e;outline:3px solid transparent';
+      const endpoint={id:c.id,side,el};endpoints.set(el,endpoint);
+      el.onclick=e=>{if(e.detail===0||performance.now()>=suppressClickUntil)connect(endpoint);};
+      el.onpointerdown=e=>{
+        if(finished||el.disabled||drag||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+        const previous=selected;
+        select(endpoint);
+        drag={endpoint,previous,pointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+        el.setPointerCapture(e.pointerId);
       };
-      leftCol.appendChild(d);
-      leftEls[c.id] = d;
-    });
-    rightOrder.forEach(c=>{
-      const d = mkEndpoint(c);
-      d.onclick = ()=>{
-        if(!selectedLeft || d.classList.contains('done')) return;
-        if(selectedLeft === c.id){
-          drawWireLine(leftEls[selectedLeft], d, true);
-          leftEls[selectedLeft].classList.add('done');leftEls[selectedLeft].disabled=true;d.disabled=true;
-          leftEls[selectedLeft].style.outlineColor = 'transparent';
-          leftEls[selectedLeft].style.opacity = '0.35';
-          d.classList.add('done');
-          d.style.opacity = '0.35';
-          connected++;
-          selectedLeft = null; selectedLeftEl = null;
-          if(connected >= wireCount) finish(true);
-        } else {
-          drawWireLine(leftEls[selectedLeft], d, false);
-          finish(false);
-        }
+      el.onpointermove=e=>{
+        if(!drag||drag.pointer!==e.pointerId)return;
+        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;
+        if(drag.moved){e.preventDefault();drawPreview(e.clientX,e.clientY);}
       };
-      rightCol.appendChild(d);
-      rightEls[c.id] = d;
+      function cancel(e){
+        if(!drag||drag.pointer!==e.pointerId)return;
+        preview.style.display='none';drag=null;suppressClickUntil=performance.now()+400;
+        select(null);
+      }
+      el.onpointerup=e=>{
+        if(!drag||drag.pointer!==e.pointerId)return;
+        const {moved,previous}=drag;
+        drag=null;preview.style.display='none';
+        suppressClickUntil=performance.now()+400;
+        if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);
+        if(!moved){select(previous);connect(endpoint);return;}
+        const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.wireEndpoint');
+        const target=endpoints.get(hit);
+        if(target&&!target.el.disabled&&target.side!==side)connect(target);
+        else {select(null);hint('Thả lên đầu dây ở cột đối diện.');}
+      };
+      el.onpointercancel=cancel;el.onlostpointercapture=cancel;
+      return el;
+    }
+    for(const c of leftOrder){const el=mkEndpoint(c,'left');leftCol.appendChild(el);leftEls[c.id]=el;}
+    for(const c of rightOrder){const el=mkEndpoint(c,'right');rightCol.appendChild(el);rightEls[c.id]=el;}
+    cleanups.push(()=>{
+      if(drag&&drag.endpoint.el.hasPointerCapture(drag.pointer))drag.endpoint.el.releasePointerCapture(drag.pointer);
+      drag=null;preview.remove();
     });
 
-    function drawWireLine(elA, elB, ok){
-      const wrapRect = wrapEl.getBoundingClientRect();
-      const ra = elA.getBoundingClientRect(), rb = elB.getBoundingClientRect();
-      const x1 = ra.left + ra.width/2 - wrapRect.left, y1 = ra.top + ra.height/2 - wrapRect.top;
-      const x2 = rb.left + rb.width/2 - wrapRect.left, y2 = rb.top + rb.height/2 - wrapRect.top;
+
+    function drawWireLine(elA, elB){
       const line = document.createElementNS('http://www.w3.org/2000/svg','line');
-      line.setAttribute('x1',x1); line.setAttribute('y1',y1);
-      line.setAttribute('x2',x2); line.setAttribute('y2',y2);
-      line.setAttribute('stroke', ok ? 'var(--scan)' : 'var(--blood-bright)');
+      line.setAttribute('x1',rowH/2); line.setAttribute('y1',elA.offsetTop+rowH/2);
+      line.setAttribute('x2',wrapEl.clientWidth-rowH/2); line.setAttribute('y2',elB.offsetTop+rowH/2);
+      line.setAttribute('stroke',elA.style.backgroundColor);
       line.setAttribute('stroke-width','3');
       svg.appendChild(line);
     }
 
-    startTimer(14 + wireCount*3, ()=>finish(false));
+    const resize=new ResizeObserver(()=>{
+      for(const line of svg.children)if(line!==preview)line.setAttribute('x2',wrapEl.clientWidth-rowH/2);
+    });
+    resize.observe(wrapEl);cleanups.push(()=>resize.disconnect());
+    startTimer(14 + wireCount*3);
   }
 
   else if(ev==='quiz'){
@@ -3984,15 +4071,38 @@ function startMinigame(room){
       {q:'Biến cố nào khiến The TIU tuần tra nhanh hơn?', opts:['Mất điện','Sương mù','Bạn đứng yên'], a:0},
       {q:'Nhà nào có tủ điện cần nối lại dây?', opts:['Nhà B','Nhà C','Nhà D'], a:1},
     ];
-    const q = pick(QUESTIONS);
-    body.innerHTML = `<p style="font-size:14px;margin-bottom:10px;">${q.q}</p>`;
-    q.opts.forEach((opt,i)=>{
-      const b=document.createElement('button');
-      b.className='btn qOpt'; b.textContent=opt;
-      b.onclick=()=>finish(i===q.a);
-      body.appendChild(b);
-    });
-    startTimer(15, ()=>finish(false));
+    const questions=shuffle(QUESTIONS).slice(0,3);
+    let answered=0,score=0;
+    function ask(){
+      const q=questions[answered];
+      progress('Câu hỏi',answered+1,3);
+      body.innerHTML='<p class="incidentQuestion">'+q.q+'</p>';
+      shuffle(q.opts.map((text,i)=>({text,correct:i===q.a}))).forEach((opt,i)=>{
+        const b=document.createElement('button');
+        b.className='btn qOpt';b.textContent=opt.text;b.dataset.number=i+1;
+        b.onclick=()=>{
+          if(finished||body.querySelector('.answered'))return;
+          modal.dataset.kb='feedback';
+          answered++;if(opt.correct)score++;
+          body.querySelectorAll('.qOpt').forEach(button=>{
+            button.disabled=true;
+            button.classList.add('answered');
+            button.classList.toggle('correct',button.textContent===q.opts[q.a]);
+          });
+          if(!opt.correct)b.classList.add('miss');
+          hint((opt.correct?'Chính xác':'Chưa đúng')+' · Đã đúng '+score+'/2 câu cần thiết',!opt.correct);
+          feedbackTimer=setTimeout(()=>{
+            if(finished)return;
+            if(score===2||answered-score===2){finish(score===2,'Đáp án đúng là '+q.opts[q.a]+'.');return;}
+            hint('Cần đúng thêm '+(2-score)+' câu để qua.');
+            lastTick=performance.now();modal.dataset.kb='1';ask();
+          },850);
+        };
+        body.appendChild(b);
+      });
+      kbReset('modal');
+    }
+    hint('Trả lời đúng 2 trong 3 câu.');ask();startTimer(30);
   }
 
   else if(ev==='wibu'){
@@ -4005,10 +4115,11 @@ function startMinigame(room){
     const pattern = Array.from({length:patternLen}, ()=>pick(ARROWS));
     let idx = 0;
 
-    body.innerHTML = `<p style="font-size:12px;color:var(--text-dim);">Wibu Việt Nhật đang chạy trốn qua các tầng — bấm đúng hướng theo thứ tự để đuổi kịp!</p>
+    hint('Theo chuỗi từ trái sang phải để bắt kịp Wibu.');
+    body.innerHTML = `
       <div id="arrowSeq" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0;"></div>
       <div class="puzzleDirectionPad" role="group" aria-label="Hướng đuổi Wibu">${ARROWS.map(a=>`<button type="button" data-direction="${a.key}" aria-label="${{ArrowUp:'Lên',ArrowDown:'Xuống',ArrowLeft:'Trái',ArrowRight:'Phải'}[a.key]}">${a.sym}</button>`).join('')}</div>
-      <div style="text-align:center;font-size:12px;color:var(--text-dim);">Chạm nút hướng, dùng mũi tên hoặc WASD · Bỏ cuộc bằng nút bên dưới</div>`;
+      <div class="chaseHelp">Chạm phím hướng hoặc dùng ↑ ↓ ← → / WASD</div>`;
     const seqEl = body.querySelector('#arrowSeq');
     const boxes = pattern.map(a=>{
       const d=document.createElement('div');
@@ -4018,6 +4129,7 @@ function startMinigame(room){
       return d;
     });
     function markCurrent(){
+      progress('Bước đuổi',idx,patternLen);
       boxes.forEach((b,i)=>{
         b.style.borderColor = i===idx? 'var(--amber)' : (i<idx? 'var(--scan)' : 'var(--line)');
         b.style.color = i===idx? 'var(--amber)' : (i<idx? 'var(--scan)' : 'var(--text-dim)');
@@ -4029,6 +4141,7 @@ function startMinigame(room){
     function inputDirection(direction){
       if(finished || idx>=pattern.length) return;
       if(direction === pattern[idx].key){
+        hint('Đúng hướng. Tiếp tục theo ô sáng.');
         idx++;
         if(idx>=pattern.length){
           document.removeEventListener('keydown', onKey);
@@ -4038,10 +4151,7 @@ function startMinigame(room){
           markCurrent();
         }
       } else {
-        document.removeEventListener('keydown', onKey);
-        boxes[idx].style.borderColor='var(--blood-bright)';
-        boxes[idx].style.background='#2a1013';
-        finish(false);
+        mistake('Sai hướng. Tiếp tục từ ô sáng.');
       }
     }
     function onKey(e){
@@ -4053,14 +4163,17 @@ function startMinigame(room){
     body.querySelectorAll('[data-direction]').forEach(button=>{button.onclick=()=>inputDirection(button.dataset.direction);});
     document.addEventListener('keydown', onKey);
     cleanups.push(()=>document.removeEventListener('keydown',onKey));
-    startTimer(patternLen*2.6, ()=>{ document.removeEventListener('keydown', onKey); finish(false); });
+    startTimer(patternLen*2.6);
   }
 
   else if(ev==='books'){
-    const nums = [1,2,3,4,5,6];
-    const shuffled = [...nums].sort(()=>Math.random()-0.5);
+    const nums=Array.from({length:Math.min(9,5+S.night)},(_,i)=>i+1);
+    const shuffled=shuffle(nums.slice());
+    if(shuffled.every((n,i)=>n===i+1))shuffled.reverse();
     let expected = 1;
-    body.innerHTML = '<p style="font-size:12px;color:var(--text-dim);">Xếp lại sách theo đúng thứ tự số từ nhỏ đến lớn.</p><div class="bookRow"></div>';
+    progress('Sách đã xếp',0,nums.length);
+    hint('Xếp từ nhỏ đến lớn. Bắt đầu với quyển 1.');
+    body.innerHTML = '<div class="bookRow"></div>';
     const row = body.querySelector('.bookRow');
     shuffled.forEach(n=>{
       const t=document.createElement('button'); t.type='button'; t.className='bookTile'; t.textContent=n;
@@ -4068,14 +4181,16 @@ function startMinigame(room){
         if(t.classList.contains('picked')) return;
         if(n===expected){
           t.classList.add('picked'); t.disabled=true; expected++;
-          if(expected>6) finish(true);
+          progress('Sách đã xếp',expected-1,nums.length);
+          if(expected>nums.length)finish(true);
+          else hint('Tiếp theo · Quyển '+expected);
         } else {
-          finish(false);
+          mistake('Hãy chọn quyển '+expected+' trước.');
         }
       };
       row.appendChild(t);
     });
-    startTimer(20, ()=>finish(false));
+    startTimer(20);
   }
 
   else if(ev==='bikes'){
@@ -4098,7 +4213,7 @@ function startMinigame(room){
       };
       row.appendChild(t);
     });
-    startTimer(20, ()=>finish(false));
+    startTimer(20);
   }
 
   else if(ev==='ball'){
@@ -4122,9 +4237,14 @@ function startMinigame(room){
       kbReset('modal');
     }
     newRound();
-    startTimer(18, ()=>finish(false));
+    startTimer(18);
   }
   const quit=document.createElement('button'); quit.className='btn'; quit.dataset.back='1';quit.textContent='Bỏ cuộc · Esc';quit.onclick=()=>finish(false);footer.appendChild(quit);
+  if(ev!=='quiz'){
+    const cost=document.createElement('span');
+    cost.className='incidentCost';cost.textContent='Sai −3 giây';
+    footer.insertBefore(cost,footer.firstChild);
+  }
   if(modal.dataset.kb==='1')kbReset('modal');
   const exitKey=e=>{if(e.key==='Escape'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();finish(false);}};
   document.addEventListener('keydown',exitKey,true);cleanups.push(()=>document.removeEventListener('keydown',exitKey,true));
@@ -4368,7 +4488,7 @@ function runArrowQte(opts){
    Thiếu maps.js hoặc thiếu map của một phòng -> phòng đó tự dùng lại giao diện nút bấm cũ. */
 const TD_SPEED = 4.4;   // ô / giây
 const TD_SPRINT_MULT = 1.65;
-const TD_STAMINA_PER_TILE = 0.3;
+const TD_STAMINA_PER_TILE = 0.15;
 const TD_RADIUS = 0.3;  // bán kính va chạm của người chơi (đơn vị ô)
 const TD_BG_ALPHA = 0.38; // độ rõ của ảnh nền dưới lưới tile (0 = ẩn, 1 = rõ hết)
 const TD_REACH = 1.7;   // khoảng cách tối đa (đơn vị ô) để bấm E tương tác

@@ -127,8 +127,13 @@ async function run(){
   await key('Enter');await waitFor(`TiuGame.canExplore()`);
   assert.equal(await evaluate('S.playerRoom'),savedRoom,'Reload restores room');
   // Tutorial keyboard context must not advance menus underneath.
-  await evaluate(`TiuTutorial.start('basic',true)`);await sleep(750);await key('Enter');
+  await evaluate(`localStorage.setItem('tiu_tut_done',JSON.stringify({battle:true,growth:true,events:true,social:true,gear:true}));TiuTutorial.start('basic',true)`);await sleep(750);await key('Enter');
   assert(await evaluate(`TiuTutorial.isActive()`));await key('Escape');await waitFor(`!TiuTutorial.isActive()`);
+  assert(await evaluate("JSON.parse(localStorage.getItem('tiu_tut_done')).basic===true"));
+  await send('Page.reload');await waitFor("typeof TiuTutorial!=='undefined'");await click('#continueBtn');await waitFor('TiuGame.canExplore()');
+  assert(await evaluate("TiuTutorial.start('basic')===false"),'Seen tutorial reopened after reload');
+  assert(await evaluate("TiuTutorial.start('basic',true)===true"),'Manual replay unavailable');
+  await key('Escape');
   await require('./world_browser_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep});
   await require('./npc_world_browser_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue});
   await require('./npc_ambush_browser_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue});

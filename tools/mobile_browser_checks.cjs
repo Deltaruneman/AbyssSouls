@@ -113,23 +113,64 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
     await load(await roomFixture(room,3,true));await waitFor(`!document.querySelector('#mobileInteract').disabled`);await tap('#mobileInteract');
     await waitFor(`document.querySelector('#mgModal').dataset.minigame==='1'`);
     assert(await evaluate(`document.querySelector('#mobileControls').classList.contains('hidden')`));
-    if(room==='A'){for(let i=0;i<3;i++)await tap('.stageCell.odd');}
+    await screenshot('incident-'+room);
+    if(room==='A'){
+      await tap('.stageCell:not(.odd)');
+      assert(await evaluate("document.querySelector('#incidentFeedback').textContent.includes('−3')"));
+      for(let i=0;i<3;i++)await tap('.stageCell.odd');
+    }
     if(room==='B'){
       const rows=await evaluate(`Array.from(document.querySelectorAll('.floorRow')).map((r,i)=>({i,lamps:Array.from(r.querySelectorAll('.floorLamp')).map(l=>l.classList.contains('on'))})).filter(r=>r.lamps[0]!==r.lamps[1]).map(r=>r.i)`);
+      assert.equal(rows.length,3);
+      await tapText('#mgFooter','Xác nhận');
       for(const i of rows)await tap(`.fbtn[data-i="${i}"]`);await tapText('#mgFooter','Xác nhận');
     }
     if(room==='C'){
       const colors=await evaluate(`Array.from(document.querySelectorAll('#wireLeftCol button')).map(b=>b.title)`);
-      for(const color of colors)for(const side of ['wireLeftCol','wireRightCol'])await tap(`#${side} button[title=${JSON.stringify(color)}]`);
+      async function dragWire(color,from,to,cancel=false){
+        const points=await evaluate(`[${JSON.stringify(from)},${JSON.stringify(to)}].map(side=>{
+          const r=document.querySelector('#'+side+' button[title='+${JSON.stringify(JSON.stringify(color))}+']').getBoundingClientRect();
+          return {x:r.x+r.width/2,y:r.y+r.height/2,id:1};
+        })`);
+        await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[points[0]]});
+        await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2,id:1}]});
+        await sleep(80);
+        assert(await evaluate("document.querySelector('#wireSvg line').style.display!=='none'"));
+        await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[points[1]]});
+        await send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});
+        await sleep(80);
+      }
+      await dragWire(colors[0],'wireLeftCol','wireRightCol',true);
+      assert(await evaluate("document.querySelectorAll('.wireEndpoint.done').length===0"));
+      for(let i=0;i<colors.length;i++){
+        await dragWire(colors[i],i%2?'wireRightCol':'wireLeftCol',i%2?'wireLeftCol':'wireRightCol');
+        if(i<colors.length-1)assert.equal(await evaluate("document.querySelectorAll('.wireEndpoint.done').length"),(i+1)*2);
+      }
     }
-    if(room==='D')await tap('.qOpt');
+    if(room==='D'){
+      const answers=['Trường Đại học Công nghệ Thông tin','Đại học Quốc gia TP.HCM','2006','Thủ Đức','00:00','Căn tin','Bim Bim','Mất điện','Nhà C'];
+      for(let i=0;i<3;i++){
+        const options=await evaluate("Array.from(document.querySelectorAll('.qOpt'),b=>b.textContent)");
+        const correct=answers.find(text=>options.includes(text));
+        assert(correct);
+        const choice=options.findIndex(text=>(text===correct)===(i!==0));
+        assert.notEqual(choice,-1);
+        await tap('.qOpt[data-number="'+(choice+1)+'"]');
+        assert(await evaluate("document.querySelectorAll('.qOpt.correct').length===1"));
+        await waitFor("TiuGame.canExplore()||!!document.querySelector('.qOpt:not(:disabled)')");
+      }
+    }
     if(room==='E'){
       await screenshot('mobile-wibu');const symbols=await evaluate(`Array.from(document.querySelector('#arrowSeq').children).map(n=>n.textContent)`);
+      await tap(symbols[0]==='↑'?'[data-direction="ArrowDown"]':'[data-direction="ArrowUp"]');
       for(const sym of symbols)await tap(`[data-direction="${{'↑':'ArrowUp','↓':'ArrowDown','←':'ArrowLeft','→':'ArrowRight'}[sym]}"]`);
     }
-    if(room==='LIB')for(let i=1;i<=6;i++)await tapText('.bookRow',String(i));
+    if(room==='LIB'){
+      await tapText('.bookRow','3');
+      for(let i=1;i<=6;i++)await tapText('.bookRow',String(i));
+    }
     await waitFor('TiuGame.canExplore()');assert(await evaluate(`!S.activeEvents[${JSON.stringify(room)}]`));
-    if(room!=='D')assert.equal(await evaluate('RPG.player().drl'),base.rpg.fighters.PLAYER.drl+6,'Touch puzzle reward '+room);
+    assert.equal(await evaluate('RPG.player().drl'),base.rpg.fighters.PLAYER.drl+6,'Touch puzzle reward '+room);
   }
   console.log('PASS mobile: all six puzzles via context interaction and touch buttons, including the Wibu sequence.');
   const shop=await roomFixture('CANTEEN',5);shop.state.gameMinutes=60;shop.state.stamina=30;

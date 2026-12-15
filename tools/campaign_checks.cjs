@@ -31,6 +31,9 @@ module.exports=async function({evaluate,key,click,waitFor,screenshot,send,sleep,
     await waitFor(`document.querySelector('#mgModal').dataset.minigame==='1'`);
     const time=await evaluate('S.gameMinutes');await sleep(100);assert.equal(await evaluate('S.gameMinutes'),time,'World time runs in puzzle');
     if(room==='A'){
+      await key('ArrowDown');
+      assert(await evaluate("document.querySelectorAll('.stageCell')[5].classList.contains('kb')"));
+      await key('ArrowUp');
       for(let round=0;round<3;round++){
         const at=await evaluate(`Array.from(document.querySelectorAll('.stageCell')).findIndex(b=>b.classList.contains('odd'))`);
         for(let i=0;i<at;i++)await key('ArrowRight');await key('Enter');
@@ -41,7 +44,20 @@ module.exports=async function({evaluate,key,click,waitFor,screenshot,send,sleep,
       await key('8','Digit8');
     }else if(room==='C'){
       const colors=await evaluate(`Array.from(document.querySelectorAll('#wireLeftCol button')).map(b=>b.title)`);
-      for(const color of colors){
+      for(const [i,color] of colors.entries()){
+        if(i<2){
+          const sides=i===0?['wireRightCol','wireLeftCol']:['wireLeftCol','wireRightCol'];
+          const points=await evaluate(`${JSON.stringify(sides)}.map(side=>{
+            const r=document.querySelector('#'+side+' button[title='+${JSON.stringify(JSON.stringify(color))}+']').getBoundingClientRect();
+            return {x:r.x+r.width/2,y:r.y+r.height/2};
+          })`);
+          await send('Input.dispatchMouseEvent',{type:'mouseMoved',...points[0]});
+          await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,...points[0]});
+          await send('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,...points[1]});
+          await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',buttons:0,clickCount:1,...points[1]});
+          assert.equal(await evaluate("document.querySelectorAll('.wireEndpoint.done').length"),(i+1)*2);
+          continue;
+        }
         for(const side of ['wireLeftCol','wireRightCol']){
           // Focus is the same DOM focus used by Tab; Enter exercises the game handler.
           await evaluate(`Array.from(document.querySelectorAll('#${side} button')).find(b=>b.title===${JSON.stringify(color)}).focus()`);await key('Enter');
