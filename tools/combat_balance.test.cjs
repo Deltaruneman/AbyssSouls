@@ -24,6 +24,7 @@ test('summons survive setup and their stats match the displayed skill effects',(
 });
 test('plague leaves room to react and respects the three-stack ordinary cap',()=>{
   const B=duel('healer',8),foe=B.units.find(u=>u.side==='E');
+  foe.f.classId='assassin'; // A defending fighter now removes one poison stack.
   use(B,{type:'skill',id:'plague',quality:1});
   assert.equal(foe.st.poison.stacks,2);
   assert.equal(foe.st.poison.dmg,Math.round(Combat.eff(B.playerUnit,'atk')*.4*Combat.CC.DMG_SCALE));

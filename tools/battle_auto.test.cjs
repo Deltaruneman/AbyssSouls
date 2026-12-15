@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),{test}=require('node:test');
 const RPG=require('../src/rpg_core.js'),Combat=require('../src/rpg_combat.js'),Auto=require('../src/battle_auto.js');
-function fixture(cls='mage',level=8){
+function fixture(cls='mage',level=8,opponent){
  RPG.init({playerName:'Auto tester',playerClass:cls});
- const me=RPG.player(),foe=RPG.get('WIBU');RPG.forceLevel(me,level);RPG.forceLevel(foe,level);
+ const me=RPG.player(),foe=opponent?RPG.aliveFighters().find(f=>f.classId===opponent):RPG.get('WIBU');RPG.forceLevel(me,level);RPG.forceLevel(foe,level);
  me.hp=me.maxHp;foe.hp=foe.maxHp;
  const B=Combat.create({allies:[me],enemies:[foe],rng:()=>.99,maxRounds:12,aiLevel:2});
  return {B,u:B.playerUnit,e:B.units.find(u=>u.side==='E')};
@@ -24,10 +24,17 @@ test('Auto produces legal commands for all five classes, levels and exhausted/co
  }
 });
 test('Auto guards against a committed enemy Ultimate and restores exhausted stamina',()=>{
- const {B,u,e}=fixture();Combat.beginRound(B);e.action={type:'ultimate',target:u.uid};
+ const {B,u,e}=fixture('mage',8,'assassin');Combat.beginRound(B);e.action={type:'ultimate',target:u.uid};
  assert.equal(Auto.choose(B,u,RPG,Combat).type,'defend');
  e.action={type:'attack'};u.sp=0;u.cds={};
  assert.equal(Auto.choose(B,u,RPG,Combat).type,'defend');
+});
+test('Auto can pressure an exposed summoner using a non-damaging Ultimate',()=>{
+ const {B,u,e}=fixture('fighter',1,'summoner');
+ Combat.beginRound(B);e.action={type:'ultimate'};
+ const a=Auto.choose(B,u,RPG,Combat);
+ assert.equal(a.style,'heavy');assert.equal(a.target,e.uid);
+ assert.equal(Combat.submit(B,u.uid,a).ok,true);
 });
 test('Auto Ultimate uses the same 70 percent skip rule as a manual QTE skip',()=>{
  const {B,u,e}=fixture();Combat.beginRound(B);u.rage=100;e.action={type:'defend'};

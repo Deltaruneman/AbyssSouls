@@ -28,7 +28,7 @@ test('TIU pursuit FX survive a room exit and independently respect shake, flash 
 });
 
 test('burn and poison preserve their identity without changing damage calculations',()=>{
-  RPG.init({playerName:'FX',playerClass:'fighter'});
+  RPG.init({playerName:'FX',playerClass:'assassin'});
   const B=Combat.create({allies:[RPG.player()],enemies:[RPG.get('WIBU')],rng:()=>.99});
   const u=B.playerUnit;u.st.burn={turns:3,dmg:2,fresh:false};u.st.poison={turns:3,dmg:3,stacks:2,fresh:false};
   Combat.beginRound(B);Combat.submit(B,u.uid,{type:'defend'});

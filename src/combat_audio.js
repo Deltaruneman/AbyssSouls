@@ -77,6 +77,8 @@
         const level = .10 + .16 * event.danger;
         note('sine', 108, 48, 0, .15, level);
         note('sine', 92, 43, .18, .18, level * .72);
+        // A short, higher pulse marks pursuit even after leaving the room.
+        if(event.chase)note('sine', 156 + event.danger*46, 72, .09, .08, level*.38);
       } else if (kind === 'hit') {
         note('noise', 0, 0, 0, 0.09, 0.16);
         note('sine', 160, 55, 0, 0.12, 0.28);

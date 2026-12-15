@@ -236,12 +236,8 @@
       return;
     }
     if (!idle() || !settled) return;
-    if (!d.basic && !snoozed.basic && !(S.ng > 0) && S.chapter === 1 && S.night === 1) { start("basic"); return; }
-    if (d.basic && !d.growth && !snoozed.growth && RPG.getState && RPG.getState() && RPG.player().level >= 3) { start("growth"); return; }
-    // Dạy đúng lúc gặp cơ chế lần đầu thay vì bắt người chơi phải tự tìm trong menu.
-    if (!d.events && !snoozed.events && S.activeEvents && S.activeEvents[S.playerRoom]) { start("events"); return; }
-    if (!d.social && !snoozed.social && window.TiuGame && window.TiuGame.roomNPCs().length) { start("social"); return; }
-    if (!d.gear && !snoozed.gear && S.scavenge && S.scavenge[S.playerRoom]) start("gear");
+    // Khi khám phá, mục tiêu và nhãn tương tác hướng dẫn trực tiếp. H vẫn mở đủ các bài.
+    if (!d.growth && !snoozed.growth && RPG.getState && RPG.getState() && RPG.player().level >= 3) start("growth");
   }
 
   function mount() {

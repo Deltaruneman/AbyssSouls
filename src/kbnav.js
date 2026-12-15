@@ -56,7 +56,7 @@
     }
     if (shown("gameOverScreen")) return { name: "list", items: pick(["retryBtn", "menuFromGameOver"]) };
     if (shown("winScreen")) return { name: "list", items: pick(["nextNightBtn", "menuFromWin"]) };
-    if (shown("titleScreen")) return { name: "list", items: pick(["continueBtn", "startBtn", "settingsBtn"]) };
+    if (shown("titleScreen")) return { name: "list", items: pick(["continueBtn", "startBtn", "settingsBtn", "archiveBtn"]) };
     if (shown("mapModal")) {
       var rn = Array.prototype.slice.call(document.querySelectorAll("#mapSvgWrap .room-node.reachable"));
       return { name: "map", items: rn, back: $("closeMapBtn") };

@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="styles/class_picker.css">
 <link rel="stylesheet" href="styles/mobile.css">
 <link rel="stylesheet" href="styles/incidents.css?v=2">
+<link rel="stylesheet" href="styles/journey.css">
 </head>
 <body>
 <div id="tiuChaseFx" aria-hidden="true"></div>
@@ -139,6 +140,7 @@
       <button class="bigbtn hidden" id="continueBtn">TIẾP TỤC HÀNH TRÌNH</button>
       <button class="bigbtn secondary" id="startBtn">HÀNH TRÌNH MỚI</button>
       <button class="bigbtn neutral" id="settingsBtn">CÀI ĐẶT</button>
+      <button class="bigbtn neutral" id="archiveBtn">HỒ SƠ CA ĐÊM</button>
     </div>
     <div id="continueSummary" class="saveSummary"></div>
     <div class="titleNote">CHƠI ĐƠN · LƯU TRÊN THIẾT BỊ<br><span>↑ ↓ để chọn · Enter để bắt đầu</span></div>
@@ -162,6 +164,7 @@
 
 <div class="overlay hidden" id="gameOverScreen">
   <h1>BẠN ĐÃ BỊ BẮT</h1>
+  <section class="nightRecap" id="goRecap"></section>
   <p id="goSub" style="color:var(--text-dim);max-width:480px;"></p>
   <button class="bigbtn" id="retryBtn">THỬ LẠI ĐÊM NÀY</button>
   <button class="bigbtn neutral" id="menuFromGameOver">VỀ MENU CHÍNH</button>
@@ -201,6 +204,7 @@
 
 <div class="overlay hidden" id="winScreen">
   <h1 id="winTitle">HOÀN THÀNH ĐÊM</h1>
+  <section class="nightRecap" id="winRecap"></section>
   <p id="winSub" style="color:var(--text-dim);max-width:480px;"></p>
   <button class="bigbtn" id="nextNightBtn">TIẾP TỤC</button>
   <button class="bigbtn neutral" id="menuFromWin">VỀ MENU CHÍNH</button>
@@ -275,7 +279,8 @@
 <script src="src/room_tiles.js"></script>
 <script src="src/room_atmosphere.js"></script>
 <script src="src/class_picker.js"></script>
-<script src="src/script.js?v=5"></script>
+<script src="src/journey.js"></script>
+<script src="src/script.js?v=6"></script>
 <script src="src/kbnav.js"></script>
 <script src="src/tutorial.js?v=2"></script>
 <script src="src/mobile_controls.js"></script>

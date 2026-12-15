@@ -66,43 +66,16 @@ window.DLG = {
 
   /* ======================= CHƯƠNG 1 — MỞ ĐẦU ======================= */
   INTRO_CH1: [
-    nar("(23:00. Cổng trường UIT đã khóa. Loa phát thanh ngoài sân vang lên, khàn khàn như đã chờ giây phút này từ rất lâu.)"),
-    say(LT,"Alo, alo. Thông báo đến toàn thể sinh viên năm cuối: hồ sơ xét tốt nghiệp sẽ bị treo đối với những ai chưa đủ Điểm Rèn Luyện."),
-    say(ME,"Thiếu mười mấy điểm. Mình nhớ rõ từng buổi tình nguyện đã lỡ... và những người đang đứng quanh mình cũng vậy."),
-    say(LT,"Để giải quyết tận gốc, Ban Giám hiệu quyết định biến việc tích điểm thành một cuộc thi. Học phí tăng thì ngân sách cũng tăng, nên đêm nay sẽ thật hoành tráng. Tên chương trình: The TIU."),
-    say(LT,"Năm thí sinh được chọn là năm sinh viên học lâu nhất khóa. Tám năm. Trường gọi các bạn là 'Năm Đại Trụ' — trụ lại lâu đến mức bảo vệ cũng thuộc mặt."),
-    say(LT,"Thí sinh thứ nhất: Việt Nhật, mọi người gọi là Wibu. Tám năm, chưa một lần bấm share bài của đoàn khoa."),
-    nar("(Ở góc hội trường, một cậu trai ôm chặt balo vào ngực, cúi gằm mặt như muốn biến mất.)"),
-    say(LT,"Thí sinh thứ hai: Chang Linh Ngu Lam. Dành cả thanh xuân cho Liên Minh, đến lúc cày điểm rèn luyện thì hết kiên nhẫn."),
-    nar("(Hàng ghế sau, một người đang ngủ gục, điện thoại vẫn sáng màn hình tìm trận.)"),
-    say(LT,"Thí sinh thứ ba: Trọng. GPA cao nhất nhóm, và cũng là người ăn trưa một mình suốt tám năm."),
-    nar("(Một chàng trai sơ mi phẳng phiu ngồi thẳng lưng, cằm hơi hếch lên — nhưng ngón tay cứ gõ lên đầu gối không ngừng.)"),
-    say(LT,"Thí sinh thứ tư: Toby, sinh viên ngoại quốc. Số tiết đã cúp không đếm xuể, và ngần ấy năm chưa có ai để tag chung một bài share."),
-    nar("(Dưới chân cậu ta là một chú chó lông xù, lén trốn bảo vệ vào tận đây.)"),
-    say(D,"Gâu."),
-    say(LT,"Và thí sinh thứ năm... chính là bạn. Tên bạn nằm ngay đầu danh sách những người còn thiếu điểm."),
-    ask(ME,"(Cả hội trường quay lại nhìn mình. Tay mình đang run... hay đang siết chặt?)",[
-      opt("Mình chỉ cần tốt nghiệp. Ai cản đường, mình đánh.",{set:{mind:'cold'}},[
-        say(ME,"Tình nghĩa không giúp mình ra trường. Điểm rèn luyện thì có."),
-        nar("(Mình nói thầm, đủ để chỉ mình nghe thấy. Nhưng có lẽ ai đó đã nghe.)")]),
-      opt("Họ cũng như mình. Nếu có thể, cả nhóm cùng qua...",{set:{mind:'warm'}},[
-        say(ME,"Tám năm cùng một sân trường, vậy mà đây là lần đầu mình thật sự nhìn rõ mặt từng người."),
-        nar("(Có lẽ, ở đây, mình không phải là người duy nhất thấy cô đơn.)")]),
-      opt("(Im lặng. Nuốt nước bọt.)",{set:{mind:'unsure'}},[
-        say(ME,"Mình chưa biết mình sẽ làm gì cả. Chưa biết nữa."),
-        nar("(Và có lẽ đó là lý do mình vẫn còn đứng đây.)")])
+    nar("00:00. Cổng UIT khóa trái. Trên bảng xét tốt nghiệp, tên bạn chớp đỏ."),
+    say(LT,"Năm sinh viên. Một suất loại Giỏi. Mỗi người có {START} ĐRL. Đúng {END}, người đứng cuối sẽ bị loại."),
+    say(TIU,"Sửa sự cố để kiếm điểm. Đấu tay đôi với sinh viên khác, thắng lấy {GAIN}% điểm của họ, thua mất {LOSS}% điểm của mình. Tôi sẽ đi tuần."),
+    ask(ME,"Có tiếng bước chân sau lưng. Ai đó cũng đang tìm lối ra.",[
+      opt("Mình phải giành suất ấy.",{set:{mind:'cold'}}),
+      opt("Tìm người cùng qua đêm nay.",{set:{mind:'warm'}}),
+      opt("Im lặng nghe ngóng.",{set:{mind:'unsure'}})
     ]),
-    say(TIU,"Luật rất ngắn gọn. Mỗi người bước vào với 30 ĐRL."),
-    say(TIU,"Thắng một trận, bạn lấy một phần tư ĐRL của đối thủ. Thua, bạn mất một nửa ĐRL của chính mình."),
-    say(TIU,"Hết mỗi đêm, người có ĐRL thấp nhất bị gạch tên khỏi danh sách tốt nghiệp. Và nhớ tránh mặt The TIU — chúng tôi cũng đang đi tuần."),
-    say(TIU,"Còn lại thì tùy các bạn. Hợp tác, đối đầu, hay cả hai."),
-    say(W,"...Tôi muốn về nhà. Tôi muốn về nhà thật rồi."),
-    say(L,"Đánh nhau hả? Ngươi chờ ta xong ván này đã... à, ta đang AFK."),
-    say(T,"Hừ. Vớ vẩn. Tôi sẽ thắng, rồi gọi về báo ba mẹ — như mọi lần."),
-    say(B,"Mình... mình có thể mang theo con chó không?"),
-    say(D,"Gâu!"),
-    say(TIU,"Cuối cùng, chỉ một cái tên được ghi vào danh sách tốt nghiệp loại Giỏi. Chúc các bạn may mắn."),
-    say(TIU,"Ca đêm bắt đầu. Ngay bây giờ.")
+    say("TOBY","Này, đèn trên bục cứ chớp liên tục. Nếu nó tắt hẳn, cậu giúp mình bật lại nhé?"),
+    nar("Một tiếng sủa vang lên giữa hội trường. Chiếc loa vẫn rè rè dù dây điện đã đứt.")
   ],
 
   INTRO_CH1_NIGHT: {

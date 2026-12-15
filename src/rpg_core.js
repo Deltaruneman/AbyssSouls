@@ -146,7 +146,7 @@
       id: "fighter", name: "Đấu Sĩ", icon: "🛡️",
       base: { hp: 110, atk: 20, def: 60, spd: 20 },
       passive: { id: "ironWill", name: "Ý chí thép", rageOnHit: 35,
-                 desc: "Mỗi lần bị tấn công trúng, tích thêm 35 Nộ." },
+                 desc: "Mỗi lần trúng đòn, +35 Nộ. Trong trận thường, Phòng thủ gỡ 1 tầng Độc, khi gỡ được +9 Công trong 2 lượt (không cộng dồn)." },
       skills: [
         { id: "guard", lvl: 1, name: "Rho Aias", target: "self",
           desc: "Tăng 40 DEF trong 2 turn.",
@@ -164,7 +164,7 @@
           effects: [{ type: "buff", stat: "def", amount: 60, turns: 3 }, { type: "healPct", pct: 0.15 }, { type: "rage", amount: 25 }] }
       ],
       ultimate: { id: "lastStopper", name: "Chốt chặn cuối cùng", target: "aoe",
-        desc: "Mất 25% HP hiện tại, gây sát thương cực lớn lên toàn bộ kẻ địch.",
+        desc: "Mất 25% HP hiện tại, gây sát thương cực lớn lên toàn bộ kẻ địch. Trong trận thường chỉ mất 10% khi địch có vật triệu hồi.",
         effects: [{ type: "selfCostCurHpPct", pct: 0.25 }, { type: "damage", power: 4.5 }] }
     },
 
@@ -193,6 +193,7 @@
     mage: {
       id: "mage", name: "Pháp Sư", icon: "🔮",
       base: { hp: 100, atk: 50, def: 25, spd: 50 },
+      passive: { id: "ward", name: "Màn chắn", desc: "Trong trận thường, giảm 30% sát thương trực tiếp ở lượt đầu." },
       skills: [
         { id: "fireball", lvl: 1, name: "Hỏa cầu thuật", target: "aoe",
           desc: "Gây sát thương, 30% tỉ lệ gây hiệu ứng Cháy (DoT).",
@@ -244,7 +245,7 @@
       base: { hp: 120, atk: 40, def: 40, spd: 30 },
       skills: [
         { id: "summonSword", lvl: 1, name: "Triệu hồi Ma Kiếm", target: "summon",
-          desc: "Tạo Ma Kiếm có HP bằng 60% HP tối đa của chủ, sức đánh bằng 70% ATK của chủ và bắt đầu đánh từ lượt sau.",
+          desc: "Tạo Ma Kiếm có HP bằng 60% HP tối đa của chủ, sức đánh bằng 70% ATK của chủ và bắt đầu đánh từ lượt sau. Trong trận thường, Ma Kiếm gây 65% sát thương đến hết lượt 3.",
           effects: [{ type: "summon", summon: "sword", atkPct: 0.7 }] },
         { id: "summonGuard", lvl: 3, name: "Triệu hồi Hộ Vệ", target: "summon",
           desc: "Tạo Hộ Vệ có HP bằng 85% HP tối đa của chủ và Taunt. Nếu có Ma Kiếm: hợp thể thành Ma Kiếm Sĩ với sức đánh bằng 120% ATK của chủ, có Taunt.",
@@ -495,11 +496,12 @@
   }
 
   /* ============================ ĐRL ============================ */
-  /* Kết quả combat giữa 2 người: người thắng cướp 50% ĐRL người thua (người thua mất đúng số đó),
-     cộng EXP cho người thắng. Trả về tóm tắt để UI hiển thị. */
+  function duelPoints(loser) {
+    const gain = Math.floor(loser.drl * CFG.DRL_STEAL_PCT);
+    return { gain, lost: loser.isPlayer ? Math.floor(loser.drl * CFG.DRL_PLAYER_LOSS_PCT) : gain };
+  }
   function resolveDuel(winner, loser) {
-    const gain = Math.floor(loser.drl * CFG.DRL_STEAL_PCT);                         // người thắng cướp 25%
-    const lost = loser.isPlayer ? Math.floor(loser.drl * CFG.DRL_PLAYER_LOSS_PCT) : gain; // người chơi thua: -50%
+    const { gain, lost } = duelPoints(loser);
     loser.drl -= lost;
     winner.drl += gain;
     const exp = addExp(winner, expForWin(winner, loser));
@@ -618,10 +620,11 @@
     const list = rankAscending();
     if (list.length <= 2) return null;
     const out = list[0];
+    const reason = list[1].drl !== out.drl ? "points" : list[1].exp !== out.exp ? "experience" : "draw";
     out.alive = false; out.inParty = false;
     const dropped = (out.pieces || []).slice();      // mảnh của người bị loại rơi ra, đêm sau lại có thể xuất hiện
     out.pieces = []; syncPieces(out);
-    return { eliminated: out, playerEliminated: out.isPlayer, remaining: aliveFighters().length, droppedPieces: dropped };
+    return { reason, runnerUp:list[1], eliminated: out, playerEliminated: out.isPlayer, remaining: aliveFighters().length, droppedPieces: dropped };
   }
 
   /* ============================ CÂN BẰNG CẤP ĐỘ ĐỐI THỦ ============================ */
@@ -847,7 +850,7 @@
     addRage: addRage, rageOnAttack: rageOnAttack, rageOnSkill: rageOnSkill, canUseUltimate: canUseUltimate,
     heal: heal, healPct: healPct, regen: regen, healAll: healAll,
     expToNext: expToNext, expForWin: expForWin, addExp: addExp,
-    resolveDuel: resolveDuel, setLevel: setLevel, scaleOpponents: scaleOpponents, tiuPenalty: tiuPenalty, makeTiu: makeTiu, TIU_VARIANTS: TIU_VARIANTS, makeMob: makeMob, makeMobGroup: makeMobGroup, MOB_KINDS: MOB_KINDS, EQUIPMENT: EQUIPMENT, EQUIP_SLOTS: EQUIP_SLOTS, equipBonus: equipBonus, canCraftEquip: canCraftEquip, craftEquip: craftEquip, forceLevel: forceLevel, ultAwakened: ultAwakened, ELEMENTS: ELEMENTS, SKILL_ELEMENT: SKILL_ELEMENT, affinityOf: affinityOf, basicElement: basicElement, elementLabel: elementLabel, addTainted: addTainted, aliveFighters: aliveFighters,
+    duelPoints, resolveDuel: resolveDuel, setLevel: setLevel, scaleOpponents: scaleOpponents, tiuPenalty: tiuPenalty, makeTiu: makeTiu, TIU_VARIANTS: TIU_VARIANTS, makeMob: makeMob, makeMobGroup: makeMobGroup, MOB_KINDS: MOB_KINDS, EQUIPMENT: EQUIPMENT, EQUIP_SLOTS: EQUIP_SLOTS, equipBonus: equipBonus, canCraftEquip: canCraftEquip, craftEquip: craftEquip, forceLevel: forceLevel, ultAwakened: ultAwakened, ELEMENTS: ELEMENTS, SKILL_ELEMENT: SKILL_ELEMENT, affinityOf: affinityOf, basicElement: basicElement, elementLabel: elementLabel, addTainted: addTainted, aliveFighters: aliveFighters,
     standing: standing, rankAscending: rankAscending, eliminateLowest: eliminateLowest,
     addLaPeace: addLaPeace, hasPiece: hasPiece, pieceOwner: pieceOwner, unownedPieces: unownedPieces,
     transferPieces: transferPieces, giveToRandomOpponent: giveToRandomOpponent, syncPieces: syncPieces,

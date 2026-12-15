@@ -1,0 +1,28 @@
+/* Night records share the warm ink and rules of the journal. */
+.caseRecord,.recapTitle{color:#edce96;font-weight:700;font-size:14px;line-height:1.55}
+.caseRecord{border-left:3px solid #ceaa6b;padding:10px 14px;background:#d6b6780d;margin:10px 0}
+.caseFile h3{font:700 15px var(--font-disp);letter-spacing:.06em;color:#ead3ae;margin:22px 0 6px}
+.caseRow{display:grid;grid-template-columns:minmax(138px,38%) 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #a18e702f;font-size:13px;line-height:1.55;text-align:left}
+.caseRow b{font-weight:500;color:#a49b90}
+.caseRow span,.nightRecap p{color:#c9c1b4}
+.caseRow.found b{color:#96d6b9}
+.nightRecap:empty{display:none}
+.nightRecap{width:min(560px,90vw);margin:12px auto 0;text-align:center}
+.recapGrid{display:grid;grid-template-columns:1.45fr repeat(3,1fr);border-block:1px solid #b19a6b55;margin:12px 0;padding:16px 0}
+.recapGrid div+div{border-left:1px solid #b19a6b44}
+.recapGrid small,.recapGrid b{display:block}
+.recapGrid small{font-size:12px;color:#c3b799;text-transform:uppercase;letter-spacing:1px}
+.recapGrid b{font:700 22px var(--font-disp);font-variant-numeric:tabular-nums;color:#f7edd9;margin-top:4px}
+.nightRecap p{font-size:14px;line-height:1.55;margin:8px 0}
+#winScreen,#gameOverScreen{overflow-y:auto;justify-content:safe center;padding-block:22px}
+#winScreen>*,#gameOverScreen>*{flex-shrink:0}
+@media(max-width:520px){
+ .caseRow{grid-template-columns:1fr;gap:4px}
+ .recapGrid small{font-size:10px;letter-spacing:0}
+ .recapGrid b{font-size:16px}
+ #winScreen h1,#gameOverScreen h1{font-size:25px;letter-spacing:1px}
+}
+@media(max-height:520px){
+ #winScreen h1,#gameOverScreen h1{font-size:24px;margin:0}
+ .nightRecap,.recapGrid{margin:6px auto;padding:4px 0}
+}

@@ -15,7 +15,7 @@
        const gen = RPGCombat.roundGen(B);                // generator: mỗi lần .next() ra 1 sự kiện để UI diễn hoạt
        // sự kiện {type:'dodgeRequest'} chỉ xuất hiện khi create({dodge:true}) -> UI chạy né đạn rồi gen.next(heSo 0..1)
      }
-     const summary = RPGCombat.settle(B);                // cướp 50% ĐRL, EXP, loot, ghi vào RPG state
+     const summary = RPGCombat.settle(B);                // cướp ĐRL, EXP, loot, ghi vào RPG state
 
    Muốn chạy nhanh không hoạt ảnh:  RPGCombat.runRound(B)  /  RPGCombat.autoBattle(B)
 
@@ -138,7 +138,7 @@
     o = o || {};
     const atk = effAtk(src, o.basic);
     const raw = atk * power;
-    const def = o.ignoreDef ? 0 : eff(dst, "def");
+    const def = o.ignoreDef ? 0 : eff(dst, "def") * (o.pierce ? .85 : 1);
     let d;
     d = Math.max(raw * CC.MIN_DMG_PCT, raw - def * CC.DEF_FACTOR); d *= rand(CC.VARIANCE[0], CC.VARIANCE[1]) * CC.DMG_SCALE;
     const owner = src.isSummon ? src.owner : src;
@@ -313,6 +313,14 @@
     }
     let dmg = calcDamage(src, dst, power, o) * mult;
     const tags = [];
+    if (B.distinct && B.round === 1 && dst.f?.classId === 'mage' && !dst.f.mob) {
+      dmg *= .7;
+      tags.push('Màn chắn −30%');
+    }
+    if (B.distinct && src.kind === 'sword' && B.round <= 3) {
+      dmg *= .65;
+      tags.push('Ma Kiếm đang thức tỉnh');
+    }
     // ----- Hệ thuộc tính (yếu điểm / kháng) & chí mạng theo SPD -----
     const el = ctx.element || null;
     const aff = RPG.affinityOf(dst.f && !dst.isSummon ? dst.f : null);
@@ -356,7 +364,8 @@
         case "sp": gainSp(u, e.amount); emit(B, u.name + " +" + e.amount + " Thể Lực.", "skill"); break;
         case "rage": u.rage = clamp(u.rage + e.amount, 0, RPG.CFG.RAGE_MAX); emit(B, u.name + " +" + e.amount + " Nộ.", "skill"); break;
         case "selfCostCurHpPct": {
-          const c = Math.min(u.hp - 1, Math.round(u.hp * e.pct));
+          const surrounded = B.distinct && enemiesOf(B,u).some(t=>t.isSummon);
+          const c = Math.min(u.hp - 1, Math.round(u.hp * (surrounded ? .1 : e.pct)));
           u.hp -= Math.max(0, c);
           emit(B, u.name + " hy sinh " + Math.max(0, c) + " HP để bộc phát!", "warn");
           break;
@@ -428,10 +437,10 @@
   }
 
   const ATTACK_STYLES = {
-    fighter: { id:'heavy', name:'Trọng kích', cost:20, desc:'1,65 lần sức đánh; ra đòn chậm hơn 20 tốc độ. Đánh thường sau Phòng thủ mạnh thêm 35%.' },
+    fighter: { id:'heavy', name:'Trọng kích', cost:20, desc:'1,65 lần sức đánh, xuyên 15% Thủ của vật triệu hồi; ra đòn chậm hơn 20 tốc độ. Đánh thường sau Phòng thủ mạnh thêm 35%.' },
     assassin: { id:'flurry', name:'Liên kích', cost:20, desc:'Hai nhát, mỗi nhát 70% sức đánh. Đánh thường liên tiếp cùng mục tiêu tăng 12% mỗi lần, tối đa 36%.' },
     mage: { id:'detonate', name:'Kích nổ ấn', cost:15, desc:'Đánh thường đặt tối đa 3 ấn trên một mục tiêu. Kích nổ: 80% + 50% sức đánh mỗi ấn, rồi tiêu hết ấn.' },
-    healer: { id:'siphon', name:'Hấp thu sinh lực', cost:15, desc:'85% sức đánh; nếu gây sát thương thì hồi 8% HP tối đa. Đánh thường để dành thể lực cho hồi phục.' },
+    healer: { id:'siphon', name:'Hấp thu sinh lực', cost:15, desc:'85% sức đánh; hồi gấp đôi sát thương gây ra, tối đa 8% HP. Đánh thường để dành thể lực cho hồi phục.' },
     summoner: { id:'command', name:'Hiệp kích', cost:15, desc:'75% sức đánh; mỗi vật triệu hồi có sức tấn công đang sống đánh thêm một nhát 50% sức đánh của nó.' }
   };
   function attackChoices(B, u) {
@@ -538,6 +547,11 @@
     if (B.distinct && !u.isSummon && a.type !== 'attack') { u.chain = 0; u.chainTarget = null; }
     const wasGuarding = u.guardReady;
     if (B.distinct && !u.isSummon) u.guardReady = a.type === 'defend';
+    if (B.distinct && a.type === 'defend' && u.f?.classId === 'fighter' && u.st.poison) {
+      if (--u.st.poison.stacks <= 0) delete u.st.poison;
+      if (!u.mods.some(m=>m.detox)) u.mods.push({stat:'atk',amount:9,turns:2,fresh:true,detox:true});
+      emit(B, u.name + " gỡ một tầng Độc khi thủ thế, +9 Công trong 2 lượt (không cộng dồn).", "good");
+    }
     if (a.type === "defend") { gainSp(u, RPG.CFG.SP_ON_DEFEND); emit(B, u.name + " thủ thế, chuẩn bị chịu đòn" + (u.isSummon ? "" : " (+" + RPG.CFG.SP_ON_DEFEND + " Thể Lực)") + ".", "def", { type: "defend", src: u.uid }); yield* flush(B); return; }
 
     if (a.type === "attack") {
@@ -557,7 +571,7 @@
       if (style && cls === 'summoner') power = 0.75;
       if (style) emit(B, u.name + ' — ' + style.name + '!', 'skill');
       const before = t.hp;
-      yield* dmgGen(B, u, t, power, { basic: true }, ctx);
+      yield* dmgGen(B, u, t, power, { basic: true, pierce: style && cls==='fighter' && t.isSummon }, ctx);
       if (active) {
         if (cls === 'assassin') {
           if (style && t.alive) yield* dmgGen(B, u, t, 0.7, {basic:true}, ctx);
@@ -569,7 +583,7 @@
           u.runeTarget = t.uid;
           emit(B, 'Ấn trên ' + t.name + ': ' + u.runes + '/3.', 'skill');
         }
-        if (style && cls === 'healer' && t.hp < before) heal(B, u, u.maxHp * 0.08);
+        if (style && cls === 'healer' && t.hp < before) heal(B, u, Math.min(2 * (before - t.hp), u.maxHp * 0.08));
         if (style && cls === 'summoner') {
           for (const summon of B.units.filter(x => x.alive && x.isSummon && x.owner === u && x.atkPct > 0)) {
             if (!t.alive) break;
@@ -614,6 +628,10 @@
     const manaRefund = isUlt && !u.isSummon && u.f && RPG.hasPiece(u.f, "manaTransfer");
     if (isUlt) u.rage = manaRefund ? Math.round(RPG.CFG.RAGE_MAX * RPG.CFG.MANA_TRANSFER_PCT) : 0;
     else { u.cds[def.id] = Math.max(1, def.cd + 1); u.rage = clamp(u.rage + RPG.CFG.RAGE_ON_SKILL, 0, RPG.CFG.RAGE_MAX); u.sp -= skillCost(u, def); }
+    if (!isUlt && u.f.isPlayer && u.f.level >= 3) {
+      if (u.f.training === 'focus') u.rage = Math.min(RPG.CFG.RAGE_MAX, u.rage + 12);
+      if (u.f.training === 'flow') gainSp(u, 8);
+    }
     const scale = B.distinct && a.skipped ? 0.7 : qScale(a.quality);
     emit(B, (isUlt ? "✧ " : "✦ ") + u.name + " dùng \"" + def.name + "\"" + (scale === 0 ? " — THẤT BẠI!" : "") + (isUlt ? " ✧" : ""), isUlt ? "skill" : "skill", { type: "cast", src: u.uid, skill: def.id, element: ctx.element, ultimate: isUlt });
     if (manaRefund) emit(B, "🔷 MANA TRANSFER! " + u.name + " hồi lại " + u.rage + " Nộ.", "good");
@@ -734,10 +752,10 @@
 
   /* ----------------------------- VÒNG ĐẤU ----------------------------- */
   // Pure estimates: choosing an intent never rolls damage or changes combat state.
-  function aiDamage(u,t,power,el,basic=false,ultimate=false){
+  function aiDamage(u,t,power,el,basic=false,ultimate=false,pierce=false){
     if(t.st.immune)return 0;
     const raw=effAtk(u,basic)*power;
-    let damage=Math.max(raw*CC.MIN_DMG_PCT,raw-eff(t,'def')*CC.DEF_FACTOR)*CC.DMG_SCALE*foeMult(el,t);
+    let damage=Math.max(raw*CC.MIN_DMG_PCT,raw-eff(t,'def')*CC.DEF_FACTOR*(pierce ? .85 : 1))*CC.DMG_SCALE*foeMult(el,t);
     const owner=u.isSummon?u.owner:u;
     if(owner.f?.darkDetermination)damage*=RPG.CFG.DARK_DETERMINATION_MULT;
     if(t.st.freeze)damage*=CC.FREEZE_MULT;
@@ -766,7 +784,7 @@
       if(!style)continue;
       let amount=0,bonus=0;
       if(cls==='fighter'){
-        amount=aiDamage(u,t,1.65,el,true);
+        amount=aiDamage(u,t,1.65,el,true,false,t.isSummon);
         if(eff(u,'spd')-20<eff(t,'spd')&&eff(u,'spd')>=eff(t,'spd'))bonus-=threat*.2;
       }
       if(cls==='assassin')amount=2*aiDamage(u,t,.7,el,true);
@@ -777,7 +795,7 @@
       }
       if(cls==='healer'){
         amount=aiDamage(u,t,.85,el,true);
-        if(amount>0)bonus+=Math.min(u.maxHp-u.hp,u.maxHp*.08)*(hp<.4?2:1);
+        if(amount>0)bonus+=Math.min(2*amount,u.maxHp-u.hp,u.maxHp*.08)*(hp<.4?2:1);
       }
       if(cls==='summoner'){
         amount=aiDamage(u,t,.75,el,true);
@@ -850,7 +868,8 @@
     const ultimateThreat=en.some(t=>!t.isSummon&&t.rage>=RPG.CFG.RAGE_MAX&&legalTargets(B,t,false).includes(u));
     const exhausted=u.sp<20&&RPG.getSkills(u.f).some(s=>s.unlocked&&!(u.cds[s.id]>0)&&!canPay(u,s));
     const recovery=exhausted?Math.min(RPG.CFG.SP_ON_DEFEND,RPG.CFG.SP_MAX-u.sp)*.8+atk*.8:0;
-    add({type:'defend'},recovery+(ultimateThreat&&L>=1?threat*.85:exhausted?threat*.25:0));
+    const detox = u.f.classId==='fighter' && u.st.poison ? u.st.poison.dmg * Math.min(3,u.st.poison.turns) : 0;
+    add({type:'defend'},recovery+detox+(ultimateThreat&&!u.guardReady&&L>=1?threat*.85:exhausted?threat*.25:0));
     // Later nights reduce variation; all candidates obey the same resource rules.
     for(const c of candidates)c.score*=1+(rng()-.5)*Math.max(.03,.16-L*.02);
     candidates.sort((a,b)=>b.score-a.score);
@@ -1037,8 +1056,7 @@
   }
 
   /* ----------------------------- QUYẾT TOÁN ----------------------------- */
-  /* Thắng: người chơi cướp 50% ĐRL mỗi đối thủ + EXP + 1 vật phẩm. Đồng đội nhận EXP bằng người chơi.
-     Thua: mỗi đối thủ cướp 50% ĐRL của người chơi (và nhận EXP). Gọi đúng 1 lần/trận. */
+  // Điểm mỗi đối thủ được tính bằng RPG.resolveDuel.
   function settle(B) {
     if (!B.over || B.settled) return null;
     B.settled = true;

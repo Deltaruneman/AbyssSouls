@@ -23,6 +23,12 @@
       [f.items,f.components].every(b=>Object.values(b).every(n=>Number.isInteger(n)&&n>=0)))) return false;
     if(!r.fighters.PLAYER.isPlayer) return false;
     const RPG=global.RPG;
+    if(s.opening!==undefined && typeof s.opening!=='boolean')return false;
+    if(s.report!==undefined && (!object(s.report)||!['start','wins','events','shared'].every(k=>Number.isSafeInteger(s.report[k])&&s.report[k]>=0)))return false;
+    if(s.request!==undefined && (!object(s.request)||!RPG.NPC_ROSTER.some(n=>n.id===s.request.id)||!Number.isFinite(s.request.at)||
+       ![undefined,'returned','kept'].includes(s.request.answer)))return false;
+    if(r.fighters.PLAYER.training!==undefined && !['focus','flow'].includes(r.fighters.PLAYER.training))return false;
+    if(r.fighters.PLAYER.curfew!==undefined && typeof r.fighters.PLAYER.curfew!=='boolean')return false;
     for(const f of Object.values(r.fighters)){
       if(!Number.isFinite(f.maxHp)||f.maxHp<=0||f.hp<0||f.hp>f.maxHp) return false;
       if(!Object.keys(f.items).every(k=>Object.hasOwn(RPG.ITEMS,k)||Object.hasOwn(RPG.RELICS,k)))return false;

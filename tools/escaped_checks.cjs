@@ -7,6 +7,8 @@ module.exports=async function({evaluate,key,click,waitFor,screenshot,send,sleep,
     if(capture) await evaluate('window.secretCreate=RPGCombat.create;RPGCombat.create=function(o){window.secretBattle=secretCreate(o);return secretBattle;}');
     await click('#continueBtn');
   }
+  // Isolate the forced outcome from the speed setting toggled by campaign_checks.
+  await evaluate(`localStorage.setItem('tiu_preferences',JSON.stringify({...JSON.parse(localStorage.getItem('tiu_preferences')||'{}'),battleFast:false,battleAuto:false}))`);
   const ready=structuredClone(base);
   Object.assign(ready.state,{chapter:1,night:2,playerRoom:'E',tdRoom:null,gameMinutes:30,introPending:false,tiuOn:false,guardians:{},activeEvents:{},guardianPending:null,exhaustPending:false,partyLeavePending:null});
   Object.assign(ready.rpg.fighters.PLAYER,{darkDetermination:true,darkCoreClaimed:true,firstNightWins:['WIBU','LINH','TRONG','TOBY']});

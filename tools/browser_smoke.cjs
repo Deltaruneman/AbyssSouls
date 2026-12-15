@@ -31,8 +31,11 @@ async function run(){
     fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return;}const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.json':'application/json','.mp3':'audio/mpeg'}[path.extname(file)]||'application/octet-stream';res.writeHead(200,{'Content-Type':mime});res.end(data);});
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
-  const url=`http://127.0.0.1:${server.address().port}`;
-  const executable=process.env.BROWSER_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+  const url=process.argv.includes('--file') ? require('node:url').pathToFileURL(path.join(root,'index.html')).href : `http://127.0.0.1:${server.address().port}`;
+  const executable=process.env.BROWSER_PATH || (process.argv.includes('--coccoc')
+    ? 'C:/Program Files/CocCoc/Browser/Application/browser.exe'
+    : 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe');
+  console.log('Browser:',executable);
   browser=spawn(executable,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--remote-allow-origins=*',`--user-data-dir=${path.join(output,'profile')}`,'about:blank'],{windowsHide:true,stdio:'ignore'});
   browser.on('error',e=>{console.error(e);process.exitCode=1;});
   const portfile=path.join(output,'profile','DevToolsActivePort');
@@ -52,7 +55,7 @@ async function run(){
     assert.equal(errors.length,0,errors.join('\n'));console.log('Mobile screenshots: '+output);return;
   }
   await require('./fx_browser_checks.cjs')({evaluate,sleep,send});
-  await evaluate(`localStorage.setItem('tiu_tut_done',JSON.stringify({basic:true,battle:true,growth:true,events:true,social:true,gear:true}));`);
+  if(!process.argv.includes('--journey-only'))await evaluate(`localStorage.setItem('tiu_tut_done',JSON.stringify({basic:true,battle:true,growth:true,events:true,social:true,gear:true}));`);
   assert(await evaluate(`!document.querySelector('#titleScreen').classList.contains('hidden')`));
   assert(await evaluate(`document.querySelectorAll('#accessGate,#arenaBtn').length===0`));
   await screenshot('01-title');
@@ -76,6 +79,10 @@ async function run(){
   assert(await evaluate(`!document.querySelector('#talentBtn,#talentBadge,[data-mobile-action="talent"]')`));
   await key('t','KeyT');assert(await evaluate(`TiuGame.canExplore()`),'Removed T shortcut still opens a menu');
   await screenshot('02-exploration');
+  if(process.argv.includes('--journey-only')){
+    await require('./journey_browser_checks.cjs')({evaluate,waitFor,key,click,send,screenshot,finishDialogue});
+    assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
+  }
   if(process.argv.includes('--layout-only')){
     await require('./room_tiles_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
     await require('./map_layout_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep,key});

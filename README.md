@@ -6,7 +6,7 @@ THE TIU là game **chơi đơn**, sinh tồn pha nhập vai và chiến đấu t
 
 Game là ứng dụng web tĩnh, không cần cài gói hay chạy bước build để chơi.
 
-1. Mở `index.html` trong trình duyệt hiện đại.
+1. Mở `index.html` trong trình duyệt hiện đại. Trên Windows, nhấp chuột phải vào tệp, chọn **Mở bằng → Cốc Cốc**. Dùng cùng trình duyệt và cách mở để tiếp tục bản lưu. Nếu đổi trình duyệt hoặc chuyển sang máy chủ, hãy xuất rồi nhập bản lưu.
 2. Nếu trình duyệt hạn chế tải tài nguyên khi mở trực tiếp, chạy máy chủ web tĩnh tại thư mục dự án:
 
    ```powershell
@@ -54,14 +54,21 @@ Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, t
 
 ### Chapter 1 — Ba đêm loại trừ
 
-- Mỗi đêm kéo dài từ 00:00 đến 07:30 theo giờ trong game. Mặc định **Nhịp khám phá chậm** cho mỗi phút game tương ứng 1,5 giây thực; tắt tùy chọn này để dùng nhịp gốc 1 giây. Chi phí di chuyển và chiến đấu không đổi.
+- Hành trình thường bắt đầu tại Tòa A. Nếu bạn vẫn ở đây lúc 00:12, Toby sẽ sửa đèn hội trường trong 45 phút game. Đến gần và nhấn **E** để cùng sửa, tranh điểm hoặc đi khám phá tiếp. Cùng sửa thành công cho mỗi người 3 ĐRL. Nhấn **H** để mở hướng dẫn khi cần.
+- Đêm 2 và 3 có thể xuất hiện tin nhắn về phiếu trực trong **Q / Nhật ký**. Trả phiếu giúp người gửi nhận 3 ĐRL và tăng 1 Tin tưởng. Giữ phiếu cho bạn 3 ĐRL và giảm 1 Tin tưởng.
+- Khi đạt cấp 3, mở **Q → Luyện kỹ năng** để chọn một lần cho hành trình. Kỹ năng thường tích thêm 12 Nộ với Tập trung hoặc hoàn 8 thể lực chiến đấu với Điều hòa.
+- Mỗi đêm thường kéo dài từ 00:00 đến 07:30 theo giờ trong game. Mặc định **Nhịp khám phá chậm** cho mỗi phút game tương ứng 1,5 giây thực; tắt tùy chọn này để dùng nhịp gốc 1 giây. Chi phí di chuyển và chiến đấu không đổi.
 - Khám phá các tòa nhà, nói chuyện hoặc thách đấu NPC, nhặt linh kiện và xử lý sự cố để kiếm tài nguyên và ĐRL.
 - Cuối đêm, sinh viên còn sống có ĐRL thấp nhất bị loại. Nếu bằng ĐRL, người có EXP thấp hơn bị loại; bằng cả hai sẽ bốc thăm trong nhóm cuối. HUD và nhật ký hiển thị đồng hạng và cảnh báo nguy cơ bị loại. Nếu người chơi bị loại, có thể thử lại đêm đó từ checkpoint.
 - Theo dõi **Mục tiêu đêm**, bản đồ và nhật ký để biết thứ hạng, sự cố, mini-boss và vị trí The TIU nhìn thấy gần nhất.
 
 ### Chapter 2 — Chuẩn bị và đại chiến
 
-Sau ba đêm đầu, Chapter 2 có một đêm chuẩn bị và một trận cuối. Hãy tận dụng phần chuẩn bị để hoàn thiện trang bị, vật phẩm, La Peace và các mối quan hệ trước đại chiến.
+Sau ba đêm đầu, Chapter 2 có một đêm chuẩn bị và một trận cuối. Hãy tận dụng phần chuẩn bị để hoàn thiện trang bị, vật phẩm, La Peace và các mối quan hệ trước đại chiến. Mở **Q → Sẵn sàng vào chung kết** để xem phần chuẩn bị còn thiếu và xác nhận vào trận sớm. Đối thủ nhận các mảnh La Peace còn lại trên bản đồ.
+
+### Hồ sơ ca đêm
+
+Menu chính lưu kỷ lục, thành tựu, hồ sơ sinh viên, ký ức và các kết thúc đã mở riêng trên trình duyệt. Sau một lần thắng, **Giới nghiêm** cho phép bắt đầu từ cấp 1 với đối thủ mạnh hơn một bậc AI và ba đêm loại trừ kết thúc lúc 06:00. Xác nhận Class sẽ thay thế hành trình đang lưu.
 
 ## Cơ chế chính
 
@@ -94,14 +101,14 @@ Thanh thời gian chuyển đỏ khi còn 5 giây. Ở các thử thách ngoài 
 
 Hướng dẫn tự động chỉ hiện một lần cho mỗi chủ đề trên trình duyệt này. Đóng bằng Esc cũng được ghi nhớ qua lần tải lại và hành trình mới. Dùng **H / Hướng dẫn** để chủ động xem lại, hoặc **Đặt lại tất cả** để bật lại các bài tự động.
 
-The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss có tay sai canh một số phòng; thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
+The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, ngoài sự cố mở đầu thì các sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss có tay sai canh một số phòng; thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
 
 ### NPC và đồng đội
 
 - **Wibu thận trọng** ưu tiên La Peace, đồ nhặt và tránh nguy hiểm. **Lính bảo vệ** dùng Bim bim đang sở hữu để giúp người bị thương. **Trọng hiếu chiến** tìm đối thủ mạnh khi đủ HP. **Toby cơ hội** săn đối thủ yếu và có thể lần theo người chơi yếu máu chưa đủ Tin tưởng. NPC bị thương nặng hoặc gặp The TIU sẽ rút lui. Hợp tác và đánh lén để lại ký ức, ảnh hưởng quyết định sau đó. Xem quy tắc cụ thể trong [P2 hành vi NPC và săn đuổi](docs/p2-behavior.md).
 - NPC có thể di chuyển giữa các phòng. Chọn phản hồi tích cực để tăng Tin tưởng. Nhiệm vụ riêng tự mở ở **1 điểm**, còn mời vào đội cần **2 điểm**.
 - Người chơi và toàn bộ NPC bắt đầu **Lv1, EXP0** ở hành trình mới. NPC giữ cấp đã kiếm; không tăng cấp theo đêm hoặc bị đặt lại cấp ngẫu nhiên trước trận. Thắng đối thủ mạnh nhận nhiều EXP hơn, thắng đối thủ yếu nhận ít hơn. Sự cố cho tổng 12 EXP và 6/8/10 ĐRL theo đêm.
-- NPC tự tìm đường tới sự cố, làm việc trong 15 phút game và nhận thưởng. Wibu và Lính cùng chia công việc và tổng phần thưởng. Khi có Trọng hoặc Toby tranh sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
+- NPC tự tìm đường tới sự cố, làm việc trong 15 phút game (riêng Toby sửa đèn mở đầu trong 45 phút) và nhận thưởng. Wibu và Lính cùng chia công việc và tổng phần thưởng. Khi có Trọng hoặc Toby tranh sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
 - NPC có thể tự đánh nhau khi gặp nhau, kể cả đã từng bị bạn khiêu chiến. Trận diễn ra một lượt mỗi 4 phút game bằng combat engine thật; bản đồ hiện cả hai icon và dấu **⚔ ĐANG GIAO CHIẾN**. Đến gần để **Úp sọt cả hai**; họ giữ HP, TL chiến đấu, Nộ, hồi chiêu, trạng thái và triệu hồi đang có, rồi cùng đối đầu người chơi.
 - Khiêu chiến thường chỉ một lần/NPC/đêm; **thắng khiêu chiến giảm 1 Tin tưởng**, thấp nhất 0. Đây là hành động khác với đánh lén NPC đang sửa sự cố. NPC vừa thua nghỉ 65 phút game trước khi tự tìm hoạt động mới; người thắng nghỉ 35 phút (vẫn được tiếp tục sự cố vừa giành). Giao chiến tự động cùng một cặp giới hạn hai lần/đêm để hạn chế tăng trưởng quá nhanh.
 - **Q / Nhật ký** hiển thị cấp, EXP, HP, ĐRL, hoạt động, số trận thắng/thua và số sự cố của từng NPC. Đồ, trang bị, sức mạnh La Peace và lịch sử hoạt động cũng nằm trong dữ liệu NPC đã lưu.
@@ -178,6 +185,8 @@ Cần Node.js 22 trở lên (không phải cài gói npm):
 ```powershell
 node --test tools/*.test.cjs
 node tools/browser_smoke.cjs
+node tools/browser_smoke.cjs --coccoc
+node tools/browser_smoke.cjs --coccoc --file --journey-only
 node tools/browser_smoke.cjs --mobile-only
 node tools/browser_smoke.cjs --atmosphere-only
 node tools/browser_smoke.cjs --class-picker-only
@@ -194,11 +203,11 @@ Bộ kiểm tra lõi bao gồm lưu/tải, bản dự phòng, dữ liệu hỏng
 
 Mọi trận thường (kể cả phục kích, quái, mini-boss và The TIU tuần tra) dùng đòn đánh riêng theo Class. Secret boss và toàn bộ đêm cuối giữ luật chiến đấu cũ.
 
-- Đấu sĩ: đánh thường sau Phòng thủ mạnh thêm 35%; Trọng kích tốn 20 TL, sức đánh 165%, chậm 20 tốc độ.
+- Đấu Sĩ gỡ một tầng Độc khi Phòng thủ. Gỡ thành công tăng 9 Công trong hai lượt, không cộng dồn. Đánh thường sau Phòng thủ mạnh thêm 35%. Trọng kích tốn 20 TL, sức đánh 165%, chậm 20 tốc độ và xuyên 15% Thủ của vật triệu hồi. Khi địch có vật triệu hồi, Ultimate chỉ tốn 10% HP hiện tại.
 - Sát thủ: đánh thường liên tiếp cùng mục tiêu tăng 12% mỗi lần (tối đa 36%); Liên kích tốn 20 TL cho hai nhát 70%.
-- Pháp sư: đánh thường tích tối đa 3 ấn trên một mục tiêu; Kích nổ tốn 15 TL, sức đánh 80% + 50% mỗi ấn và tiêu hết ấn.
-- Hộ tế: Hấp thu tốn 15 TL, sức đánh 85%, hồi 8% HP tối đa nếu gây sát thương.
-- Triệu hồi: Hiệp kích tốn 15 TL, sức đánh 75%, mỗi vật triệu hồi có sức tấn công đang sống đánh thêm một nhát 50%.
+- Pháp Sư giảm 30% sát thương trực tiếp nhận ở lượt đầu. Đánh thường tích tối đa 3 ấn trên một mục tiêu; Kích nổ tốn 15 TL, sức đánh 80% + 50% mỗi ấn và tiêu hết ấn.
+- Dược Sư dùng Hấp thu tốn 15 TL, sức đánh 85%, hồi gấp đôi sát thương gây ra, tối đa 8% HP.
+- Ma Kiếm của Triệu Hồi Sư gây 65% sát thương đến hết lượt 3. Hiệp kích tốn 15 TL, sức đánh 75%, mỗi vật triệu hồi có sức tấn công đang sống đánh thêm một nhát 50%.
 
 Ultimate có nhịp QTE riêng theo Class. Trong trận thường, đúng hướng ngoài vùng sáng được nửa điểm; bỏ QTE bằng Q hoặc nút bấm luôn cho 70% hiệu lực. Đòn giả trong QTE phòng thủ trận thường cảnh báo trước 250 ms và cấp lại cửa sổ phản ứng sau khi đổi hướng.
 
@@ -217,6 +226,8 @@ NPC có nhiệm vụ đang mở và còn ít nhất 1 điểm Tin tưởng sẽ 
 Thắng một trận **khiêu chiến thường** giảm đúng 1 Tin tưởng với đối thủ, thấp nhất 0. Cam kết trong trận khiêu chiến không thưởng Tin tưởng, nên không bù lại khoản giảm này. Thua trận không áp dụng khoản giảm Tin tưởng này.
 
 Ngoài các trận khiêu chiến và đánh lén, hội thoại cam kết vẫn có thử thách một lần: thắng và giữ đúng lời nhận +1; thắng còn tối đa 35% HP, không bỏ QTE sau lời hứa có thể thêm +1. Phá lời có thể mất 1 điểm. Đánh lén NPC đang sửa sự cố không có lựa chọn cam kết đấu công bằng. Điểm và dữ liệu Tin tưởng của NPC cũ được giữ khi tải lại.
+
+[Kết quả 64.000 trận mô phỏng sau cập nhật](docs/journey-balance.md) có so sánh các cặp AUTO cấp 1 trước và sau điều chỉnh.
 
 Công cụ combat_balance đo tỷ lệ thắng theo Class, cấp và cặp đấu, gồm AI NPC và AUTO của người chơi. Các trận dùng cùng điều kiện khởi đầu và nguồn ngẫu nhiên có thể lặp lại. Dùng --seed 918273 để kiểm tra bằng một bộ số ngẫu nhiên khác. Thêm --json để lấy kết quả chi tiết và số trận thua ngay lượt đầu. Đây là phép đo hành vi AI, cần kết hợp chơi thử thủ công trước khi điều chỉnh chỉ số.
 
