@@ -26,6 +26,8 @@ test('NPCs walk around furniture to every real room door before changing room',(
       }
     }
     assert.equal(a.room,to,room+' NPC never reached '+to);assert.equal(s.npcRoom.WIBU,to);assert.equal(changed,1);
+    assert.equal(a.moving,false,'Arrival must not keep the old room gait');
+    assert.equal(a.gx,undefined);assert.equal(a.gy,undefined);
     const entry=maps[to].exits.find(e=>e.to===room);assert(entry,'Missing reverse door');
     assert.equal(a.x,entry.x+.5);assert.equal(a.y,entry.y+.5);assert(Number.isFinite(before.x));
   }

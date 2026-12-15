@@ -1,0 +1,72 @@
+{
+  "generator": "built-in image_gen",
+  "style": "32-bit era pixel art",
+  "palette": [
+    "#12121e",
+    "#222333",
+    "#343447",
+    "#4c4a62",
+    "#65677f",
+    "#8a8da2",
+    "#b1b5c7",
+    "#d5d9de",
+    "#fff5da",
+    "#e7d4b2",
+    "#c4ab89",
+    "#9b7e6e",
+    "#684f51",
+    "#403139",
+    "#3d1d32",
+    "#60283d",
+    "#8c3c52",
+    "#b55b68",
+    "#e68185",
+    "#d6b168",
+    "#a47e40",
+    "#735436",
+    "#2d3f40",
+    "#40584b",
+    "#60715b",
+    "#8f9a6a",
+    "#243452",
+    "#354d73",
+    "#566a95",
+    "#557b8b",
+    "#80b5c6",
+    "#b9e9ed"
+  ],
+  "assets": [
+    {
+      "id": "pin",
+      "path": "assets/images/components/pin.png",
+      "width": 32,
+      "height": 32,
+      "generationFile": "exec-89b048f9-1989-4d7e-9311-2d029509cf1e.png",
+      "prompt": "Use case: stylized-concept. Asset type: tiny inventory and ground pickup sprite for a dark Vietnamese university RPG. Subject: one old pair of AA batteries held together by a small piece of burgundy tape, brass contacts, worn navy and gold casing. ONE isolated recognizable crafting material. True low-resolution PIXEL ART, 32-bit era RPG style, logical 32 by 32 pixel design enlarged with nearest-neighbor. Visible hard square pixel clusters, dark pixel outlines, simple 3-tone stepped shading, a limited muted navy/slate/cream/burgundy/copper palette matching dark fantasy RPG sprites. Slight top-down view, centered, full object visible, generous clear margin. The silhouette must remain readable at 32 pixels. No words, no numbers, no border, no UI, no scenery, no ground, no glow cloud, no painting, no photorealism, no smooth gradients, no anti-aliasing. Genuine transparent background."
+    },
+    {
+      "id": "wire",
+      "path": "assets/images/components/wire.png",
+      "width": 32,
+      "height": 32,
+      "generationFile": "exec-ebc26f23-ccfe-413b-af10-cf17391bbe81.png",
+      "prompt": "Use case: stylized-concept. Asset type: tiny inventory and ground pickup sprite for a dark Vietnamese university RPG. Subject: one coiled electric cable with two clearly exposed copper wire ends, muted teal rubber insulation. ONE isolated recognizable crafting material. True low-resolution PIXEL ART, 32-bit era RPG style, logical 32 by 32 pixel design enlarged with nearest-neighbor. Visible hard square pixel clusters, dark pixel outlines, simple 3-tone stepped shading, a limited muted navy/slate/cream/burgundy/copper palette matching dark fantasy RPG sprites. Slight top-down view, centered, full object visible, generous clear margin. The silhouette must remain readable at 32 pixels. No words, no numbers, no border, no UI, no scenery, no ground, no glow cloud, no painting, no photorealism, no smooth gradients, no anti-aliasing. Genuine transparent background."
+    },
+    {
+      "id": "tape",
+      "path": "assets/images/components/tape.png",
+      "width": 32,
+      "height": 32,
+      "generationFile": "exec-ea1fe994-8a31-43df-968f-6d697bdd16dc.png",
+      "prompt": "Use case: stylized-concept. Asset type: tiny inventory and ground pickup sprite for a dark Vietnamese university RPG. Subject: one roll of dusty gray duct tape with a loose end curling outward, hollow cardboard core, burgundy label with no lettering. ONE isolated recognizable crafting material. True low-resolution PIXEL ART, 32-bit era RPG style, logical 32 by 32 pixel design enlarged with nearest-neighbor. Visible hard square pixel clusters, dark pixel outlines, simple 3-tone stepped shading, a limited muted navy/slate/cream/burgundy/copper palette matching dark fantasy RPG sprites. Slight top-down view, centered, full object visible, generous clear margin. The silhouette must remain readable at 32 pixels. No words, no numbers, no border, no UI, no scenery, no ground, no glow cloud, no painting, no photorealism, no smooth gradients, no anti-aliasing. Genuine transparent background."
+    },
+    {
+      "id": "pipe",
+      "path": "assets/images/components/pipe.png",
+      "width": 32,
+      "height": 32,
+      "generationFile": "exec-32fa9a6a-79fd-4cfe-abb4-ef5da6d6bbd6.png",
+      "prompt": "Use case: stylized-concept. Asset type: tiny inventory and ground pickup sprite for a dark Vietnamese university RPG. Subject: one short steel pipe with one elbow joint, blue-gray steel, bright cut end and small rust spots. ONE isolated recognizable crafting material. True low-resolution PIXEL ART, 32-bit era RPG style, logical 32 by 32 pixel design enlarged with nearest-neighbor. Visible hard square pixel clusters, dark pixel outlines, simple 3-tone stepped shading, a limited muted navy/slate/cream/burgundy/copper palette matching dark fantasy RPG sprites. Slight top-down view, centered, full object visible, generous clear margin. The silhouette must remain readable at 32 pixels. No words, no numbers, no border, no UI, no scenery, no ground, no glow cloud, no painting, no photorealism, no smooth gradients, no anti-aliasing. Genuine transparent background."
+    }
+  ]
+}

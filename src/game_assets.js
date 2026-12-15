@@ -1,11 +1,13 @@
-/* Original 16x16 pixel icons. Text labels remain outside the artwork. */
+/* Original pixel icons. Text labels remain outside the artwork. */
 (function(root){
   'use strict';
   const ids={
     class:['fighter','assassin','mage','healer','summoner'],
+    component:['pin','wire','tape','pipe'],
     item:['bimbim','water','camera','flash','grenade','trap','antidote','tainted_bimbim','tainted_core','tainted_shroud','armor']
   };
   function path(kind,id){
+    if(kind==='component'&&ids.component.includes(id))return 'assets/images/components/'+id+'.png';
     return Object.hasOwn(ids,kind)&&ids[kind].includes(id)?'assets/images/pixel/'+(kind==='class'?'classes':'items')+'/'+id+'.png':null;
   }
   const escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

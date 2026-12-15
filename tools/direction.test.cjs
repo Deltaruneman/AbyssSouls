@@ -51,12 +51,13 @@ test('portrait renderer rotates both feet along travel while keeping the face im
  const c={window:{RoomAtmosphere:art},reducedMotion:()=>false,iconImg:()=>({naturalWidth:32,naturalHeight:32}),Math};
  vm.createContext(c);vm.runInContext(source.slice(source.indexOf('function tdPortrait('),source.indexOf('function tdDrawTiu(')),c);
  for(const facing of [{x:0,y:1},{x:1,y:0},{x:0,y:-1},{x:-1,y:0},{x:1,y:-1}]){
-  let angle=0;const stack=[],feet=[],images=[];
-  const ctx={save(){stack.push(angle);},restore(){angle=stack.pop();},translate(){},rotate(a){angle+=a;},beginPath(){},ellipse(){},fill(){},arc(){},stroke(){},clip(){},
+  let angle=0;const stack=[],feet=[],images=[],shadows=[];
+  const ctx={save(){stack.push(angle);},restore(){angle=stack.pop();},translate(){},rotate(a){angle+=a;},beginPath(){},ellipse(){shadows.push(angle);},fill(){},arc(){},stroke(){},clip(){},
    fillRect(){feet.push(angle);},drawImage(){images.push(angle);}};
   c.tdPortrait(ctx,{},0,0,40,false,{time:.1,moving:true,facing});
   const want=art.pose(.1,true,false,false,0,facing).heading;
   assert.equal(feet.length,2);assert(feet.every(a=>Math.abs(a-want)<1e-8));assert.deepEqual(images,[0]);
+  assert.deepEqual(shadows,[0],'The floor shadow must not rotate above or beside the portrait');
  }
 });
 test('player facing uses actual diagonal and wall-slide displacement and never animates against a blocked wall',()=>{

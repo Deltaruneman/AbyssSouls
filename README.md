@@ -55,6 +55,7 @@ Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, t
 ### Chapter 1 — Ba đêm loại trừ
 
 - Mở đầu lúc 23:00 giới thiệu Năm Đại Trụ và nguồn gốc sức mạnh của họ. Nhấn **Ctrl** để tua đến lựa chọn tiếp theo. Bạn có thể đọc lại lời thoại trong **Nhật ký (Q)**.
+- Mỗi đêm Chapter 1 có 6 điểm đồ nhặt, tăng từ 4. Đêm trăng máu thêm 2 điểm, tối đa theo số khu vực. Đêm chuẩn bị vẫn có tối đa 8 điểm. Nguyên liệu và đồ tiêu hao hiện đúng sprite pixel cùng tên dưới đất trước khi nhặt.
 - Hành trình thường bắt đầu tại Tòa A. Bạn tự chọn đi một mình, trò chuyện với NPC hoặc mời người đủ Tin tưởng vào đội. Khi gặp NPC đang sửa sự cố, bạn có thể chọn cùng sửa và chia thưởng. Nhấn **H** để mở hướng dẫn khi cần.
 - Đêm 2 và 3 có thể xuất hiện tin nhắn về phiếu trực trong **Q / Nhật ký**. Trả phiếu giúp người gửi nhận 3 ĐRL và tăng 1 Tin tưởng. Giữ phiếu cho bạn 3 ĐRL và giảm 1 Tin tưởng.
 - Khi đạt cấp 3, mở **Q → Luyện kỹ năng** để chọn một lần cho hành trình. Kỹ năng thường tích thêm 12 Nộ với Tập trung hoặc hoàn 8 thể lực chiến đấu với Điều hòa.

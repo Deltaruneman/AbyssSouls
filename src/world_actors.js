@@ -187,7 +187,7 @@
         if(Math.hypot(a.x-target.x,a.y-target.y)<.02){
           if(a.to){
             const from=a.room,to=a.to,entry=spawn(to,id,from);
-            Object.assign(a,entry);cache.delete(a);
+            Object.assign(a,entry,{moving:false});delete a.gx;delete a.gy;cache.delete(a);
             if(tiu){s.monsterRoom=to;s.lastSeenRoom=from;s.lastSeenAt=s.gameMinutes;if(to===s.tiuLureRoom)delete s.tiuLureRoom;}
             else s.npcRoom[id]=to;
             onRoomChange(id,from,to);

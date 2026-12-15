@@ -64,6 +64,7 @@ function iconImg(src){
 }
 Object.keys(NPC_META).forEach(k=>iconImg(NPC_META[k].icon));   // tải trước
 ['fog','friend',...Object.keys(RPG.MOB_KINDS)].forEach(id=>iconImg(QuestAssets.image(id)));
+Object.keys(RPG.COMPONENTS).forEach(id=>iconImg(GameAssets.path('component',id)));
 /* Chèn ảnh icon đè lên glyph; thiếu file thì ảnh tự gỡ, glyph vẫn hiện */
 function iconTag(meta, cls){
   return meta && meta.icon ? '<img class="'+(cls||'npcImg')+'" src="'+meta.icon+'" alt="" draggable="false" onerror="this.remove()">' : '';
@@ -254,7 +255,7 @@ function freshState(night, chapter, opts){
   // Thu gom tài nguyên: Chapter 2 đêm 1 ("chuẩn bị đại chiến") rải nhiều hơn
   const ng = curNg();
   const mod = pickNightMod(chapter, night, ng);
-  const scavN = (chapter===2 ? 8 : 4) + (mod==='bloodmoon' ? 2 : 0);
+  const scavN = (chapter===2 ? 8 : 6) + (mod==='bloodmoon' ? 2 : 0);
   const scavengeRooms = pickDistinctRooms(nonSafe, Math.min(scavN, nonSafe.length));
   const scavenge = {};
   const compIds = Object.keys(RPG.COMPONENTS);
@@ -1580,7 +1581,7 @@ function escapedBagHtml(me){
 function bagComponentsHtml(me){
   return '<div class="bagResources">'+Object.keys(RPG.COMPONENTS).map(k=>{
     const c = RPG.COMPONENTS[k], qty = me.components[k]||0;
-    return `<div class="bagResource ${qty?'':'is-empty'}"><span aria-hidden="true">${c.icon}</span><span>${c.name}</span><b>${qty}</b></div>`;
+    return `<div class="bagResource ${qty?'':'is-empty'}">${gameIcon('component',k,c.icon)}<span>${c.name}</span><b>${qty}</b></div>`;
   }).join('')+'</div>';
 }
 function openBagModal(){
@@ -4759,9 +4760,11 @@ function tdInteractables(m){
     const pos=[(actors[0].x+actors[1].x)/2-.5,(actors[0].y+actors[1].y)/2-.5];
     list.push({kind:'npcBattle',pos,fight,label:'⚔ Hai NPC đang giao chiến · Úp sọt cả hai',act:()=>openNpcBattle(fight.id)});
   });
-  (TD.npcMetas||[]).forEach((meta,i)=>{
+  (TD.npcMetas||[]).forEach(meta=>{
     const a=S.worldActors && S.worldActors[meta.id];
-    const pos=a && a.room===room ? [a.x-.5,a.y-.5] : tdNpcSpot(m,i);
+    // A room transition can invalidate the UI snapshot during this frame.
+    if(!a || a.room!==room || S.npcRoom[meta.id]!==room)return;
+    const pos=[a.x-.5,a.y-.5];
     const fight=NPC_WORLD.fightFor(S,meta.id),task=NPC_WORLD.ensure(S).tasks[meta.id];
     list.push({kind:'npc', pos, meta, task, fight, label:fight?'⚔ '+meta.name+' đang giao chiến':task?NPC_WORLD.describeTask(S,meta.id):'💬 Gặp '+meta.name, act:()=>openNPCMenu(meta)});
   });
@@ -4784,7 +4787,7 @@ function tdInteractables(m){
   }
   if(S.scavenge[room]){
     const sp = tdItemSpots(m, room);
-    list.push({kind:'pickup', pos:sp[0], label:'🔧 Nhặt '+scavengeName(S.scavenge[room]), act:pickupScavenge});
+    list.push({kind:'pickup', pos:sp[0], item:S.scavenge[room], label:'🔧 Nhặt '+scavengeName(S.scavenge[room]), act:pickupScavenge});
   }
   /* Cửa ra (ô 10): đứng gần bấm E để sang phòng kế bên (có màn hình loading). */
   ix.exitList.forEach(ex=>{
@@ -4959,9 +4962,12 @@ function tdIcon(ctx,ch,cx,cy,size){
 function tdPortrait(ctx,meta,cx,cy,tp,selected,motion={}){
   const r=tp*(motion.player ? .425 : .395),pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reducedMotion(),motion.phase||0,motion.facing||{x:0,y:1})||{bob:0,step:0,leanX:0,leanY:0,heading:0};
   ctx.save();
-  // Rotate the gait around the actor, keeping portrait artwork upright.
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(pose.heading);
+  // Shadows stay on the floor when the actor changes facing.
+  ctx.save();ctx.translate(cx,cy);
   ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath();ctx.ellipse(0,tp*.28,tp*(motion.moving ? .34 : .29),tp*.12,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  // Rotate feet and hands along travel, keeping the portrait upright.
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(pose.heading);
   ctx.fillStyle=motion.player?'#c7c5af':'#6f8190';
   ctx.fillRect(-tp*.18,tp*(.30+pose.step),tp*.10,tp*.18);
   ctx.fillRect(tp*.08,tp*(.30-pose.step),tp*.10,tp*.18);
@@ -5027,7 +5033,9 @@ function tdDraw(m, ts){
   const list = tdInteractables(m);
   const near = tdNearest(m,list); TD.near = near;
 
-  list.forEach(it=>{
+  const drawLayer={exit:0,event:1,shop:1,bench:1,amp:1,pickup:2,guardian:2,friend:2,npcBattle:3,npc:4};
+  const ordered=list.slice().sort((a,b)=>(drawLayer[a.kind]||0)-(drawLayer[b.kind]||0)||a.pos[1]-b.pos[1]);
+  ordered.forEach(it=>{
     const [cx,cy] = C(it.pos);
     const selected=near&&near.kind===it.kind&&near.pos[0]===it.pos[0]&&near.pos[1]===it.pos[1];
     if(it.kind==='guardian'||it.kind==='friend'){
@@ -5081,19 +5089,31 @@ function tdDraw(m, ts){
       ctx.fillStyle = g; ctx.fillRect(cx-tp*2,cy-tp*2,tp*4,tp*4);
       ctx.fillStyle = '#fff'; tdIcon(ctx, it.mandatory?'⚡':'⚠', cx, cy, tp*0.55);
     } else if(it.kind==='pickup'){
-      ctx.fillStyle = 'rgba(242,226,160,'+(0.35+0.35*Math.sin(t*3+it.pos[0]))+')';
-      tdIcon(ctx,'✦',cx,cy,tp*0.5);
+      const name=scavengeName(it.item),src=RPG.COMPONENTS[it.item]?GameAssets.path('component',it.item):GameAssets.path('item',it.item),sprite=iconImg(src);
+      ctx.save();ctx.imageSmoothingEnabled=false;
+      ctx.fillStyle='#171920c9';ctx.beginPath();ctx.ellipse(cx,cy+tp*.27,tp*.38,tp*.12,0,0,Math.PI*2);ctx.fill();
+      const size=Math.max(24,Math.round(tp*.85));
+      if(sprite)ctx.drawImage(sprite,Math.round(cx-size/2),Math.round(cy-size/2),size,size);
+      else{ctx.fillStyle='#e8d39d';tdIcon(ctx,isPieceScav(it.item)?'💠':'✦',cx,cy,tp*.5);}
+      ctx.font=(selected?'bold ':'')+'11px Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+      const width=ctx.measureText(name).width+10;
+      ctx.fillStyle='#10151fdf';ctx.fillRect(cx-width/2,cy+tp*.43,width,16);
+      ctx.fillStyle=selected?'#ffe4a4':'#e5dfce';ctx.fillText(name,cx,cy+tp*.43+2);
+      ctx.restore();
     } else if(it.kind==='shop' || it.kind==='bench' || it.kind==='amp'){
       if(!skinned){ ctx.fillStyle = '#fff'; tdIcon(ctx,it.icon,cx,cy-tp*0.05,tp*0.55); }
     } else if(it.kind==='npc'){
       const mt = it.meta;
-      tdPortrait(ctx,mt,cx,cy,tp,selected,{time:t,moving:S.worldActors?.[mt.id]?.moving,facing:{x:S.worldActors?.[mt.id]?.faceX||0,y:S.worldActors?.[mt.id]?.faceY??1},phase:tdHash(mt.id||'npc')%6});
+      const actor=S.worldActors?.[mt.id];
+      tdPortrait(ctx,mt,cx,cy,tp,selected,{time:t,moving:actor?.moving,sprinting:!!(actor?.moving&&actor?.panicking),facing:{x:actor?.faceX||0,y:actor?.faceY??1},phase:tdHash(mt.id||'npc')%6});
       if(S.worldActors?.[mt.id]?.panicking){
-        ctx.fillStyle='#ffbd85';ctx.font='bold 12px Roboto, sans-serif';ctx.textAlign='center';
-        ctx.fillText('! '+mt.name+' · Chạy mau!',cx,cy-tp*.55);
+        ctx.save();ctx.fillStyle='#ffbd85';ctx.font='bold 12px Roboto, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+        const text='! '+mt.name+' · Chạy mau!',half=ctx.measureText(text).width/2;
+        ctx.fillText(text,Math.max(half+4,Math.min(W-half-4,cx)),Math.max(17,cy-tp*.55));ctx.restore();
       }else if(!selected&&!it.fight){
-        ctx.fillStyle = '#c1cad4'; ctx.font = '11px Roboto, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-        ctx.fillText(mt.name+(it.fight?' ⚔':it.task?({loot:' ◇',aid:' ♥',duel:' ⚔',retreat:' ↗'}[it.task.kind]||' 🔧'):''), cx, cy-tp*0.5);
+        ctx.save();ctx.fillStyle = '#c1cad4'; ctx.font = '11px Roboto, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+        const text=mt.name+(it.task?({loot:' ◇',aid:' ♥',duel:' ⚔',retreat:' ↗'}[it.task.kind]||' 🔧'):''),half=ctx.measureText(text).width/2;
+        ctx.fillText(text,Math.max(half+4,Math.min(W-half-4,cx)),Math.max(16,cy-tp*.5));ctx.restore();
       }
     }
   });
@@ -5148,7 +5168,6 @@ function tdLoop(ts){
   tdSync();
   const m = tdMap(S.playerRoom);
   ensureWorldActors();
-  TD.npcMetas = getRoomNPCs(S.playerRoom); TD.npcMeta = TD.npcMetas[0] || null;
   if(tdCanControl()){
     tdUpdate(m,dt);
     if(!S.escapedRooftop){
@@ -5162,6 +5181,8 @@ function tdLoop(ts){
       if(!S.paused)checkNPCApproach();
     }
   }else{ TD.keys = {}; TD.touch = {x:0,y:0}; TD.touchSprint=false; TD.moving = false; TD.sprinting=false; }
+  // Refresh after actor updates, including arrivals, departures and captures.
+  TD.npcMetas = getRoomNPCs(S.playerRoom); TD.npcMeta = TD.npcMetas[0] || null;
   syncTiuChaseFx();
   S.tdX = Math.round(TD.x*100)/100; S.tdY = Math.round(TD.y*100)/100; S.tdRoom = S.playerRoom;
   tdResize();
