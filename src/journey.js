@@ -38,7 +38,7 @@ function createJourney({$,saveStorage,escapeTutorialHtml,ENDINGS,NPC_WORLD,showM
       '<h3>Kết thúc · '+wins.length+'/5</h3>'+shelf+row('Ngoại truyện',bad.includes('giveup')?'Buông xuôi':'Một lựa chọn khi bị bắt.',bad.includes('giveup'))+
       '<h3>Thành tựu</h3>'+entries.map(([k,n,d])=>row(n,d,r[k])).join('')+
       '<h3>Hồ sơ sinh viên</h3>'+profiles+'<h3>Ký ức</h3>'+
-      (r.origin?DLG.LORE_ORIGIN.map(l=>'<p>'+escapeTutorialHtml(l.text.replaceAll('{P}','sinh viên'))+'</p>').join(''):'<p>Chạm trán The TIU để nghe lời thú nhận của nó.</p>')+
+      (r.origin?DLG.LORE_ORIGIN.map(l=>'<p>'+escapeTutorialHtml(l.text.replaceAll('{P}','sinh viên'))+'</p>').join(''):'<p>Nghe lời thú nhận của The TIU ở cuối phần mở đầu.</p>')+
       '<p>Hồ sơ được lưu riêng trên trình duyệt này.</p></section>';
     const buttons=[{label:'Đóng',onClick:()=>closeModal()}];
     if(wins.length)buttons.push({label:'Thử thách · Giới nghiêm',onClick:()=>{

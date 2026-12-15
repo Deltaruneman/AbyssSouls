@@ -89,7 +89,6 @@
       return eventGoal(room);
     }
     function choosePlan(s,f){
-      if(s.opening && f.id==='TOBY')return null;
       const a=s.worldActors?.[f.id];if(!a)return null;
       const memories=f.npcMemory||{},player=RPG.player(),myRoom=s.npcRoom[f.id];
       const retreat=f.hp<f.maxHp*.3||(s.tiuOn&&myRoom===s.monsterRoom)||(f.id==='WIBU'&&(memories.attacked||0)>(memories.helped||0)&&myRoom===s.playerRoom);
@@ -116,7 +115,7 @@
       if(f.id==='TOBY'&&player.hp<=player.maxHp*.4&&!avoidsAmbush(f)&&!safe(s.playerRoom)&&distance(myRoom,s.playerRoom)<=1&&f.hp>=f.maxHp*.6&&!s.npcApproach){
         return {kind:'stalk',room:s.playerRoom,target:'PLAYER',progress:0};
       }
-      const foes=roster().filter(o=>!(o.id==='TOBY'&&(s.opening||s.activeEvents.A?.opening))&&o.id!==f.id&&o.id!==partner(s,f.id)?.id&&!fightFor(s,o.id)&&s.npcApproach?.id!==o.id&&!safe(s.npcRoom[o.id])&&
+      const foes=roster().filter(o=>o.id!==f.id&&o.id!==partner(s,f.id)?.id&&!fightFor(s,o.id)&&s.npcApproach?.id!==o.id&&!safe(s.npcRoom[o.id])&&
         (ensure(s).cooldowns[o.id]||0)<=s.gameMinutes&&(ensure(s).pairs[[o.id,f.id].sort().join(':')]||0)<2);
       if(f.id==='TRONG'&&f.hp>=f.maxHp*.65){
         foes.sort((a,b)=>b.level-a.level||b.drl-a.drl);
@@ -132,7 +131,7 @@
         return score(b)-score(a);
       });
       if((f.id==='WIBU'||f.id==='TOBY')&&loot[0])return {kind:'loot',room:loot[0],progress:0};
-      const events=Object.keys(s.activeEvents).filter(r=>!s.activeEvents[r].opening&&s.activeEvents[r].deadline>s.gameMinutes&&!(s.tiuOn&&r===s.monsterRoom));
+      const events=Object.keys(s.activeEvents).filter(r=>s.activeEvents[r].deadline>s.gameMinutes&&!(s.tiuOn&&r===s.monsterRoom));
       events.sort((a,b)=>distance(myRoom,a)-distance(myRoom,b));
       if(f.id==='TOBY')events.sort((a,b)=>Object.values(ensure(s).tasks).filter(t=>t.room===a).length-Object.values(ensure(s).tasks).filter(t=>t.room===b).length);
       if(events[0])return {kind:'incident',room:events[0],progress:0};
@@ -276,7 +275,7 @@
       try{Combat.beginRound(B);Combat.runRound(B);syncFighters(B);fight.snapshot=Combat.snapshot(B);if(B.over)settleFight(s,fight,B,log);}
       finally{Combat.setRng(Math.random);RPG.setRng(Math.random);}
     }
-    function repairMinutes(event){return event.opening?45:15;}
+    function repairMinutes(){return 15;}
     function contenders(s,room){
       return roster().filter(f=>{
         const task=ensure(s).tasks[f.id],a=s.worldActors?.[f.id],g=goal(s,f.id);

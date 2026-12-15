@@ -54,7 +54,8 @@ Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, t
 
 ### Chapter 1 — Ba đêm loại trừ
 
-- Hành trình thường bắt đầu tại Tòa A. Nếu bạn vẫn ở đây lúc 00:12, Toby sẽ sửa đèn hội trường trong 45 phút game. Đến gần và nhấn **E** để cùng sửa, tranh điểm hoặc đi khám phá tiếp. Cùng sửa thành công cho mỗi người 3 ĐRL. Nhấn **H** để mở hướng dẫn khi cần.
+- Mở đầu lúc 23:00 giới thiệu Năm Đại Trụ và nguồn gốc sức mạnh của họ. Nhấn **Ctrl** để tua đến lựa chọn tiếp theo. Bạn có thể đọc lại lời thoại trong **Nhật ký (Q)**.
+- Hành trình thường bắt đầu tại Tòa A. Bạn tự chọn đi một mình, trò chuyện với NPC hoặc mời người đủ Tin tưởng vào đội. Khi gặp NPC đang sửa sự cố, bạn có thể chọn cùng sửa và chia thưởng. Nhấn **H** để mở hướng dẫn khi cần.
 - Đêm 2 và 3 có thể xuất hiện tin nhắn về phiếu trực trong **Q / Nhật ký**. Trả phiếu giúp người gửi nhận 3 ĐRL và tăng 1 Tin tưởng. Giữ phiếu cho bạn 3 ĐRL và giảm 1 Tin tưởng.
 - Khi đạt cấp 3, mở **Q → Luyện kỹ năng** để chọn một lần cho hành trình. Kỹ năng thường tích thêm 12 Nộ với Tập trung hoặc hoàn 8 thể lực chiến đấu với Điều hòa.
 - Mỗi đêm thường kéo dài từ 00:00 đến 07:30 theo giờ trong game. Mặc định **Nhịp khám phá chậm** cho mỗi phút game tương ứng 1,5 giây thực; tắt tùy chọn này để dùng nhịp gốc 1 giây. Chi phí di chuyển và chiến đấu không đổi.
@@ -101,7 +102,7 @@ Thanh thời gian chuyển đỏ khi còn 5 giây. Ở các thử thách ngoài 
 
 Hướng dẫn tự động chỉ hiện một lần cho mỗi chủ đề trên trình duyệt này. Đóng bằng Esc cũng được ghi nhớ qua lần tải lại và hành trình mới. Dùng **H / Hướng dẫn** để chủ động xem lại, hoặc **Đặt lại tất cả** để bật lại các bài tự động.
 
-The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, ngoài sự cố mở đầu thì các sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss là thử thách tùy chọn. Đến phòng được ghi trên bảng **Nhiệm vụ** và bấm **Đấu mini-boss** để nhận thử thách. Thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
+The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, các sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss là thử thách tùy chọn. Đến phòng được ghi trên bảng **Nhiệm vụ** và bấm **Đấu mini-boss** để nhận thử thách. Thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
 
 ### NPC và đồng đội
 
@@ -110,7 +111,7 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 - Người chơi và toàn bộ NPC bắt đầu **Lv1, EXP0** ở hành trình mới. NPC giữ cấp đã kiếm; không tăng cấp theo đêm hoặc bị đặt lại cấp ngẫu nhiên trước trận. Thắng đối thủ mạnh nhận nhiều EXP hơn, thắng đối thủ yếu nhận ít hơn. Sự cố cho tổng 12 EXP và 6/8/10 ĐRL theo đêm.
 - Từ đêm 2 của Chapter 1, Wibu có thể đi cùng Lính, Trọng có thể đi cùng Toby nếu cả hai còn thi đấu và chưa gia nhập đội bạn. Họ có thể di chuyển cùng nhau, chia điểm sự cố và tiếp viện khi phục kích nếu cùng phòng và chưa đủ thân với bạn. Các cặp ngừng hợp tác khi một người bị loại hoặc theo bạn.
 - Đối thủ càng về sau càng biết phòng thủ trước Ultimate, tập trung kết liễu mục tiêu ít HP và hồi phục lúc nguy cấp. Các trận NPC tự đấu cũng tăng độ khó theo đêm.
-- NPC tự tìm đường tới sự cố, làm việc trong 15 phút game (riêng Toby sửa đèn mở đầu trong 45 phút) và nhận thưởng. Wibu và Lính cùng chia công việc và tổng phần thưởng. Khi có Trọng hoặc Toby tranh sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
+- NPC tự tìm đường tới sự cố, làm việc trong 15 phút game và nhận thưởng. Wibu và Lính cùng chia công việc và tổng phần thưởng. Khi có Trọng hoặc Toby tranh sự cố, họ có thể giao chiến giành quyền xử lý. Khi tương tác với NPC đang sửa, có nút **Đánh lén**: địch mất 25% HP hiện tại và giảm 25% Công/Thủ trong hai lượt đầu. Có thể đánh lén dù đã khiêu chiến NPC đó trong đêm. Bạn cũng có thể hợp tác chia thưởng; trận đấu vẫn tốn thời gian nên sự cố có thể hết hạn.
 - NPC có thể tự đánh nhau khi gặp nhau, kể cả đã từng bị bạn khiêu chiến. Trận diễn ra một lượt mỗi 4 phút game bằng combat engine thật; bản đồ hiện cả hai icon và dấu **⚔ ĐANG GIAO CHIẾN**. Đến gần để **Úp sọt cả hai**; họ giữ HP, TL chiến đấu, Nộ, hồi chiêu, trạng thái và triệu hồi đang có, rồi cùng đối đầu người chơi.
 - Khiêu chiến thường chỉ một lần/NPC/đêm; **thắng khiêu chiến giảm 1 Tin tưởng**, thấp nhất 0. Đây là hành động khác với đánh lén NPC đang sửa sự cố. NPC vừa thua nghỉ 65 phút game trước khi tự tìm hoạt động mới; người thắng nghỉ 35 phút (vẫn được tiếp tục sự cố vừa giành). Giao chiến tự động cùng một cặp giới hạn hai lần/đêm để hạn chế tăng trưởng quá nhanh.
 - **Q / Nhật ký** hiển thị cấp, EXP, HP, ĐRL, hoạt động, số trận thắng/thua và số sự cố của từng NPC. Đồ, trang bị, sức mạnh La Peace và lịch sử hoạt động cũng nằm trong dữ liệu NPC đã lưu.
@@ -222,6 +223,8 @@ Từ lượt 2 (hoặc khi đối thủ còn nửa HP), tab **NÓI CHUYỆN** tr
 Tin tưởng nằm trong khoảng 0–3. Chọn phản hồi tích cực có thể nhận +1 ngay từ cuộc hội thoại đầu tiên. Mỗi cuộc hội thoại chỉ cộng một lần, kể cả khi tải lại. Chỉ bấm Nói chuyện chưa tự cộng điểm. Phản hồi tiêu cực có thể làm giảm Tin tưởng.
 
 Khi đạt **1 điểm**, nhiệm vụ riêng của NPC tự xuất hiện trong **Nhật ký (Q)**, kể cả khi tải bản lưu cũ đã đủ điểm. Tiến độ được giữ nếu Tin tưởng giảm. Gặp NPC và chọn **Nhiệm vụ riêng** để báo cáo từng bước. Nếu đã mời họ vào đội (cần **2 điểm**), bấm **Báo cáo** trên bảng Nhiệm vụ hoặc chọn tên họ trong Nhật ký.
+
+Riêng **Chú chó đi lạc** của Toby, đến **Sân bóng** rồi đến **Chỗ gửi xe**. Manh mối tự cập nhật khi vào mỗi khu. Nếu chưa thắng mini-boss nào, đến một điểm **Thử thách** trên bảng Nhiệm vụ và chọn **Đấu mini-boss**. Sau khi thắng, bấm **Báo cáo · Toby** hoặc mở **Q** và chọn **Toby** để nhận quà, kể cả khi Toby chưa vào đội.
 
 NPC có nhiệm vụ đang mở và còn ít nhất 1 điểm Tin tưởng sẽ tránh phục kích khi bạn yếu hoặc kiệt sức, trừ khi bạn từng đánh lén họ nhiều lần hơn số lần giúp họ xử lý sự cố. NPC đã Gắn bó hoặc có ít nhất 2 điểm Tin tưởng luôn tránh hai kiểu phục kích này.
 
