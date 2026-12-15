@@ -701,7 +701,7 @@
   }
   function grantTrust(npc, source) {
     if (!NPC_ROSTER.some(n => n.id === npc.id)) return 0;
-    const allowed = ['understanding', 'battlePromise', 'battleMastery'];
+    const allowed = ['understanding', 'battlePromise', 'battleMastery', 'personalQuest'];
     if (!allowed.includes(source)) return 0;
     npc.trustRewards = npc.trustRewards || {};
     if (npc.trustRewards[source]) return 0;

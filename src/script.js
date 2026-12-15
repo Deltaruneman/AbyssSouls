@@ -1436,6 +1436,9 @@ function activatePersonalQuests(){
   if(!me)return;
   for(const {id} of RPG.NPC_ROSTER){
     const f=RPG.get(id),q=QUESTS[id];
+    if(f&&q&&me.bonds?.[id]&&me.quests?.[id]?.step>=q.steps.length&&!f.trustRewards?.personalQuest){
+      rewardQuestTrust(f,true);
+    }
     if(!f?.alive||!q||!(f.trust>=QUEST_TRUST)||me.bonds?.[id]||me.quests?.[id])continue;
     me.quests??={};
     me.quests[id]={step:0};
@@ -1443,6 +1446,13 @@ function activatePersonalQuests(){
     scheduleAutoSave();
   }
   advanceDogSearch(me);
+}
+function rewardQuestTrust(f,restored=false){
+  const gained=RPG.grantTrust(f,'personalQuest');
+  const progress=f.trust+'/'+RPG.CFG.TRUST_MAX;
+  addLog((restored?'📜 Bù thưởng nhiệm vụ · ':'🤝 Thưởng nhiệm vụ · ')+f.name+
+    (gained?' +'+gained+' Tin tưởng ('+progress+').':' · Tin tưởng đã tối đa ('+progress+').'),'good');
+  scheduleAutoSave();
 }
 function advanceDogSearch(me){
   const search=me.quests?.TOBY;
@@ -1472,7 +1482,7 @@ function openQuestModal(f){
   me.quests = me.quests || {}; me.bonds = me.bonds || {};
   let st = me.quests[f.id];
   if(me.bonds[f.id]){
-    showModal('📜 '+q.title, `<p style="font-size:13px;">🤝 <b>${f.name}</b> đã tin tưởng bạn tuyệt đối. Nhiệm vụ đã hoàn thành.</p>`, [{label:'Đóng', onClick:()=>closeModal()}]);
+    showModal('📜 '+q.title, `<p style="font-size:13px;">🤝 <b>${f.name}</b> đã Gắn bó với bạn. Nhiệm vụ đã hoàn thành. Tin tưởng ${f.trust}/${RPG.CFG.TRUST_MAX}.</p>`, [{label:'Đóng', onClick:()=>closeModal()}]);
     return;
   }
   if(!st){
@@ -1480,7 +1490,7 @@ function openQuestModal(f){
     return;
   }
   const index=st.step,step = q.steps[index], done = questStepDone(step);
-  showModal('📜 '+q.title+' ('+(st.step+1)+'/'+q.steps.length+')', `${f.id==='TOBY'?'<img class="questFriend" src="'+QuestAssets.image('friend')+'" alt="Chó Friend">':''}<p style="font-size:13px;">${step.text}</p><p style="font-size:12px;color:${done?'var(--amber)':'var(--text-dim)'};">${questProgressText(step)}${done?' ✓':''}</p>`,
+  showModal('📜 '+q.title+' ('+(st.step+1)+'/'+q.steps.length+')', `${f.id==='TOBY'?'<img class="questFriend" src="'+QuestAssets.image('friend')+'" alt="Chó Friend">':''}<p style="font-size:13px;">${step.text}</p><p>Hoàn thành toàn bộ nhiệm vụ nhận +1 Tin tưởng (tối đa ${RPG.CFG.TRUST_MAX}) và Gắn bó.</p><p style="font-size:12px;color:${done?'var(--amber)':'var(--text-dim)'};">${questProgressText(step)}${done?' ✓':''}</p>`,
     [{ label: done ? '✔ Báo cáo / nộp' : 'Chưa hoàn thành', primary:true, disabled:!done, onClick:()=>{
         if(me.bonds[f.id]||st.step!==index||!questStepDone(step))return;
         if(step.type==='comp') Object.keys(step.need).forEach(k=>{ me.components[k] -= step.need[k]; });
@@ -1488,6 +1498,7 @@ function openQuestModal(f){
         st.step++;
         if(st.step >= q.steps.length){
           me.bonds[f.id] = true;
+          rewardQuestTrust(f);
           Journey.unlock('bond');
           Object.keys(q.gift.items||{}).forEach(k=>RPG.addItem(me, k, q.gift.items[k]));
           addLog('🤝 Hoàn thành "'+q.title+'"! '+f.name+' đã Gắn bó với bạn.', 'good');

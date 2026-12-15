@@ -9,6 +9,22 @@ function fixture(){
   RPG.init({playerName:'Hành trình',playerClass:'fighter'});
   return {v:2,savedAt:1,rpg:RPG.serialize(),story:{flags:{},stage:{}},state:{chapter:1,night:1,playerRoom:'A',gameMinutes:20,log:[],activeEvents:{},scavenge:{},npcRoom:{},talked:{},duelDone:{},scouted:{},traps:{},npcDebuff:{}}};
 }
+test('personal quest trust grants once per NPC, respects the cap and survives save validation',()=>{
+  const save=fixture();
+  for(const {id}of RPG.NPC_ROSTER){
+    const f=RPG.get(id);f.trust=1;
+    assert.equal(RPG.grantTrust(f,'personalQuest'),1);
+    assert.equal(f.trust,2);assert(RPG.canRecruit(f).ok);
+    assert.equal(RPG.grantTrust(f,'personalQuest'),0);assert.equal(f.trust,2);
+  }
+  save.rpg=RPG.serialize();assert(Saves.valid(save));
+  RPG.load(Saves.parse(JSON.stringify(save)).rpg);
+  for(const {id}of RPG.NPC_ROSTER)assert.equal(RPG.grantTrust(RPG.get(id),'personalQuest'),0);
+  RPG.init({playerClass:'fighter'});
+  const capped=RPG.get('TOBY');capped.trust=RPG.CFG.TRUST_MAX;
+  assert.equal(RPG.grantTrust(capped,'personalQuest'),0);assert.equal(capped.trust,3);
+  capped.trust=2;assert.equal(RPG.grantTrust(capped,'personalQuest'),0);
+});
 test('old v2 saves remain readable; a damaged primary recovers the last valid save',()=>{
   const storage=memory(),store=Saves.create(storage),first=fixture(),second=clone(first);second.savedAt=2;
   assert(store.write(first));assert(store.write(second));storage.setItem(Saves.SAVE,'{broken');assert.deepEqual(store.read(),first);

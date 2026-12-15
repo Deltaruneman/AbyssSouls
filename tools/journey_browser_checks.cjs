@@ -103,16 +103,37 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,finish
   await waitFor("RPG.player().mobKills===1",30000);await footer('Tiếp tục');
   await waitFor("document.querySelector('#pinnedTaskActions').innerText.includes('Báo cáo · Toby')");
   const items=await evaluate("RPG.player().items");
+  const trustBefore=await evaluate("RPG.get('TOBY').trust");
   await click('#pinnedTaskActions button:last-child');await footer('Báo cáo');await finishDialogue();
   await waitFor("JSON.parse(localStorage.getItem('uit_savegame_v2')).rpg.fighters.PLAYER.bonds?.TOBY");
   await resume(await evaluate("JSON.parse(localStorage.getItem('uit_savegame_v2'))"));
   assert(await evaluate("RPG.player().bonds.TOBY && !document.querySelector('#pinnedTasks').innerText.includes('Chú chó đi lạc')"));
   for(const item of ['bimbim','water'])assert.equal(await evaluate("RPG.player().items."+item),(items[item]||0)+1);
+  assert.equal(await evaluate("RPG.get('TOBY').trust"),Math.min(3,trustBefore+1));
+  assert(await evaluate("RPG.get('TOBY').trustRewards.personalQuest"));
   // Legacy saves could have both visits and a victory pending hand-in.
   Object.assign(dog.rpg.fighters.PLAYER,{visited:{FIELD:true,PARK:true},mobKills:1,quests:{TOBY:{step:0}}});
   await resume(dog);await key('q','KeyQ');await footer('Toby');await footer('Báo cáo');await finishDialogue();
   assert(await evaluate("RPG.player().bonds.TOBY && !S.guardians.PARK"));
-  console.log('PASS: full prologue, dog search, reload, optional guardian, remote reward and legacy visits.');
+  // Previously completed quests receive their missing trust, without duplicate items.
+  const completed=structuredClone(dog);
+  completed.rpg.fighters.PLAYER.bonds={WIBU:true,LINH:true,TRONG:true,TOBY:true};
+  completed.rpg.fighters.PLAYER.quests={WIBU:{step:2},LINH:{step:2},TRONG:{step:2},TOBY:{step:3}};
+  for(const id of ['WIBU','LINH','TRONG','TOBY']){
+    completed.rpg.fighters[id].trust=id==='LINH'?3:1;
+    delete completed.rpg.fighters[id].trustRewards?.personalQuest;
+  }
+  await resume(completed);
+  for(const id of ['WIBU','LINH','TRONG','TOBY']){
+    assert.equal(await evaluate("RPG.get('"+id+"').trust"),id==='LINH'?3:2);
+  }
+  assert.deepEqual(await evaluate("RPG.player().items"),completed.rpg.fighters.PLAYER.items);
+  await waitFor("JSON.parse(localStorage.getItem('uit_savegame_v2')).rpg.fighters.TOBY.trustRewards?.personalQuest");
+  const rewarded=await evaluate("JSON.parse(localStorage.getItem('uit_savegame_v2'))");
+  rewarded.rpg.fighters.LINH.trust=2;
+  await resume(rewarded);
+  for(const id of ['WIBU','LINH','TRONG','TOBY'])assert.equal(await evaluate("RPG.get('"+id+"').trust"),2);
+  console.log('PASS: full prologue, dog search, single boss, quest trust reward, legacy compensation and no repeat rewards.');
   const prep=structuredClone(base);
   Object.assign(prep.state,{chapter:2,night:1,tiuOn:false,opening:false,activeEvents:{},npcWorld:undefined});
   delete prep.state.report;

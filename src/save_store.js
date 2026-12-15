@@ -38,7 +38,7 @@
       for(const key of ['darkDetermination','darkCoreClaimed','escapedWillOwned']) if(f[key] !== undefined && typeof f[key] !== 'boolean')return false;
       if(f.escapedOutcome !== undefined && !['won','lost'].includes(f.escapedOutcome))return false;
       if(f.trustRewards !== undefined && (!object(f.trustRewards) ||
-        !Object.entries(f.trustRewards).every(([k,v])=>['understanding','battlePromise','battleMastery'].includes(k) && v===true)))return false;
+        !Object.entries(f.trustRewards).every(([k,v])=>['understanding','battlePromise','battleMastery','personalQuest'].includes(k) && v===true)))return false;
       if(f.dialogueTrustStages!==undefined&&(!object(f.dialogueTrustStages)||!Object.entries(f.dialogueTrustStages).every(([k,v])=>/^[1-9]\d*$/.test(k)&&Number(k)<=100000&&v===true)))return false;
       if(f.npcMemory!==undefined&&(!object(f.npcMemory)||!Object.entries(f.npcMemory).every(([k,v])=>['helped','attacked','challenged'].includes(k)&&Number.isInteger(v)&&v>=0&&v<=999)))return false;
       if(f.npcStats!==undefined&&(!object(f.npcStats)||!['wins','losses','events'].every(k=>Number.isInteger(f.npcStats[k])&&f.npcStats[k]>=0)))return false;

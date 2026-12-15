@@ -116,7 +116,7 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 - Khiêu chiến thường chỉ một lần/NPC/đêm; **thắng khiêu chiến giảm 1 Tin tưởng**, thấp nhất 0. Đây là hành động khác với đánh lén NPC đang sửa sự cố. NPC vừa thua nghỉ 65 phút game trước khi tự tìm hoạt động mới; người thắng nghỉ 35 phút (vẫn được tiếp tục sự cố vừa giành). Giao chiến tự động cùng một cặp giới hạn hai lần/đêm để hạn chế tăng trưởng quá nhanh.
 - **Q / Nhật ký** hiển thị cấp, EXP, HP, ĐRL, hoạt động, số trận thắng/thua và số sự cố của từng NPC. Đồ, trang bị, sức mạnh La Peace và lịch sử hoạt động cũng nằm trong dữ liệu NPC đã lưu.
 - Đội hình gồm người chơi và tối đa một đồng đội. Đồng đội tự hành động trong chiến đấu.
-- Đồng đội thường cần bạn duy trì ĐRL để tiếp tục ở lại. Hoàn thành nhiệm vụ riêng sẽ tạo Gắn bó, giúp mở thêm lựa chọn ở phần kết.
+- Đồng đội thường cần bạn duy trì ĐRL để tiếp tục ở lại. Hoàn thành toàn bộ nhiệm vụ riêng cộng **1 Tin tưởng** (tối đa 3) và tạo Gắn bó, giúp mở thêm lựa chọn ở phần kết. Thưởng Tin tưởng chỉ nhận một lần cho mỗi NPC. Bản lưu đã hoàn thành nhiệm vụ được bù thưởng một lần khi tải lại.
 - Bấm `⋮` để xem thông tin NPC và La Peace mà bạn đã khám phá. Bấm `Q` để xem nhật ký nhiệm vụ.
 
 ### Chiến đấu và phát triển nhân vật
