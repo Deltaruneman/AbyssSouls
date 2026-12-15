@@ -593,7 +593,7 @@
     };
     return m0;
   }
-  function makeMobGroup(kind, lv) { return [makeMob(kind, lv, false), makeMob(kind, lv, true), makeMob(kind, lv, true)]; }
+  function makeMobGroup(kind, lv) { return [makeMob(kind, lv, false)]; }
   function addTainted(f, n) { f.taintedDrl = (f.taintedDrl || 0) + n; f.taintedEver = true; return f.taintedDrl; }
   function tiuPenalty(f, amount) {
     const a = Math.min(f.drl, amount != null ? amount : CFG.TIU_PENALTY);

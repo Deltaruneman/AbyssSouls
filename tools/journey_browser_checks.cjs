@@ -1,5 +1,9 @@
 const assert=require('node:assert/strict');
 module.exports=async function({evaluate,waitFor,key,click,send,screenshot,finishDialogue}){
+  async function approachGate(){
+    await evaluate("(()=>{const p=QuestAssets.spot(TD_MAPS[S.playerRoom]);S.tdX=p[0]+.5;S.tdY=p[1]+.5;})()");
+    await waitFor("TiuGame.touchState().interaction.includes('Màn sương')");
+  }
   const footer=async label=>{
     const index=await evaluate(`Array.from(document.querySelectorAll('#mgFooter button')).findIndex(b=>b.textContent.includes(${JSON.stringify(label)}))`);
     assert(index>=0,'Missing '+label);await click('#mgFooter button:nth-child('+(index+1)+')');
@@ -43,9 +47,9 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,finish
   await waitFor("document.querySelector('#pinnedTaskActions').innerText.includes('Tin nhắn')");
   await screenshot('journey-tasks');
   await evaluate("S.guardians[S.playerRoom]={kind:'guard',defeated:false}");
-  await waitFor("document.querySelector('#pinnedTaskActions').innerText.includes('Đấu mini-boss')");
+  await waitFor("document.querySelector('#pinnedTaskActions').innerText.includes('Tìm màn sương')");
   assert(await evaluate("TiuGame.canExplore()"));
-  await click('#pinnedTaskActions button:last-child');await footer('Bỏ qua');
+  await approachGate();await key('e','KeyE');await footer('Bỏ qua');
   await waitFor("TiuGame.canExplore()");
   await click('#pinnedTaskActions button');await footer('Trả lại');
   assert.equal(await evaluate('S.request.answer'),'returned');
@@ -86,6 +90,7 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,finish
   await screenshot('journey-friend');
   // Keep the battle short but exercise the actual optional challenge and reward path.
   await evaluate(`window.makeBattle=RPGCombat.create;RPGCombat.create=function(opts){
+    if(opts.enemies.some(f=>f.mob)&&opts.enemies.length!==1)throw Error('Expected a single mini-boss');
     const battle=makeBattle(opts);
     if(opts.allies.some(f=>f.isPlayer)){
       battle.units.filter(u=>u.side==='E').forEach((u,i)=>{u.hp=i===0?1:0;u.base.atk=1;});
@@ -93,8 +98,8 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,finish
     }
     return battle;
   }`);
-  await click('#pinnedTaskActions button:last-child');await footer('Chiến đấu');
-  await waitFor("document.querySelector('#pkAuto')?.offsetWidth>0");await click('#pkFast');await click('#pkAuto');
+  await approachGate();await key('e','KeyE');await screenshot('journey-fog-confirm');await footer('Bước vào');
+  await waitFor("document.querySelector('#pkAuto')?.offsetWidth>0");await screenshot('journey-single-boss');await click('#pkFast');await click('#pkAuto');
   await waitFor("RPG.player().mobKills===1",30000);await footer('Tiếp tục');
   await waitFor("document.querySelector('#pinnedTaskActions').innerText.includes('Báo cáo · Toby')");
   const items=await evaluate("RPG.player().items");

@@ -102,7 +102,7 @@ Thanh thời gian chuyển đỏ khi còn 5 giây. Ở các thử thách ngoài 
 
 Hướng dẫn tự động chỉ hiện một lần cho mỗi chủ đề trên trình duyệt này. Đóng bằng Esc cũng được ghi nhớ qua lần tải lại và hành trình mới. Dùng **H / Hướng dẫn** để chủ động xem lại, hoặc **Đặt lại tất cả** để bật lại các bài tự động.
 
-The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, các sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss là thử thách tùy chọn. Đến phòng được ghi trên bảng **Nhiệm vụ** và bấm **Đấu mini-boss** để nhận thử thách. Thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
+The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, các sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss là thử thách tùy chọn. Đến phòng được ghi trên bảng **Nhiệm vụ**, tìm cổng **Màn sương** rồi đến gần và nhấn **E** (hoặc nút tương tác trên điện thoại). Xem tên và hình mini-boss rồi chọn **Bước vào màn sương** hoặc **Bỏ qua**. Mỗi trận có một mini-boss, không kèm hai tay sai. Thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
 
 ### NPC và đồng đội
 
@@ -224,7 +224,7 @@ Tin tưởng nằm trong khoảng 0–3. Chọn phản hồi tích cực có th�
 
 Khi đạt **1 điểm**, nhiệm vụ riêng của NPC tự xuất hiện trong **Nhật ký (Q)**, kể cả khi tải bản lưu cũ đã đủ điểm. Tiến độ được giữ nếu Tin tưởng giảm. Gặp NPC và chọn **Nhiệm vụ riêng** để báo cáo từng bước. Nếu đã mời họ vào đội (cần **2 điểm**), bấm **Báo cáo** trên bảng Nhiệm vụ hoặc chọn tên họ trong Nhật ký.
 
-Riêng **Chú chó đi lạc** của Toby, đến **Sân bóng** rồi đến **Chỗ gửi xe**. Manh mối tự cập nhật khi vào mỗi khu. Nếu chưa thắng mini-boss nào, đến một điểm **Thử thách** trên bảng Nhiệm vụ và chọn **Đấu mini-boss**. Sau khi thắng, bấm **Báo cáo · Toby** hoặc mở **Q** và chọn **Toby** để nhận quà, kể cả khi Toby chưa vào đội.
+Riêng **Chú chó đi lạc** của Toby, đến **Sân bóng** rồi đến **Chỗ gửi xe**. Manh mối tự cập nhật khi vào mỗi khu. Nếu chưa thắng mini-boss nào, đến một điểm **Thử thách** trên bảng Nhiệm vụ và tương tác với **Màn sương**. Sau khi thắng, bấm **Báo cáo · Toby** hoặc mở **Q** và chọn **Toby** để nhận quà, kể cả khi Toby chưa vào đội.
 
 NPC có nhiệm vụ đang mở và còn ít nhất 1 điểm Tin tưởng sẽ tránh phục kích khi bạn yếu hoặc kiệt sức, trừ khi bạn từng đánh lén họ nhiều lần hơn số lần giúp họ xử lý sự cố. NPC đã Gắn bó hoặc có ít nhất 2 điểm Tin tưởng luôn tránh hai kiểu phục kích này.
 

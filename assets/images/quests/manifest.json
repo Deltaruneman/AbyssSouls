@@ -1,0 +1,96 @@
+{
+  "generator": "built-in image_gen",
+  "style": "32-bit era pixel art",
+  "palette": [
+    "#12121e",
+    "#222333",
+    "#343447",
+    "#4c4a62",
+    "#65677f",
+    "#8a8da2",
+    "#b1b5c7",
+    "#d5d9de",
+    "#fff5da",
+    "#e7d4b2",
+    "#c4ab89",
+    "#9b7e6e",
+    "#684f51",
+    "#403139",
+    "#3d1d32",
+    "#60283d",
+    "#8c3c52",
+    "#b55b68",
+    "#e68185",
+    "#d6b168",
+    "#a47e40",
+    "#735436",
+    "#2d3f40",
+    "#40584b",
+    "#60715b",
+    "#8f9a6a",
+    "#243452",
+    "#354d73",
+    "#566a95",
+    "#557b8b",
+    "#80b5c6",
+    "#b9e9ed"
+  ],
+  "assets": [
+    {
+      "id": "fog",
+      "path": "assets/images/quests/fog.png",
+      "width": 64,
+      "height": 96,
+      "generationFile": "exec-f0467fa4-ba40-4c2a-a448-2b3bbc173a4c.png",
+      "prompt": "Use case: stylized-concept. Asset type: actual LOW RESOLUTION PIXEL ART sprite for a classic top-down 16-bit dark university RPG. Subject: a freestanding gate filled with silver fog, dark stone frame, two torn red cords. Draw ONE object, centered in full, with clear margins and transparent background. STRICT STYLE: visible large square pixels, low-resolution 48-by-64 pixel design enlarged to fill the image using nearest-neighbor. Chunky simplified sprite, 12-16 flat colors only, dark single pixel outlines, deliberately blocky contours and square-pixel highlights, classic RPG Maker / SNES character proportions (large head, compact body). Absolutely NO painting, NO realistic anatomy, NO smooth gradients, NO anti-aliasing, NO cinematic lighting, NO 3D, NO photographic details. Must look unmistakably like a tiny handmade video game pixel sprite. Front view with slight top-down perspective. Entire sprite including feet visible. Muted dark navy, slate gray, dusty burgundy, parchment cream palette with restrained accent glow made of discrete pixel clusters. No scenery, no ground, no frame, no words, no UI, no text. Genuine transparent background."
+    },
+    {
+      "id": "guard",
+      "path": "assets/images/quests/guard.png",
+      "width": 64,
+      "height": 96,
+      "generationFile": "exec-9ff98700-fd49-48f7-8068-ae65f5a989e5.png",
+      "prompt": "Use case: stylized-concept. Asset type: actual LOW RESOLUTION PIXEL ART sprite for a classic top-down 16-bit dark university RPG. Subject: a haunted campus security guard, blue uniform and cap, flashlight and keys. Draw ONE object, centered in full, with clear margins and transparent background. STRICT STYLE: visible large square pixels, low-resolution 48-by-64 pixel design enlarged to fill the image using nearest-neighbor. Chunky simplified sprite, 12-16 flat colors only, dark single pixel outlines, deliberately blocky contours and square-pixel highlights, classic RPG Maker / SNES character proportions (large head, compact body). Absolutely NO painting, NO realistic anatomy, NO smooth gradients, NO anti-aliasing, NO cinematic lighting, NO 3D, NO photographic details. Must look unmistakably like a tiny handmade video game pixel sprite. Front view with slight top-down perspective. Entire sprite including feet visible. Muted dark navy, slate gray, dusty burgundy, parchment cream palette with restrained accent glow made of discrete pixel clusters. No scenery, no ground, no frame, no words, no UI, no text. Genuine transparent background."
+    },
+    {
+      "id": "librarian",
+      "path": "assets/images/quests/librarian.png",
+      "width": 64,
+      "height": 96,
+      "generationFile": "exec-59602329-8c7e-4d2d-84a2-56714ed8272c.png",
+      "prompt": "Use case: stylized-concept. Asset type: actual LOW RESOLUTION PIXEL ART sprite for a classic top-down 16-bit dark university RPG. Subject: a ghost librarian, round spectacles, gray robes, open spellbook, pale blue accents. Draw ONE object, centered in full, with clear margins and transparent background. STRICT STYLE: visible large square pixels, low-resolution 48-by-64 pixel design enlarged to fill the image using nearest-neighbor. Chunky simplified sprite, 12-16 flat colors only, dark single pixel outlines, deliberately blocky contours and square-pixel highlights, classic RPG Maker / SNES character proportions (large head, compact body). Absolutely NO painting, NO realistic anatomy, NO smooth gradients, NO anti-aliasing, NO cinematic lighting, NO 3D, NO photographic details. Must look unmistakably like a tiny handmade video game pixel sprite. Front view with slight top-down perspective. Entire sprite including feet visible. Muted dark navy, slate gray, dusty burgundy, parchment cream palette with restrained accent glow made of discrete pixel clusters. No scenery, no ground, no frame, no words, no UI, no text. Genuine transparent background."
+    },
+    {
+      "id": "janitor",
+      "path": "assets/images/quests/janitor.png",
+      "width": 64,
+      "height": 96,
+      "generationFile": "exec-7403eca1-9fc7-4a00-837d-bc0166ba191c.png",
+      "prompt": "Use case: stylized-concept. Asset type: actual LOW RESOLUTION PIXEL ART sprite for a classic top-down 16-bit dark university RPG. Subject: a shadowy janitor, green work clothes, holding a broom. Draw ONE object, centered in full, with clear margins and transparent background. STRICT STYLE: visible large square pixels, low-resolution 48-by-64 pixel design enlarged to fill the image using nearest-neighbor. Chunky simplified sprite, 12-16 flat colors only, dark single pixel outlines, deliberately blocky contours and square-pixel highlights, classic RPG Maker / SNES character proportions (large head, compact body). Absolutely NO painting, NO realistic anatomy, NO smooth gradients, NO anti-aliasing, NO cinematic lighting, NO 3D, NO photographic details. Must look unmistakably like a tiny handmade video game pixel sprite. Front view with slight top-down perspective. Entire sprite including feet visible. Muted dark navy, slate gray, dusty burgundy, parchment cream palette with restrained accent glow made of discrete pixel clusters. No scenery, no ground, no frame, no words, no UI, no text. Genuine transparent background."
+    },
+    {
+      "id": "club",
+      "path": "assets/images/quests/club.png",
+      "width": 64,
+      "height": 96,
+      "generationFile": "exec-77764d26-e168-4c6a-88c5-7e79efedbea8.png",
+      "prompt": "Use case: stylized-concept. Asset type: actual LOW RESOLUTION PIXEL ART sprite for a classic top-down 16-bit dark university RPG. Subject: a masked theater club president, ivory theater mask, burgundy jacket. Draw ONE object, centered in full, with clear margins and transparent background. STRICT STYLE: visible large square pixels, low-resolution 48-by-64 pixel design enlarged to fill the image using nearest-neighbor. Chunky simplified sprite, 12-16 flat colors only, dark single pixel outlines, deliberately blocky contours and square-pixel highlights, classic RPG Maker / SNES character proportions (large head, compact body). Absolutely NO painting, NO realistic anatomy, NO smooth gradients, NO anti-aliasing, NO cinematic lighting, NO 3D, NO photographic details. Must look unmistakably like a tiny handmade video game pixel sprite. Front view with slight top-down perspective. Entire sprite including feet visible. Muted dark navy, slate gray, dusty burgundy, parchment cream palette with restrained accent glow made of discrete pixel clusters. No scenery, no ground, no frame, no words, no UI, no text. Genuine transparent background."
+    },
+    {
+      "id": "nurse",
+      "path": "assets/images/quests/nurse.png",
+      "width": 64,
+      "height": 96,
+      "generationFile": "exec-62a6900f-90fe-4abc-8f97-4bede3658a4f.png",
+      "prompt": "Use case: stylized-concept. Asset type: actual LOW RESOLUTION PIXEL ART sprite for a classic top-down 16-bit dark university RPG. Subject: a haunted campus nurse, white uniform and cap, metal first aid box with a red cross. Draw ONE object, centered in full, with clear margins and transparent background. STRICT STYLE: visible large square pixels, low-resolution 48-by-64 pixel design enlarged to fill the image using nearest-neighbor. Chunky simplified sprite, 12-16 flat colors only, dark single pixel outlines, deliberately blocky contours and square-pixel highlights, classic RPG Maker / SNES character proportions (large head, compact body). Absolutely NO painting, NO realistic anatomy, NO smooth gradients, NO anti-aliasing, NO cinematic lighting, NO 3D, NO photographic details. Must look unmistakably like a tiny handmade video game pixel sprite. Front view with slight top-down perspective. Entire sprite including feet visible. Muted dark navy, slate gray, dusty burgundy, parchment cream palette with restrained accent glow made of discrete pixel clusters. No scenery, no ground, no frame, no words, no UI, no text. Genuine transparent background."
+    },
+    {
+      "id": "friend",
+      "path": "assets/images/quests/friend.png",
+      "width": 64,
+      "height": 80,
+      "generationFile": "exec-a0e53ae5-fc9b-486c-bba9-35a56dd0da38.png",
+      "prompt": "Use case: stylized-concept. Asset type: actual LOW RESOLUTION PIXEL ART sprite for a classic top-down 16-bit dark university RPG. Subject: a small friendly fluffy cream dog, red collar, sitting with a raised paw. Draw ONE object, centered in full, with clear margins and transparent background. STRICT STYLE: visible large square pixels, low-resolution 48-by-64 pixel design enlarged to fill the image using nearest-neighbor. Chunky simplified sprite, 12-16 flat colors only, dark single pixel outlines, deliberately blocky contours and square-pixel highlights, classic RPG Maker / SNES character proportions (large head, compact body). Absolutely NO painting, NO realistic anatomy, NO smooth gradients, NO anti-aliasing, NO cinematic lighting, NO 3D, NO photographic details. Must look unmistakably like a tiny handmade video game pixel sprite. Front view with slight top-down perspective. Entire sprite including feet visible. Muted dark navy, slate gray, dusty burgundy, parchment cream palette with restrained accent glow made of discrete pixel clusters. No scenery, no ground, no frame, no words, no UI, no text. Genuine transparent background."
+    }
+  ]
+}

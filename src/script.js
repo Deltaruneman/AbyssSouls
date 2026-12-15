@@ -63,6 +63,7 @@ function iconImg(src){
   return (e.ok && e.img.naturalWidth) ? e.img : null;
 }
 Object.keys(NPC_META).forEach(k=>iconImg(NPC_META[k].icon));   // tải trước
+['fog','friend',...Object.keys(RPG.MOB_KINDS)].forEach(id=>iconImg(QuestAssets.image(id)));
 /* Chèn ảnh icon đè lên glyph; thiếu file thì ảnh tự gỡ, glyph vẫn hiện */
 function iconTag(meta, cls){
   return meta && meta.icon ? '<img class="'+(cls||'npcImg')+'" src="'+meta.icon+'" alt="" draggable="false" onerror="this.remove()">' : '';
@@ -1152,7 +1153,7 @@ function refreshPinnedTasks(){
     '<ul>'+jobs+'</ul>'+(destinations?'<p>Thử thách · '+escapeTutorialHtml(destinations)+'</p>':'')+
     (team?'<p>Nhóm NPC · '+escapeTutorialHtml(team)+'</p>':'');
   if(body.innerHTML!==html)body.innerHTML=html;
-  if(bosses.includes(S.playerRoom))actions.push({label:'Đấu mini-boss',onClick:()=>offerGuardian(S.playerRoom)});
+  if(bosses.includes(S.playerRoom))actions.push({label:'Tìm màn sương',onClick:()=>showModal('MÀN SƯƠNG','<p>Đến gần cổng sương trong khu vực này và nhấn E để xem thử thách.</p>',[{label:'Đóng',onClick:()=>closeModal()}])});
   const key=actions.map(a=>a.label).join('|'),host=$('pinnedTaskActions');
   if(host.dataset.key!==key){
     host.dataset.key=key;host.replaceChildren();
@@ -1403,7 +1404,7 @@ const QUESTS = {
   TOBY:  { title:'Chú chó đi lạc', gift:{ items:{ bimbim:1, water:1 } }, steps:[
             { type:'visit', room:'FIELD',            text:'Toby lạc mất Friend. Có dấu chân chó trên bãi cỏ cạnh khung thành.', clue:'Dấu chân còn ướt trên cỏ. Friend chạy về phía Chỗ gửi xe!' },
             { type:'visit', room:'PARK',             text:'Dấu chân ướt dẫn ra khỏi sân. Có tiếng sủa vọng lại từ dãy xe.', clue:'Gâu! Friend chui ra từ sau hàng xe và chạy đến bên bạn.' },
-            { type:'mob',   need:1,                  text:'Đã tìm thấy Friend! Hạ một mini-boss bất kỳ để bảo vệ nó.', hint:'Đã tìm thấy Friend! Chọn “Đấu mini-boss” tại điểm thử thách. ' } ] }
+            { type:'mob',   need:1,                  text:'Đã tìm thấy Friend! Hạ một mini-boss bất kỳ để bảo vệ nó.', hint:'Đã tìm thấy Friend! Đến gần màn sương ở điểm thử thách và nhấn E. ' } ] }
 };
 function questStepDone(step){
   const me = RPG.player();
@@ -1479,7 +1480,7 @@ function openQuestModal(f){
     return;
   }
   const index=st.step,step = q.steps[index], done = questStepDone(step);
-  showModal('📜 '+q.title+' ('+(st.step+1)+'/'+q.steps.length+')', `<p style="font-size:13px;">${step.text}</p><p style="font-size:12px;color:${done?'var(--amber)':'var(--text-dim)'};">${questProgressText(step)}${done?' ✓':''}</p>`,
+  showModal('📜 '+q.title+' ('+(st.step+1)+'/'+q.steps.length+')', `${f.id==='TOBY'?'<img class="questFriend" src="'+QuestAssets.image('friend')+'" alt="Chó Friend">':''}<p style="font-size:13px;">${step.text}</p><p style="font-size:12px;color:${done?'var(--amber)':'var(--text-dim)'};">${questProgressText(step)}${done?' ✓':''}</p>`,
     [{ label: done ? '✔ Báo cáo / nộp' : 'Chưa hoàn thành', primary:true, disabled:!done, onClick:()=>{
         if(me.bonds[f.id]||st.step!==index||!questStepDone(step))return;
         if(step.type==='comp') Object.keys(step.need).forEach(k=>{ me.components[k] -= step.need[k]; });
@@ -1845,10 +1846,10 @@ function caughtByTIU(){
         Khu an toàn (Căn tin đang mở) hoặc không còn ai để đánh lén thì thoát. ---- */
 function offerGuardian(room){
   if(!window.TiuGame.canExplore()||room!==S.playerRoom||!S.guardians?.[room]||S.guardians[room].defeated)return;
-  const name=RPG.MOB_KINDS[S.guardians[room].kind].name;
-  showModal('THỬ THÁCH TÙY CHỌN','<p>'+name+' và hai tay sai · '+RPG.CFG.BATTLE_MOB_MINUTES+' phút</p><p>Thắng nhận linh kiện, EXP và ĐRL. Thua mất tối đa 3 ĐRL và bị đẩy lui.</p>',[
+  const kind=S.guardians[room].kind,name=RPG.MOB_KINDS[kind].name;
+  showModal('BÊN KIA MÀN SƯƠNG','<div class="guardianPreview"><img src="'+QuestAssets.image('fog')+'" alt="Cổng sương"><img src="'+QuestAssets.image(kind)+'" alt="'+name+'"></div><p>'+name+' · Một mini-boss · '+RPG.CFG.BATTLE_MOB_MINUTES+' phút</p><p>Thắng nhận linh kiện, EXP và ĐRL. Thua mất tối đa 3 ĐRL và bị đẩy lui.</p>',[
     {label:'Bỏ qua',onClick:()=>closeModal()},
-    {label:'Chiến đấu',danger:true,onClick:()=>{closeModal(true);startGuardianBattle(room);}}
+    {label:'Bước vào màn sương',danger:true,onClick:()=>{closeModal(true);startGuardianBattle(room);}}
   ]);
 }
 function retreatFromRoom(){
@@ -2236,7 +2237,7 @@ const SUMMON_GLYPH = { sword:'🗡️', guard:'🛡️', swordsman:'⚔️' };
 const TARGET_LABEL = { self:'Bản thân', single:'1 mục tiêu', aoe:'Toàn bộ địch', summon:'Triệu hồi', none:'' };
 
 function unitLook(u){
-  if(!u.isSummon && u.f && u.f.mob) return { glyph:u.f.mobIcon||'👤', bg:'#241a33', meta:{ icon:'' } };
+  if(!u.isSummon && u.f && u.f.mob) return { glyph:u.f.minion?(u.f.mobIcon||'👤'):'', bg:'#241a33', meta:{ icon:u.f.minion?'':QuestAssets.image(u.f.mobKind) } };
   if(!u.isSummon && u.f && u.f.tiu) return { glyph:'', bg:'#302043', meta:{ icon:TIU_IMAGE } };
   if(u.isSummon) return { glyph:SUMMON_GLYPH[u.kind] || '✦', bg:'#4a3a8a' };
   if(u.f.isPlayer) return { glyph:'', bg:'#2a5a8a', meta:{icon:'assets/images/icons/player.png'} };
@@ -4753,6 +4754,14 @@ function tdInteractables(m){
     const fight=NPC_WORLD.fightFor(S,meta.id),task=NPC_WORLD.ensure(S).tasks[meta.id];
     list.push({kind:'npc', pos, meta, task, fight, label:fight?'⚔ '+meta.name+' đang giao chiến':task?NPC_WORLD.describeTask(S,meta.id):'💬 Gặp '+meta.name, act:()=>openNPCMenu(meta)});
   });
+  const guardian=S.guardians?.[room];
+  if(guardian&&!guardian.defeated){
+    list.push({kind:'guardian',pos:QuestAssets.spot(m),label:'Màn sương · '+RPG.MOB_KINDS[guardian.kind].name,act:()=>offerGuardian(room)});
+  }
+  const search=RPG.player().quests?.TOBY;
+  if(room==='PARK'&&search?.step===2&&!RPG.player().bonds?.TOBY){
+    list.push({kind:'friend',pos:QuestAssets.spot(m,5),label:'Friend · Nhiệm vụ của Toby',act:()=>openQuestModal(RPG.get('TOBY'))});
+  }
   const ev = S.activeEvents[room];
   if(ev){
     list.push({kind:'event', pos:tdSpot(m,'event',1),
@@ -5010,7 +5019,17 @@ function tdDraw(m, ts){
   list.forEach(it=>{
     const [cx,cy] = C(it.pos);
     const selected=near&&near.kind===it.kind&&near.pos[0]===it.pos[0]&&near.pos[1]===it.pos[1];
-    if(it.kind==='npcBattle'){
+    if(it.kind==='guardian'||it.kind==='friend'){
+      const gate=it.kind==='guardian',sprite=iconImg(QuestAssets.image(gate?'fog':'friend'));
+      const h=Math.round(tp*(gate?1.85:1.0)),w=Math.round(h*(gate?2/3:1));
+      ctx.save();ctx.imageSmoothingEnabled=false;
+      if(sprite)ctx.drawImage(sprite,Math.round(cx-w/2),Math.round(cy+tp*.35-h),w,h);
+      else{ctx.fillStyle='#c5c8d9';tdIcon(ctx,gate?'◈':'🐾',cx,cy,tp*.65);}
+      ctx.fillStyle=selected?'#f2ddb2':'#c5c8d9';ctx.font='bold 11px Roboto,sans-serif';ctx.textAlign='center';
+      ctx.fillText(gate?'MÀN SƯƠNG':'FRIEND',cx,cy+tp*.65);
+      if(selected){ctx.strokeStyle='#dcc68e';ctx.lineWidth=1;ctx.strokeRect(Math.round(cx-w/2-3),Math.round(cy+tp*.35-h-3),w+6,h+6);}
+      ctx.restore();
+    }else if(it.kind==='npcBattle'){
       ctx.fillStyle='#e6b76c';tdIcon(ctx,'⚔',cx,cy,tp*.55);
       ctx.strokeStyle='#dc946b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,tp*.55,0,Math.PI*2);ctx.stroke();
       ctx.font='bold 11px Roboto,sans-serif';ctx.textAlign='center';ctx.fillText('ĐANG GIAO CHIẾN',cx,cy-tp*.95);

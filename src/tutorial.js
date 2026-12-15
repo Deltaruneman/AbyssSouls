@@ -48,7 +48,7 @@
       { sel: "#roomBanner", title: "Bắt đầu xử lý", text: "Đến gần biểu tượng sự cố trong phòng rồi bấm <b>E</b> hoặc <b>Tương tác</b>. Hoàn thành mini-game nhận ĐRL; thất bại mất cơ hội nhận thưởng và có thể làm The TIU áp sát." },
       { title: "Các dạng thử thách", text: "Tìm biểu tượng khác lạ hoặc quả bóng thật; đảo đèn cho khớp mẫu; nối hai đầu dây cùng màu; trả lời câu hỏi; gõ lại chuỗi mũi tên; hoặc sắp số theo thứ tự. Màn hình của từng thử thách luôn ghi luật và thời gian còn lại. Làm sai có thể kết thúc ngay." },
       { title: "Ưu tiên theo khoảng cách", text: "Phần thưởng sự cố tăng theo đêm. Ưu tiên sự cố gần, còn nhiều thời gian và đường đi an toàn; đừng cố chạy vòng xa khi thể lực thấp hoặc The TIU đang sát bên." },
-      { title: "Mini-boss canh phòng", text: "Xem bảng Nhiệm vụ để tìm vị trí mini-boss. Đến đúng phòng rồi chọn Đấu mini-boss nếu muốn nhận thử thách. Thắng nhận ĐRL, EXP và linh kiện." },
+      { title: "Mini-boss sau màn sương", text: "Xem bảng Nhiệm vụ để tìm điểm thử thách. Đến gần cổng Màn sương, nhấn E hoặc nút tương tác rồi chọn Bước vào màn sương. Mỗi trận có một mini-boss. Bạn có thể bỏ qua và quay lại sau. Thắng nhận ĐRL, EXP và linh kiện." },
       { title: "Bẫy và phục kích", text: "Bẫy gài đặt tại phòng hiện tại, tồn tại giới hạn thời gian và làm đối thủ bước vào mất HP, mất lượt đầu ở trận kế tiếp. Đổi lại, hoạt động gây tiếng động có thể khiến The TIU nhảy đến gần." }
     ] },
     social: { name: "NPC, đồng đội & nhiệm vụ", icon: "🤝", steps: [
