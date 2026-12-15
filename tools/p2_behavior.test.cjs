@@ -28,8 +28,9 @@ test('Linh physically brings one owned healing item to a trusted injured player'
  const t=world.choosePlan(s,f);assert.equal(t.kind,'aid');assert.equal(t.target,'PLAYER');
  s.npcWorld.tasks.LINH=t;world.advance(s,1,{skipIds:['WIBU','TRONG','TOBY']});assert.equal(p.hp,30);
  s.npcRoom.LINH=s.playerRoom;Object.assign(s.worldActors.LINH,world.goal(s,'LINH'));
- world.advance(s,1,{skipIds:['WIBU','TRONG','TOBY']});assert.equal(p.hp,60);assert.equal(RPG.countItem(f,'bimbim'),0);
- world.advance(s,1,{skipIds:ids});assert.equal(p.hp,60);assert(Saves.valid(save(s)));
+ const healed=30+Math.round(p.maxHp*.30);
+ world.advance(s,1,{skipIds:['WIBU','TRONG','TOBY']});assert.equal(p.hp,healed);assert.equal(RPG.countItem(f,'bimbim'),0);
+ world.advance(s,1,{skipIds:ids});assert.equal(p.hp,healed);assert(Saves.valid(save(s)));
 });
 test('memories persist and cooperation changes Wibu caution and Linh support priority',()=>{
  const {s,world}=fixture();s.playerRoom='A';s.scavenge.A='water';

@@ -44,6 +44,32 @@ function build(m,id,tp){
   }
   ctx.restore();
  }
+ // Worn floor markings and tracks, baked once per room. Keep exits clear.
+ if(!p.outdoor){
+  const wear=random(hash(id+'-wear'));
+  for(let y=1;y<m.rows-1;y++)for(let x=1;x<m.cols-1;x++){
+   if(tile(m,x,y)!==0)continue;
+   ctx.save();ctx.translate(x*tp,y*tp);
+   ctx.fillStyle='#07132430';
+   ctx.fillRect(0,0,tp,1);ctx.fillRect(0,0,1,tp);
+   if(x===2&&y===2){
+    ctx.font='900 '+Math.round(tp*.62)+'px monospace';
+    ctx.fillStyle='#f6e3bd45';ctx.fillText(id.slice(0,2),tp*.1,tp*.78);
+   }else if(y===Math.floor(m.rows/2)&&id!=='LIB'){
+    ctx.fillStyle='#e9bd6c50';
+    ctx.fillRect(tp*.08,tp*.82,tp*.77,tp*.045);
+   }else if(wear()<.045){
+    ctx.translate(tp*.5,tp*.5);ctx.rotate(wear()*3);
+    for(let i=-2;i<=2;i++){
+     const dx=(i%2)*.11*tp,dy=i*.19*tp;
+     ctx.fillStyle='rgba(62,17,22,'+(.36-i*.09)+')';
+     ctx.fillRect(dx,dy,tp*.08,tp*.095);
+     ctx.fillRect(dx,dy+tp*.115,tp*.08,tp*.04);
+    }
+   }
+   ctx.restore();
+  }
+ }
  // Light fittings and windows are attached to existing walls.
  for(let x=3;x<m.cols-2;x+=5){
   if(tile(m,x,0)!==1)continue;

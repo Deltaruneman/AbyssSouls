@@ -14,6 +14,17 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
  await key('Escape');await waitFor(main);
  for(const [name,width,height]of [['desktop',1440,900],['large',2560,1440],['portrait',390,844],['small',320,568],['landscape',844,390],['tablet',1024,768]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1100});await sleep(100);
+  // Exercise wide HP values even when this run did not roll a summoner.
+  assert(await evaluate(`(()=>{
+    const enemy=document.querySelector('.duelCard.enemy'),probe=enemy.cloneNode(true);
+    probe.classList.add('summon');
+    probe.querySelector('.pkNum').textContent='6000/6000';
+    enemy.parentElement.append(probe);
+    try {
+      const row=probe.querySelector('.pkHpRow');
+      return row.scrollWidth<=row.clientWidth+1 && row.querySelector('.pkTrack').offsetWidth>0;
+    } finally {probe.remove();}
+  })()`),name+' summon HP overflow');
   const layout=await evaluate(`(()=>{const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height};};return {menu:rect(document.querySelector('#pkMenu')),auto:rect(document.querySelector('#pkAuto')),player:rect(document.querySelector('.duelCard.player')),enemy:rect(document.querySelector('.duelCard.enemy'))};})()`);
   for(const [part,r]of Object.entries(layout)){assert(r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1,name+' clips '+part+': '+JSON.stringify(r));}
   assert(layout.player.right<=layout.menu.x+1||layout.player.bottom<=layout.menu.y+1,name+' menu covers player');

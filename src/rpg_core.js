@@ -144,7 +144,7 @@
   const CLASSES = {
     fighter: {
       id: "fighter", name: "Đấu Sĩ", icon: "🛡️",
-      base: { hp: 100, atk: 20, def: 60, spd: 20 },
+      base: { hp: 110, atk: 20, def: 60, spd: 20 },
       passive: { id: "ironWill", name: "Ý chí thép", rageOnHit: 35,
                  desc: "Mỗi lần bị tấn công trúng, tích thêm 35 Nộ." },
       skills: [
@@ -219,7 +219,7 @@
 
     healer: {
       id: "healer", name: "Dược Sư", icon: "🧪",
-      base: { hp: 120, atk: 20, def: 50, spd: 30 },
+      base: { hp: 115, atk: 20, def: 50, spd: 30 },
       skills: [
         { id: "poison", lvl: 1, name: "Độc dược", target: "aoe",
           desc: "Gây độc (DoT) lên toàn bộ kẻ địch, cộng dồn tối đa 3 stack trên mỗi mục tiêu.",

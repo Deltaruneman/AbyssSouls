@@ -1070,7 +1070,13 @@ function refreshNightBrief(){
   const events=Object.keys(S.activeEvents||{}).map(room=>({room,distance:roomDistance(S.playerRoom,room),left:Math.max(0,Math.ceil(S.activeEvents[room].deadline-S.gameMinutes))})).sort((a,b)=>a.distance-b.distance||a.left-b.left);
   const next=events[0];
   const ambush=S.tiuHunt?.ambush&&S.tiuHunt.ambush.expires>S.gameMinutes?S.tiuHunt.ambush:null;
-  const goal=ambush?'Tránh lối có mai phục':next?'Xử lý sự cố · '+ROOM_DEF[next.room].name:S.chapter===1?'Sống sót đến hết đêm':S.night===1?'Chuẩn bị cho trận quyết định':'Thắng trận cuối để tốt nghiệp';
+  let goal=ambush?'Tránh lối có mai phục':next?'Xử lý sự cố · '+ROOM_DEF[next.room].name:S.chapter===1?'Sống sót đến hết đêm':S.night===1?'Chuẩn bị cho trận quyết định':'Thắng trận cuối để tốt nghiệp';
+  if(!ambush&&!next&&S.chapter===1&&S.night===1&&S.gameMinutes<15&&!S.tiuChase?.active&&!Object.values(S.talked||{}).some(Boolean)){
+    const nearby=wanderingNPCs().find(f=>S.npcRoom[f.id]===S.playerRoom);
+    if(nearby)goal='Đến gần '+nearby.name+' để trò chuyện';
+    else if(S.scavenge[S.playerRoom])goal='Tìm và nhặt vật phẩm trong phòng';
+    else goal='Qua cửa xanh để tìm sinh viên khác';
+  }
   const detail=ambush?'Cảnh giác tại '+ROOM_DEF[ambush.room].name+' · Q xem cách thoát':next?'Còn '+next.left+' phút · '+(next.distance===0?'Ngay tại khu vực này':'Cách '+next.distance+' chặng'):standingText(me)+' · Q để mở Nhật ký';
   el.classList.toggle('urgent',(!!next&&next.left<=10)||(S.chapter===1&&RPG.standing(me).atRisk));
   const html='<div class="briefCopy"><strong>'+escapeTutorialHtml(goal)+'</strong><span>'+escapeTutorialHtml(detail)+'</span></div><button type="button" title="Nhật ký [Q]" aria-label="Mở nhật ký">Q</button>';
