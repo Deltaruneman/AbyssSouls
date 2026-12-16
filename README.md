@@ -183,7 +183,7 @@ Sau cả hai kết quả, thang máy đưa bạn về tòa E. Cuộc gặp chỉ
 
 Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh như hướng dẫn đầu README.
 
-Phòng có ánh sáng riêng theo khu vực, cửa sổ, biển phòng, giấy rơi và bóng đổ đồ đạc. Thư viện và Căn tin thiên về ánh sáng ấm, phòng học và phòng máy dùng sắc lạnh, ngoài trời có mưa nhẹ. Vùng sáng quanh người chơi bị tường và vật cản che khuất nhưng nền phòng vẫn đủ sáng để thấy đường. Người chơi và NPC dùng ảnh hiện có cùng hoạt ảnh bước chân, chuyển động khi đứng yên và dấu hướng nhìn của người chơi.
+Phòng có ánh sáng riêng theo khu vực, cửa sổ, biển phòng, giấy rơi và bóng đổ đồ đạc. Thư viện và Căn tin thiên về ánh sáng ấm, phòng học và phòng máy dùng sắc lạnh, ngoài trời có mưa nhẹ. Vùng sáng quanh người chơi bị tường và vật cản che khuất nhưng nền phòng vẫn đủ sáng để thấy đường. Trên bản đồ, người chơi và NPC dùng [sprite toàn thân theo bốn hướng](assets/images/topdown/README.md) với hoạt ảnh đứng yên, đi bộ và chạy. Mũi tên vàng chỉ hướng nhìn của người chơi.
 
 Module `src/room_atmosphere.js` dựng lớp trang trí có bộ nhớ đệm và mặt nạ ánh sáng ở nửa độ phân giải. Mỗi phòng có tối đa 14 hạt bụi hoặc 22 vệt mưa, dùng chung vòng vẽ khám phá. Tạm dừng sẽ ngừng hoạt ảnh. Giảm chuyển động giữ ánh sáng tĩnh và tắt mưa, bụi cùng chuyển động nhân vật. Tắt chớp màn hình cũng ngừng biến thiên cường độ đèn. Các chi tiết mới không thay đổi va chạm hoặc vị trí tương tác.
 

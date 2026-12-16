@@ -40,8 +40,7 @@ const ROOM_FALLBACK_GRADIENT = {
   FIELD:"linear-gradient(135deg,#0e2018,#0c1410)"
 };
 
-/* NPC_META: icon = ảnh PNG vuông (avatar tròn: banner phòng, sân đấu, bản đồ). Chưa có ảnh → tự rơi về avatarText.
-   Thư mục ảnh: xem img/README.txt. Portrait trong hội thoại khai báo ở DLG.PORTRAITS (dialogue.js). */
+/* Ảnh đại diện cho giao diện và trận đấu. Bản đồ dùng TD_SPRITES riêng. */
 const NPC_META = {
   TheEscapedOne: { avatarBg:'#29153f', avatarText:'✦', icon:'assets/images/icons/TheEscapedOne.png' },
   WIBU:  { avatarBg:'#5a3a8a', avatarText:'', icon:'assets/images/icons/wibu.png' },
@@ -90,7 +89,15 @@ if(window.CombatAudio) window.CombatAudio.init(()=>window.UIT_SOUND_MUTED ? 0 : 
 const TIU_IMAGE = "assets/images/TIU.png";
 const TIU_WISPS = 'assets/vfx/tiu-wisps.png';
 iconImg(TIU_WISPS);
-const PLAYER_IMAGE = 'assets/images/icons/player.png';
+const TD_SPRITES = {
+  PLAYER:'assets/images/topdown/player.png',
+  WIBU:'assets/images/topdown/wibu.png',
+  LINH:'assets/images/topdown/changlinh.png',
+  TRONG:'assets/images/topdown/trong.png',
+  TOBY:'assets/images/topdown/toby.png',
+  TheEscapedOne:'assets/images/topdown/TheEscapedOne.png'
+};
+Object.values(TD_SPRITES).forEach(iconImg);
 function playTiuAttack(gain){
   const audio=$('jumpscareSfxAudio');
   audio.pause();
@@ -5019,38 +5026,28 @@ function tdIcon(ctx,ch,cx,cy,size){
   ctx.font = Math.round(size)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText(ch,cx,cy);
 }
-function tdPortrait(ctx,meta,cx,cy,tp,selected,motion={}){
-  const reduced=reducedMotion();
-  const r=tp*(motion.player ? .425 : .395),pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reduced,motion.phase||0,motion.facing||{x:0,y:1})||{bob:0,step:0,leanX:0,leanY:0,heading:0};
+function tdDrawActor(ctx,id,cx,cy,tp,motion){
+  const img=iconImg(TD_SPRITES[id]), {time,moving,sprinting,facing,phase}=motion;
+  const pose=window.RoomAtmosphere?.pose(time,!!moving,!!sprinting,reducedMotion(),phase,facing)
+    || {step:0,bob:0,leanX:0,leanY:0};
   ctx.save();
-  // Shadows stay on the floor when the actor changes facing.
-  ctx.save();ctx.translate(cx,cy);
-  ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath();ctx.ellipse(0,tp*.28,tp*(motion.moving ? .34 : .29),tp*.12,0,0,Math.PI*2);ctx.fill();
-  ctx.restore();
-  cy+=(pose.leanY-pose.bob)*tp;
-  cx+=pose.leanX*tp;
-  // Four round accents move in opposing pairs. The portrait stays upright.
-  if(motion.moving&&!reduced){
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(pose.heading);
-    ctx.strokeStyle='#10121d';ctx.lineWidth=Math.max(1,tp*.026);
-    const dot=(x,y,radius,color)=>{
-      ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();ctx.stroke();
-    };
-    for(const side of [-1,1]){
-      const swing=side*pose.step;
-      dot(side*tp*.18,r+tp*(.045-swing*.29),tp*.084,motion.player?'#d8bd86':'#8093aa');
-      dot(side*(r+tp*.078),swing*tp,tp*.074,motion.player?'#ffe1a9':'#b5c7dc');
-    }
-    ctx.restore();
-  }
-  ctx.fillStyle=meta.avatarBg||'#242830';ctx.strokeStyle=selected?'#e2be78':'#85909c';ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.stroke();
-  const img=iconImg(meta.icon);
+  ctx.fillStyle='rgba(0,0,0,.46)';
+  ctx.beginPath();ctx.ellipse(cx,cy+tp*.4,tp*(moving ? .31 : .26),tp*.095,0,0,Math.PI*2);ctx.fill();
   if(img){
-    const side=Math.min(img.naturalWidth,img.naturalHeight);
-    ctx.save();ctx.beginPath();ctx.arc(cx,cy,r-1,0,Math.PI*2);ctx.clip();
-    ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,cx-r,cy-r,r*2,r*2);ctx.restore();
-  }else{ctx.fillStyle='#fff';tdIcon(ctx,meta.avatarText||'?',cx,cy,tp*.4);}
+    // Hàng xuống, phải, lên. Lật riêng hình khi đi trái, giữ bóng ở dưới chân.
+    const side=Math.abs(facing.x)>0&&Math.abs(facing.x)>=Math.abs(facing.y);
+    const row=side ? 1 : facing.y<0 ? 2 : 0;
+    const col=pose.step<-.08 ? 0 : pose.step>.08 ? 2 : 1;
+    const frame=img.naturalWidth/3, size=Math.round(tp*(id==='PLAYER' ? 1.14 : 1.08));
+    // Đế giày nằm ở dòng 92 trong mỗi ô cao 96 px.
+    const feet=cy+tp*(.42+pose.leanY-pose.bob);
+    ctx.translate(Math.round(cx+pose.leanX*tp),Math.round(feet-size*92/96));
+    if(side&&facing.x<0)ctx.scale(-1,1);
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(img,col*frame,row*frame,frame,frame,-size/2,0,size,size);
+  }else{
+    ctx.fillStyle='#fff';tdIcon(ctx,id==='PLAYER'?'👤':id[0],cx,cy,tp*.5);
+  }
   ctx.restore();
 }
 function tdDrawTiu(ctx,tp,ox,oy,t){
@@ -5188,26 +5185,25 @@ function tdDraw(m, ts){
     } else if(it.kind==='npc'){
       const mt = it.meta;
       const actor=S.worldActors?.[mt.id];
-      tdPortrait(ctx,mt,cx,cy,tp,selected,{time:t,moving:actor?.moving,sprinting:!!(actor?.moving&&actor?.panicking),facing:{x:actor?.faceX||0,y:actor?.faceY??1},phase:tdHash(mt.id||'npc')%6});
+      tdDrawActor(ctx,mt.id,cx,cy,tp,{time:t,moving:actor?.moving,sprinting:!!(actor?.moving&&actor?.panicking),facing:{x:actor?.faceX||0,y:actor?.faceY??1},phase:tdHash(mt.id||'npc')%6});
       if(S.worldActors?.[mt.id]?.panicking){
         ctx.save();ctx.fillStyle='#ffbd85';ctx.font='bold 12px Roboto, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
         const text='! '+mt.name+' · Chạy mau!',half=ctx.measureText(text).width/2;
-        ctx.fillText(text,Math.max(half+4,Math.min(W-half-4,cx)),Math.max(17,cy-tp*.55));ctx.restore();
+        ctx.fillText(text,Math.max(half+4,Math.min(W-half-4,cx)),Math.max(17,cy-tp*.68));ctx.restore();
       }else if(!selected&&!it.fight){
         ctx.save();ctx.fillStyle = '#c1cad4'; ctx.font = '11px Roboto, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
         const text=mt.name+(it.task?({loot:' ◇',aid:' ♥',duel:' ⚔',retreat:' ↗'}[it.task.kind]||' 🔧'):''),half=ctx.measureText(text).width/2;
-        ctx.fillText(text,Math.max(half+4,Math.min(W-half-4,cx)),Math.max(16,cy-tp*.5));ctx.restore();
+        ctx.fillText(text,Math.max(half+4,Math.min(W-half-4,cx)),Math.max(16,cy-tp*.68));ctx.restore();
       }
     }
   });
 
   tdDrawTiu(ctx,tp,ox,oy,t);
   const px = ox+TD.x*tp, py = oy+TD.y*tp;
-  tdPortrait(ctx,{icon:PLAYER_IMAGE,avatarBg:'#242830',avatarText:'👤'},px,py,tp,TD.sprinting,
-    {time:t,moving:TD.moving,sprinting:TD.sprinting,player:true,facing:TD.face});
+  tdDrawActor(ctx,'PLAYER',px,py,tp,{time:t,moving:TD.moving,sprinting:TD.sprinting,facing:TD.face});
   // Small facing marker separates the player from nearby NPCs.
   ctx.save();ctx.strokeStyle='#e7cf91';ctx.lineWidth=Math.max(1,tp*.045);
-  const fx=px+TD.face.x*tp*.64,fy=py+TD.face.y*tp*.64;
+  const fx=px+TD.face.x*tp*.75,fy=py+TD.face.y*tp*.75;
   ctx.beginPath();ctx.moveTo(fx-TD.face.y*tp*.08,fy+TD.face.x*tp*.08);
   ctx.lineTo(fx+TD.face.x*tp*.09,fy+TD.face.y*tp*.09);
   ctx.lineTo(fx+TD.face.y*tp*.08,fy-TD.face.x*tp*.08);ctx.stroke();ctx.restore();

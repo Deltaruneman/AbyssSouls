@@ -47,23 +47,25 @@ test('gait headings and sideways body sway follow all eight directions without r
  }
  assert(Math.abs(art.pose(0,false,false,false,0,{x:0,y:0}).heading)<1e-8);
 });
-test('portraits have four round gait markers while moving, upright faces and no idle limbs',()=>{
- const c={window:{RoomAtmosphere:art},reducedMotion:()=>false,iconImg:()=>({naturalWidth:32,naturalHeight:32}),Math};
- vm.createContext(c);vm.runInContext(source.slice(source.indexOf('function tdPortrait('),source.indexOf('function tdDrawTiu(')),c);
- for(const facing of [{x:0,y:1},{x:1,y:0},{x:0,y:-1},{x:-1,y:0},{x:1,y:-1}]){
-  let angle=0;const stack=[],dots=[],images=[],shadows=[];
-  const ctx={save(){stack.push(angle);},restore(){angle=stack.pop();},translate(){},rotate(a){angle+=a;},beginPath(){},ellipse(){shadows.push(angle);},fill(){},arc(x,y,r){if(r<5)dots.push(angle);},stroke(){},clip(){},
-   drawImage(){images.push(angle);}};
-  c.tdPortrait(ctx,{},0,0,40,false,{time:.1,moving:true,facing});
-  const want=art.pose(.1,true,false,false,0,facing).heading;
-  assert.equal(dots.length,4);assert(dots.every(a=>Math.abs(a-want)<1e-8));assert.deepEqual(images,[0]);
-  assert.deepEqual(shadows,[0],'The floor shadow must not rotate above or beside the portrait');
-  dots.length=0;
-  c.tdPortrait(ctx,{},0,0,40,false,{player:true,facing});
-  assert.equal(dots.length,0);
-  c.reducedMotion=()=>true;
-  c.tdPortrait(ctx,{},0,0,40,false,{player:true,moving:true,facing});
-  assert.equal(dots.length,0);c.reducedMotion=()=>false;
+test('map actors use separate 3x3 sprite sheets with mirrored left, alternating steps and stable shadows',()=>{
+ const sheets=vm.runInNewContext(source.slice(source.indexOf('const TD_SPRITES ='),source.indexOf('Object.values(TD_SPRITES)'))+';TD_SPRITES');
+ const c={window:{RoomAtmosphere:art},TD_SPRITES:sheets,reducedMotion:()=>false,iconImg:src=>({src,naturalWidth:288})};
+ vm.createContext(c);vm.runInContext(source.slice(source.indexOf('function tdDrawActor('),source.indexOf('function tdDrawTiu(')),c);
+ for(const id of ['PLAYER','WIBU','LINH','TRONG','TOBY','TheEscapedOne']){
+  assert.match(sheets[id],/^assets\/images\/topdown\//);
+  const png=fs.readFileSync(require.resolve('../'+sheets[id]));
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[288,288,6]);
+  for(const [x,y,row] of [[0,1,0],[1,0,1],[0,-1,2],[-1,0,1],[-1,-1,1],[0,0,0]]){
+   for(const [time,moving,reduced,col] of [[.1,true,false,2],[.4,true,false,0],[.1,false,false,1],[.1,true,true,1]]){
+    let flip=1,draw,shadow;
+    const ctx={save(){},restore(){},beginPath(){},fill(){},translate(){},scale(s){flip=s;},
+     ellipse(cx,cy){shadow=[cx,cy,flip];},drawImage(img,sx,sy,w,h){draw=[img.src,sx,sy,w,h,flip];}};
+    c.reducedMotion=()=>reduced;
+    c.tdDrawActor(ctx,id,10,20,40,{time,moving,facing:{x,y}});
+    assert.deepEqual(draw,[sheets[id],col*96,row*96,96,96,x<0?-1:1]);
+    assert.deepEqual(shadow,[10,36,1]);
+   }
+  }
  }
 });
 test('player facing uses actual diagonal and wall-slide displacement and never animates against a blocked wall',()=>{

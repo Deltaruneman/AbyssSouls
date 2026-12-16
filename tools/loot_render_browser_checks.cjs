@@ -39,7 +39,7 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,sleep}
       CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
         if(this.canvas.id==='tdCanvas'&&paintFrame)paintFrame.order++;
         if(img.src?.includes('/images/components/'))materialFrames.push({src:img.src,smooth:this.imageSmoothingEnabled});
-        const id=Object.entries({WIBU:'wibu',LINH:'changlinh',TRONG:'trong',TOBY:'toby'}).find(([id,name])=>img.src?.endsWith('/icons/'+name+'.png'))?.[0];
+        const id=Object.entries({WIBU:'wibu',LINH:'changlinh',TRONG:'trong',TOBY:'toby'}).find(([id,name])=>img.src?.endsWith('/topdown/'+name+'.png'))?.[0];
         if(id){const a=S.worldActors[id];actorFrames.push({id,room:a?.room,visible:S.playerRoom,moving:a?.moving,panic:a?.panicking});if(this.canvas.id==='tdCanvas'&&paintFrame)paintFrame.npcs.push({id,order:paintFrame.order});}
         return renderDraw.call(this,img,...args);
       };
@@ -86,5 +86,5 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,sleep}
     assert(await evaluate("actorFrames.some(f=>f.id==='WIBU'&&f.room===f.visible)"));
     await screenshot('npc-arrival-'+panic);
   }
-  console.log('PASS: six initial loot points, four pixel materials drawn and collected, NPC walking/panic door transitions without ghost portraits, and sprint gait.');
+  console.log('PASS: six initial loot points, four pixel materials drawn and collected, NPC walking/panic door transitions without ghost sprites, and sprint gait.');
 };

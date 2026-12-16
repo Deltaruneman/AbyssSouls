@@ -23,10 +23,10 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   await key('Escape');const frozen=await evaluate('JSON.stringify(S.worldActors)');await sleep(250);
   assert.equal(await evaluate('JSON.stringify(S.worldActors)'),frozen,'Actors moved through a pause menu');await key('Escape');
   // Capture the real canvas image draws, including dimensions of the unmasked TIU.
-  await evaluate(`window.actorDraws=[];window.actorDraw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(img,...args){if(img.src&&(img.src.endsWith('/icons/player.png')||img.src.endsWith('/images/TIU.png')))actorDraws.push({src:img.src,w:args.at(-2),h:args.at(-1)});return actorDraw.call(this,img,...args);};S.tiuOn=true;S.invulnUntil=0;S.worldActors.TIU={room:'A',x:18.5,y:4.5,to:null,idle:0};`);
+  await evaluate(`window.actorDraws=[];window.actorDraw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(img,...args){if(img.src&&(img.src.endsWith('/topdown/player.png')||img.src.endsWith('/images/TIU.png')))actorDraws.push({src:img.src,w:args.at(-2),h:args.at(-1)});return actorDraw.call(this,img,...args);};S.tiuOn=true;S.invulnUntil=0;S.worldActors.TIU={room:'A',x:18.5,y:4.5,to:null,idle:0};`);
   await sleep(600);
   assert(await evaluate(`S.worldActors.TIU.x<18.4 && S.worldActors.TIU.x>14.5 && document.querySelector('#mgModal').classList.contains('hidden') && document.querySelector('#jumpscareOverlay').classList.contains('hidden')`),'TIU teleported or caught from across room');
-  assert(await evaluate(`(()=>{const p=actorDraws.find(d=>d.src.includes('player.png')),t=actorDraws.find(d=>d.src.includes('TIU.png'));return p&&t&&t.w>p.w*3;})()`),'Player portrait or large TIU image missing');
+  assert(await evaluate(`(()=>{const p=actorDraws.find(d=>d.src.includes('player.png')),t=actorDraws.find(d=>d.src.includes('TIU.png'));return p&&t&&t.h>p.h*3&&Math.abs(t.w/t.h-.75)<.001;})()`),'Player sprite or large TIU image missing');
   await screenshot('world-player-npc-tiu');
   await evaluate(`CanvasRenderingContext2D.prototype.drawImage=actorDraw;S.worldActors.TIU={room:'A',x:S.tdX+.4,y:S.tdY,to:null,idle:0};`);
   await waitFor("document.querySelector('#jumpscareOverlay.lunge') && document.querySelector('#jsMonster').naturalWidth>0");
