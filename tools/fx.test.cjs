@@ -65,7 +65,7 @@ test('puzzle pressure independently respects shake, flash and reduced motion; cl
     const timers=new Map(),nodes=new Map();let next=0;
     function node(){const classes=new Set();return {id:'',classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c)},closest:()=>true,appendChild(n){nodes.set(n.id,n);}};}
     const box=node();nodes.set('mgBox',box);nodes.set('mgModal',node());
-    const ctx={SETTINGS:{shake,flash},S:{night:1},TIU_JUMPSCARE_SFX:'',window:{matchMedia:()=>({matches:reduced})},
+    const ctx={SETTINGS:{shake,flash},S:{night:1},playTiuAttack(){},window:{matchMedia:()=>({matches:reduced})},
       document:{getElementById:id=>nodes.get(id),createElement:node},rand:a=>a,
       setTimeout:fn=>{const id=++next;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)};
     vm.createContext(ctx);

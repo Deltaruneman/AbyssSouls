@@ -1524,6 +1524,550 @@
       ],
       "columns": 2,
       "rows": 1
+    },
+    "SCHOOL": {
+      "file": "night-school.png",
+      "label": "SCHOOL",
+      "width": 1254,
+      "height": 1254,
+      "sprites": [
+        {
+          "index": 0,
+          "name": "red seat",
+          "x": 38,
+          "y": 33,
+          "w": 239,
+          "h": 259
+        },
+        {
+          "index": 1,
+          "name": "speaker",
+          "x": 384,
+          "y": 18,
+          "w": 173,
+          "h": 283
+        },
+        {
+          "index": 2,
+          "name": "lectern",
+          "x": 672,
+          "y": 18,
+          "w": 225,
+          "h": 283
+        },
+        {
+          "index": 3,
+          "name": "plant",
+          "x": 964,
+          "y": 16,
+          "w": 253,
+          "h": 286
+        },
+        {
+          "index": 4,
+          "name": "notebook desk",
+          "x": 39,
+          "y": 353,
+          "w": 236,
+          "h": 259
+        },
+        {
+          "index": 5,
+          "name": "paper desk",
+          "x": 353,
+          "y": 353,
+          "w": 235,
+          "h": 259
+        },
+        {
+          "index": 6,
+          "name": "satchel desk",
+          "x": 667,
+          "y": 352,
+          "w": 235,
+          "h": 260
+        },
+        {
+          "index": 7,
+          "name": "teacher desk",
+          "x": 945,
+          "y": 335,
+          "w": 301,
+          "h": 272
+        },
+        {
+          "index": 8,
+          "name": "computer",
+          "x": 20,
+          "y": 653,
+          "w": 273,
+          "h": 268
+        },
+        {
+          "index": 9,
+          "name": "error screen",
+          "x": 334,
+          "y": 653,
+          "w": 273,
+          "h": 268
+        },
+        {
+          "index": 10,
+          "name": "server",
+          "x": 674,
+          "y": 638,
+          "w": 219,
+          "h": 287
+        },
+        {
+          "index": 11,
+          "name": "network",
+          "x": 972,
+          "y": 654,
+          "w": 247,
+          "h": 258
+        },
+        {
+          "index": 12,
+          "name": "book desk",
+          "x": 31,
+          "y": 981,
+          "w": 252,
+          "h": 248
+        },
+        {
+          "index": 13,
+          "name": "empty desk",
+          "x": 345,
+          "y": 981,
+          "w": 251,
+          "h": 248
+        },
+        {
+          "index": 14,
+          "name": "chair",
+          "x": 691,
+          "y": 976,
+          "w": 186,
+          "h": 255
+        },
+        {
+          "index": 15,
+          "name": "bag chair",
+          "x": 999,
+          "y": 975,
+          "w": 193,
+          "h": 255
+        }
+      ]
+    },
+    "CAMPUS": {
+      "file": "night-campus.png",
+      "label": "CAMPUS",
+      "width": 1254,
+      "height": 1254,
+      "sprites": [
+        {
+          "index": 0,
+          "name": "books",
+          "x": 29,
+          "y": 9,
+          "w": 254,
+          "h": 288
+        },
+        {
+          "index": 1,
+          "name": "lit books",
+          "x": 343,
+          "y": 9,
+          "w": 254,
+          "h": 289
+        },
+        {
+          "index": 2,
+          "name": "loose books",
+          "x": 657,
+          "y": 9,
+          "w": 254,
+          "h": 290
+        },
+        {
+          "index": 3,
+          "name": "catalog",
+          "x": 964,
+          "y": 9,
+          "w": 266,
+          "h": 289
+        },
+        {
+          "index": 4,
+          "name": "food",
+          "x": 22,
+          "y": 341,
+          "w": 270,
+          "h": 269
+        },
+        {
+          "index": 5,
+          "name": "kitchen",
+          "x": 332,
+          "y": 348,
+          "w": 274,
+          "h": 261
+        },
+        {
+          "index": 6,
+          "name": "table",
+          "x": 648,
+          "y": 349,
+          "w": 271,
+          "h": 255
+        },
+        {
+          "index": 7,
+          "name": "tray table",
+          "x": 962,
+          "y": 349,
+          "w": 271,
+          "h": 255
+        },
+        {
+          "index": 8,
+          "name": "red bike",
+          "x": 76,
+          "y": 635,
+          "w": 164,
+          "h": 299
+        },
+        {
+          "index": 9,
+          "name": "blue bike",
+          "x": 389,
+          "y": 635,
+          "w": 164,
+          "h": 299
+        },
+        {
+          "index": 10,
+          "name": "black bike",
+          "x": 703,
+          "y": 635,
+          "w": 164,
+          "h": 299
+        },
+        {
+          "index": 11,
+          "name": "hazard case",
+          "x": 970,
+          "y": 682,
+          "w": 256,
+          "h": 207
+        },
+        {
+          "index": 12,
+          "name": "footballs",
+          "x": 30,
+          "y": 978,
+          "w": 256,
+          "h": 253
+        },
+        {
+          "index": 13,
+          "name": "net",
+          "x": 329,
+          "y": 973,
+          "w": 276,
+          "h": 257
+        },
+        {
+          "index": 14,
+          "name": "fan",
+          "x": 653,
+          "y": 965,
+          "w": 266,
+          "h": 269
+        },
+        {
+          "index": 15,
+          "name": "vent",
+          "x": 965,
+          "y": 975,
+          "w": 262,
+          "h": 253
+        }
+      ]
+    },
+    "MATERIALS": {
+      "file": "night-materials.png",
+      "label": "MATERIALS",
+      "width": 1254,
+      "height": 1254,
+      "sprites": [
+        {
+          "index": 0,
+          "name": "indigo carpet",
+          "x": 4,
+          "y": 4,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 1,
+          "name": "blue tiles",
+          "x": 318,
+          "y": 4,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 2,
+          "name": "steel",
+          "x": 631,
+          "y": 4,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 3,
+          "name": "parquet",
+          "x": 945,
+          "y": 4,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 4,
+          "name": "marble",
+          "x": 4,
+          "y": 318,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 5,
+          "name": "walnut",
+          "x": 318,
+          "y": 318,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 6,
+          "name": "checkerboard",
+          "x": 631,
+          "y": 318,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 7,
+          "name": "asphalt",
+          "x": 945,
+          "y": 318,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 8,
+          "name": "grass",
+          "x": 4,
+          "y": 631,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 9,
+          "name": "concrete",
+          "x": 318,
+          "y": 631,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 10,
+          "name": "red carpet",
+          "x": 631,
+          "y": 631,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 11,
+          "name": "stage",
+          "x": 945,
+          "y": 631,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 12,
+          "name": "panels",
+          "x": 4,
+          "y": 945,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 13,
+          "name": "plaster",
+          "x": 318,
+          "y": 945,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 14,
+          "name": "corrugated steel",
+          "x": 631,
+          "y": 945,
+          "w": 305,
+          "h": 305
+        },
+        {
+          "index": 15,
+          "name": "ivy",
+          "x": 945,
+          "y": 945,
+          "w": 305,
+          "h": 305
+        }
+      ]
+    },
+    "FITTINGS": {
+      "file": "night-fixtures.png",
+      "label": "FITTINGS",
+      "width": 1254,
+      "height": 1254,
+      "sprites": [
+        {
+          "index": 0,
+          "name": "closed lift",
+          "x": 47,
+          "y": 35,
+          "w": 229,
+          "h": 259
+        },
+        {
+          "index": 1,
+          "name": "open lift",
+          "x": 357,
+          "y": 36,
+          "w": 229,
+          "h": 258
+        },
+        {
+          "index": 2,
+          "name": "glass",
+          "x": 650,
+          "y": 65,
+          "w": 268,
+          "h": 220
+        },
+        {
+          "index": 3,
+          "name": "bench",
+          "x": 957,
+          "y": 103,
+          "w": 281,
+          "h": 169
+        },
+        {
+          "index": 4,
+          "name": "wooden door",
+          "x": 38,
+          "y": 343,
+          "w": 245,
+          "h": 266
+        },
+        {
+          "index": 5,
+          "name": "school door",
+          "x": 386,
+          "y": 343,
+          "w": 171,
+          "h": 267
+        },
+        {
+          "index": 6,
+          "name": "lab door",
+          "x": 654,
+          "y": 339,
+          "w": 258,
+          "h": 271
+        },
+        {
+          "index": 7,
+          "name": "gate",
+          "x": 963,
+          "y": 351,
+          "w": 268,
+          "h": 253
+        },
+        {
+          "index": 8,
+          "name": "breaker",
+          "x": 48,
+          "y": 652,
+          "w": 224,
+          "h": 259
+        },
+        {
+          "index": 9,
+          "name": "console",
+          "x": 334,
+          "y": 663,
+          "w": 273,
+          "h": 248
+        },
+        {
+          "index": 10,
+          "name": "charger",
+          "x": 682,
+          "y": 644,
+          "w": 202,
+          "h": 274
+        },
+        {
+          "index": 11,
+          "name": "workbench",
+          "x": 957,
+          "y": 661,
+          "w": 277,
+          "h": 252
+        },
+        {
+          "index": 12,
+          "name": "sconce",
+          "x": 72,
+          "y": 962,
+          "w": 163,
+          "h": 265
+        },
+        {
+          "index": 13,
+          "name": "window",
+          "x": 351,
+          "y": 968,
+          "w": 241,
+          "h": 251
+        },
+        {
+          "index": 14,
+          "name": "floodlight",
+          "x": 648,
+          "y": 994,
+          "w": 271,
+          "h": 211
+        },
+        {
+          "index": 15,
+          "name": "planter",
+          "x": 952,
+          "y": 980,
+          "w": 284,
+          "h": 243
+        }
+      ]
     }
   }
 }

@@ -18,14 +18,14 @@ test('all solid furniture outside the stage and elevators has an explicit valid 
  }
 });
 test('auditorium seats use one upright model while workstations, partitions, shelves and parking rows face their aisles',()=>{
- assert.equal(tiles.decorAt(maps.A,'A',5,7).atlas,'SEATING');assert.equal(tiles.decorAt(maps.A,'A',5,7).sprite,0);assert.equal(tiles.decorAt(maps.A,'A',5,7).facing,'north');assert.equal(tiles.decorAt(maps.A,'A',5,7).turn,0);
+ assert.equal(tiles.decorAt(maps.A,'A',5,7).atlas,'SCHOOL');assert.equal(tiles.decorAt(maps.A,'A',5,7).sprite,0);assert.equal(tiles.decorAt(maps.A,'A',5,7).facing,'north');assert.equal(tiles.decorAt(maps.A,'A',5,7).turn,0);
  assert.equal(tiles.decorAt(maps.C,'C',6,3).facing,'west');
  assert.equal(tiles.decorAt(maps.C,'C',7,3).facing,'east');
  assert.equal(tiles.decorAt(maps.E,'E',12,8).facing,'east');
  assert.equal(tiles.decorAt(maps.E,'E',15,8).facing,'west');
  assert.equal(tiles.decorAt(maps.LIB,'LIB',3,7).facing,'north');
- assert.equal(tiles.decorAt(maps.PARK,'PARK',3,3).turn,0);
- assert.equal(tiles.decorAt(maps.PARK,'PARK',3,6).turn,Math.PI);
+ assert.equal(tiles.decorAt(maps.PARK,'PARK',3,3).turn,Math.PI);
+ assert.equal(tiles.decorAt(maps.PARK,'PARK',3,6).turn,0);
  for(const [x,y,want]of [[0,5,'east'],[19,6,'west'],[9,0,'south'],[7,11,'north']])assert.equal(tiles.doorFacing({cols:20,rows:12},x,y),want);
 });
 test('rotated rectangular sprites stay inside their original solid cell at every quarter turn',()=>{

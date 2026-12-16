@@ -88,6 +88,8 @@ Menu chính lưu kỷ lục, thành tựu, hồ sơ sinh viên, ký ức và cá
 - **Đêm 3 – Chặn đường** giữ nhịp 14–24 phút, nghe thêm tiếng cửa và dự đoán một lối ra khác để mai phục. HUD, Nhật ký và bản đồ báo trước 12 phút game. The TIU tự tìm đường tới cửa được báo. Mai phục hết hạn sau 60 phút, hai kế hoạch cách nhau ít nhất 90 phút. Khi người chơi bước vào phòng mai phục có hai phút game để phản ứng. Cắt đuôi sau ba lần đổi phòng.
 - Khi phát hiện người chơi, The TIU tăng tốc từ 5,8 ô/giây ở đêm đầu lên 6,5 ô/giây ở đêm 3. Nó có thể bắt sinh viên gần đó rồi tiếp tục đuổi bạn. NPC thấy The TIU sẽ bỏ dở công việc hoặc giao chiến để chạy về cửa. Nếu bị bắt, NPC mất tối đa 5 ĐRL và khoảng 35% HP hiện tại, còn ít nhất 1 HP và được miễn bắt lại trong 60 phút game. Căn tin trong giờ an toàn không tạo dấu âm thanh hoặc điểm mai phục. Glitch, rung màn hình và viền đỏ kéo dài suốt cuộc đuổi bắt. Tắt rung/chớp hoặc bật giảm chuyển động vẫn giữ cảnh báo tĩnh. Chapter 2 giữ cơ chế tuần tra.
 
+- Khi The TIU bắt được bạn, đồng hồ và di chuyển tạm dừng. Cảnh The TIU lao tới kéo dài 0,9 giây rồi hiện **Đối đầu** và **Bỏ cuộc**. Chế độ giảm chuyển động thay bằng ảnh tĩnh trong 0,45 giây. Âm lượng, tắt tiếng, rung và chớp đỏ theo cài đặt của bạn.
+
 ### Sự cố và mini-boss
 
 Thanh thời gian chuyển đỏ khi còn 5 giây. Ở các thử thách ngoài Tòa D, mỗi lần chọn sai hoặc xác nhận sai trừ 3 giây và giữ tiến độ. Chuyển sang thẻ trình duyệt khác sẽ tạm dừng đồng hồ.
@@ -172,7 +174,7 @@ Sau cả hai kết quả, thang máy đưa bạn về tòa E. Cuộc gặp chỉ
 - `styles/style.css`: giao diện chung; `styles/exploration.css` và `src/exploration_ui.js`: bố cục khám phá, menu tiện ích, nhãn tương tác và thông báo; `styles/battle.css`: bố cục chiến đấu; `styles/menus.css`: menu dùng chung và túi đồ với vùng cuộn, nút đóng cố định trên desktop/mobile.
 - `assets/`: ảnh, bản đồ, nhạc, âm thanh và gói VFX.
 - `assets/images/pixel/`: 16 PNG nền trong suốt, mỗi icon đúng 16×16 px (5 class + 11 vật phẩm tiêu hao), kèm atlas, preview và prompt. `src/game_assets.js` nối ảnh vào hồ sơ, túi đồ, cửa hàng, chế tạo và combat; ảnh phóng bằng nearest-neighbor để giữ nét pixel.
-- `assets/tiles/uit/`: 11 atlas nội thất/sàn/tường gồm 176 sprite; prompt, metadata cắt sprite và hướng dẫn nằm trong thư mục này. `src/room_tiles.js` dựng đồ họa phòng từ tile, dùng cùng lưới va chạm và điểm tương tác hiện có.
+- `src/room_tiles.js` dựng cả 10 khu bằng 64 tile trong bốn atlas `night-*.png`. [Hướng dẫn bộ tile](assets/tiles/uit/README.md) mô tả cách thay sprite và kiểm tra va chạm.
 - VFX chiến đấu dùng theme **Flat Night** tại `assets/vfx/Cooked_FX_FREE_Flat_Night/Cooked_FX_FREE/Flat_Night/PNG_1x/`; metadata frame nằm trong `Flat_Night/anims.json`, giấy phép gốc được giữ cùng gói tải về.
 - `src/battle_fx.js` phối hiệu ứng lấy đà, projectile và va chạm theo hệ/kỹ năng. HP, số sát thương và âm thanh cập nhật tại điểm chạm; mỗi trận dùng một vòng hoạt ảnh, tối đa 24 FX đang sống. Chế độ giảm chuyển động dùng frame tĩnh và bỏ phần bay; Auto, Nhanh và luật sát thương dùng cơ chế hiện có.
 

@@ -4,7 +4,7 @@
    File này bổ sung:
      - Lựa chọn hội thoại (VN):  ↑↓ / W S chọn · Enter/Space/J/E xác nhận · 1-4 chọn nhanh (có sẵn)
      - Tiếp tục hội thoại:       Enter / Space / J
-     - Menu chính, Tạm dừng, Game over, Thắng đêm, Jumpscare
+     - Menu chính, Tạm dừng, Game over, Thắng đêm
      - Cài đặt: ↑↓ chọn dòng · Enter bật/tắt · ←→ chỉnh âm lượng · Esc quay lại
      - Bản đồ: ←↑↓→ chọn khu vực liền kề (viền xanh) · Enter đi · Esc/M đóng
    ========================================================================= */
@@ -50,10 +50,7 @@
       return { name: "settings", items: rows, back: $("backFromSettings") };
     }
     if (shown("pauseMenu")) return { name: "list", items: pick(["pauseResumeBtn", "pauseSaveBtn", "pauseSettingsBtn", "pauseMainMenuBtn"]), back: $("pauseResumeBtn") };
-    if (shown("jumpscareOverlay")) {
-      var j = pick(["jsContinueBtn", "jsGiveUpBtn"]);
-      return j.length ? { name: "list", items: j } : null;
-    }
+    if (shown("jumpscareOverlay")) return null;
     if (shown("gameOverScreen")) return { name: "list", items: pick(["retryBtn", "menuFromGameOver"]) };
     if (shown("winScreen")) return { name: "list", items: pick(["nextNightBtn", "menuFromWin"]) };
     if (shown("titleScreen")) return { name: "list", items: pick(["continueBtn", "startBtn", "settingsBtn", "archiveBtn"]) };

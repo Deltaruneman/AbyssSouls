@@ -87,6 +87,11 @@ async function run(){
     await require('./journey_browser_checks.cjs')({evaluate,waitFor,key,click,send,screenshot,finishDialogue});
     assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
   }
+  if(process.argv.includes('--world-only')){
+    await key('Escape');await click('#pauseSaveBtn');await key('Escape');await waitFor('TiuGame.canExplore()');
+    await require('./world_browser_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep});
+    assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
+  }
   if(process.argv.includes('--layout-only')){
     await require('./room_tiles_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
     await require('./map_layout_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep,key});

@@ -4,7 +4,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
  const saved=await evaluate("localStorage.getItem('uit_savegame_v2')");
  try{
   await evaluate("S.paused=true;S.tiuOn=false;S.guardians={};S.activeEvents={};RoomTiles.preload();");
-  await waitFor("Object.keys(RoomTiles.status().atlases).length===12&&Object.values(RoomTiles.status().atlases).every(a=>a.ready)");
+  await waitFor("['SCHOOL','CAMPUS','MATERIALS','FITTINGS'].every(k=>RoomTiles.status().atlases[k]?.ready)&&Object.values(RoomTiles.status().atlases).every(a=>a.ready)");
   const collision=await evaluate("JSON.stringify(Object.fromEntries(Object.entries(TD_MAPS).map(([id,m])=>[id,{tiles:m.tiles,exits:m.exits}])))");
   for(const id of ['A','C','LIB','CANTEEN','PARK','FIELD','E_ROOFTOP']){
    const room=id==='E_ROOFTOP'?'E':id;
@@ -34,7 +34,9 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
   assert.equal(await evaluate("RoomAtmosphere.status().time"),pausedTime);
   assert.equal(await evaluate("document.querySelector('#tdCanvas').toDataURL()"),paused,'Paused room kept animating');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
-  await evaluate("S.paused=false");await sleep(150);
+  // Reduced motion still allows roaming NPCs. Keep them outside the room for pixel comparisons.
+  await evaluate("for(const [id,a] of Object.entries(S.worldActors))if(id!=='TIU'){a.room=S.npcRoom[id]='FIELD';a.to=null;} S.paused=false");
+  await waitFor("RoomAtmosphere.status().motes===0");
   const quiet=await evaluate("document.querySelector('#tdCanvas').toDataURL()");await sleep(180);
   assert.equal(await evaluate("RoomAtmosphere.status().motes"),0);
   assert.equal(await evaluate("document.querySelector('#tdCanvas').toDataURL()"),quiet,'Reduced motion kept ambient animation');

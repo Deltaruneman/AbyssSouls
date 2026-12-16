@@ -1,0 +1,106 @@
+{
+  "atlases": [
+    {
+      "id": "SCHOOL",
+      "file": "night-school.png",
+      "label": "SCHOOL",
+      "objects": [
+        "red seat",
+        "speaker",
+        "lectern",
+        "plant",
+        "notebook desk",
+        "paper desk",
+        "satchel desk",
+        "teacher desk",
+        "computer",
+        "error screen",
+        "server",
+        "network",
+        "book desk",
+        "empty desk",
+        "chair",
+        "bag chair"
+      ],
+      "prompt": "Game asset, ONE SQUARE transparent sprite atlas. EXACTLY 16 separate objects evenly spaced on a precise 4 column by 4 row SQUARE grid, each sprite centered in its own equal square with 10% empty margin all around. Alpha transparent background, no floor, no borders, no gridlines. Orthographic TOP DOWN 3/4 view like an overhead 2D RPG dungeon crawler, perfectly axis aligned straight edges, NO ISOMETRIC, NO diagonals. Objects front face towards bottom of image, showing mostly tops. Beautiful crisp detailed hand-pixeled 32-bit pixel art in haunted abandoned Vietnamese university at midnight, atmospheric survival horror. Bold black ink outline, high contrast at thumbnail scale, scuffed wood, deep indigo navy shadows, bright saturated RED accents, pale golden highlights, teal edge light. Chunky silhouettes filling each square, legible at 48px. No text, people, background or cast shadows. EXACT ORDER left to right:\nROW 1: rear view of a single luxurious scarlet velvet auditorium chair with brass wood armrests and rounded back facing NORTH away from viewer (only its red back visible), tall double black PA speaker with gold cones, vintage ornate wooden lectern podium with microphone and book, potted lush green plant.\nROW 2: school desk with light wooden top and notebook and blue metal school chair attached in front, matching school desk with scattered white papers, identical school desk with a red satchel on it, wooden teacher's desk with books and green reading lamp.\nROW 3: white computer workstation desk with glowing turquoise monitor and keyboard, another matching workstation with red error screen, bulky dark server rack with rows of bright cyan LEDs, dark network equipment console with tangled cables.\nROW 4: single flat old golden wooden student desk with small open book but NO CHAIR, similar single student desk empty without chair, rear view of one simple wooden student chair seen from behind FACING NORTH, another wooden student chair seen from behind with a dark teal bag hanging on its back."
+    },
+    {
+      "id": "CAMPUS",
+      "file": "night-campus.png",
+      "label": "CAMPUS",
+      "objects": [
+        "books",
+        "lit books",
+        "loose books",
+        "catalog",
+        "food",
+        "kitchen",
+        "table",
+        "tray table",
+        "red bike",
+        "blue bike",
+        "black bike",
+        "hazard case",
+        "footballs",
+        "net",
+        "fan",
+        "vent"
+      ],
+      "prompt": "Game asset, ONE SQUARE transparent sprite atlas. EXACTLY 16 separate objects evenly spaced on a precise 4 column by 4 row SQUARE grid, each sprite centered in its own equal square with 10% empty margin all around. Alpha transparent background, no floor, no borders, no gridlines. Orthographic TOP DOWN 3/4 view like an overhead 2D RPG dungeon crawler, perfectly axis aligned straight edges, NO ISOMETRIC, NO diagonals. Objects front face towards bottom of image, showing mostly tops. Beautiful crisp detailed hand-pixeled 32-bit pixel art in haunted abandoned Vietnamese university at midnight, atmospheric survival horror. Bold black ink outline, high contrast at thumbnail scale, scuffed wood, deep indigo navy shadows, bright saturated RED accents, pale golden highlights, teal edge light. Chunky silhouettes filling each square, legible at 48px. No text, people, background or cast shadows. EXACT ORDER left to right:\nROW 1: ornate dark wood bookcase full of bright assorted old book spines, similar bookshelf with golden glowing reading lamp and books, similar bookshelf with books in disarray, ornate antique standalone card catalog computer with amber screen.\nROW 2: stainless food counter with glass showcase of Vietnamese food trays, old steel kitchen counter with large pots and bowls, brown canteen dining table with two attached long benches, same dining table with benches with abandoned food tray.\nROW 3: Vietnamese red motorcycle viewed from directly overhead front wheel north, blue motorcycle front wheel north from directly overhead, black yellow motorcycle direct top down front wheel north, black utility box with yellow hazard stripes.\nROW 4: weathered green crate of footballs, coiled soccer net atop wooden equipment chest, battered gray rooftop AC unit with huge dark fan from directly overhead and red beacon, square metal rooftop vent grille with rust and tubes."
+    },
+    {
+      "id": "MATERIALS",
+      "file": "night-materials.png",
+      "label": "MATERIALS",
+      "opaque": true,
+      "objects": [
+        "indigo carpet",
+        "blue tiles",
+        "steel",
+        "parquet",
+        "marble",
+        "walnut",
+        "checkerboard",
+        "asphalt",
+        "grass",
+        "concrete",
+        "red carpet",
+        "stage",
+        "panels",
+        "plaster",
+        "corrugated steel",
+        "ivy"
+      ],
+      "prompt": "Generate a SQUARE 4x4 MATERIAL TEXTURE atlas for a retro horror top down 2d RPG. Exactly sixteen equal squares edge-to-edge, NO borders or gaps. All cells opaque and fully filled. Orthographic looking straight down. Hand painted detailed 32-bit pixel art. Medium value and soft contrast so player figures stand out, gentle worn irregular imperfections in a haunted Vietnamese university at night. No objects, labels, lighting gradients or perspective. Each cell is a SEAMLESS tileable surface swatch, filling the entire cell to edges. Each material sample covers about 2 meters square. Exact order from left to right:\nRow 1: muted charcoal blue ornamental carpet, blue grey worn school linoleum tiles, dark teal brushed metal square panels with small rivets and seams, old honey brown herringbone wood parquet flooring.\nRow 2: dark cool grey polished marble tiles with subtle white veining, walnut floorboards with grain, aged desaturated turquoise and cream checkered kitchen tile floor, dark wet cracked asphalt.\nRow 3: dark emerald grass turf with fine blades seen straight down, weathered cool grey concrete rooftop with fine fractures, rich red velvet patterned carpet, worn wooden stage floorboards.\nRow 4: dark gothic paneled wood wall, stained blue plaster concrete, rusty corrugated steel, overgrown dark green ivy foliage. No outer frames, perfect regular 4 by 4 grid."
+    },
+    {
+      "id": "FITTINGS",
+      "file": "night-fixtures.png",
+      "label": "FITTINGS",
+      "objects": [
+        "closed lift",
+        "open lift",
+        "glass",
+        "bench",
+        "wooden door",
+        "school door",
+        "lab door",
+        "gate",
+        "breaker",
+        "console",
+        "charger",
+        "workbench",
+        "sconce",
+        "window",
+        "floodlight",
+        "planter"
+      ],
+      "prompt": "Game asset, ONE SQUARE transparent sprite atlas. EXACTLY 16 separate objects evenly spaced on a precise 4 column by 4 row SQUARE grid, each sprite centered in its own equal square with 10% empty margin all around. Alpha transparent background, no floor, no borders, no gridlines. Orthographic TOP DOWN 3/4 view like an overhead 2D RPG dungeon crawler, perfectly axis aligned straight edges, NO ISOMETRIC, NO diagonals. Objects front face towards bottom of image, showing mostly tops. Beautiful crisp detailed hand-pixeled 32-bit pixel art in haunted abandoned Vietnamese university at midnight, atmospheric survival horror. Bold black ink outline, high contrast at thumbnail scale, scuffed wood, deep indigo navy shadows, bright saturated RED accents, pale golden highlights, teal edge light. Chunky silhouettes filling each square, legible at 48px. No text, people, background or cast shadows. EXACT ORDER left to right:\nROW 1: large closed brushed steel elevator doors with illuminated red floor indicator on top, matching large open steel elevator doors pitch black within with red emergency light, glass and steel blue partition wall section, black metal bench.\nROW 2: closed gothic wooden double door with brass handles, closed cream painted school door with narrow window, closed laboratory security blast door with cyan lights, tall wire mesh metal gate with hazard stripe bar.\nROW 3: electrical breaker panel with red and orange LEDs, computer console with big cyan circuitry screen, blue crystalline electric charger on silver metal pedestal, mechanic's crafting workbench full of tools.\nROW 4: ornate single gold wall sconce with warm glowing glass bulb on dark wood bracket, old school window with four luminous blue glass panes in dark frame, row of three bright football stadium floodlamps on short pole, concrete planter with thick overgrown dripping green tropical vines.\nMANDATORY SQUARE SHEET PNG transparent alpha. Isolated cutout inventory icons floating in transparent empty space. Each sprite is an independent object with at least 30px TRANSPARENT margin around each on all four sides. Elevators and doors are freestanding disconnected small sprite objects with frames and NO surrounding walls, no floor, no environment. Chunky hand-drawn pixel game sprites. Strictly 2D straight front-on elevation, high contrast highlights, no photorealism."
+    }
+  ],
+  "contact": {
+    "file": "assets/vfx/tiu-contact.png",
+    "reference": "assets/images/TIU.png",
+    "prompt": "Use the supplied reference of the game's original monster The TIU for its identity. Generate an intense hand-drawn horror game jumpscare splash illustration, wide landscape 16:9 full bleed. It is SUDDENLY right in front of the viewer. The exact same one-eyed floating many-winged dark violet monster rushes directly into camera, staring straight at viewer with its single vertically almond-shaped huge luminous purple magenta slit eye inside a pointed black diamond shaped chitin face. The eye must be at the precise middle horizontally and about 42 percent down the frame. Below is a wide unnervingly grinning arc of long crooked sharp ivory needle teeth, no blood. The creature face takes up entire HEIGHT and middle 42 percent of width, critical anatomy centered for cropping to portrait. Huge spindly jagged bat wings and sharp claws surround face, foreshortened and reaching right out past frame to either side, dark purple motion streaks and crimson speed lines rushing outward to the corners. Deep jet-black void. Beautifully crafted nightmare pixel art, retro dark fantasy survival horror RPG boss, bold high contrast chunky ink outlines, fine detailed 32-bit pixel clusters and dithering, deep indigo blacks, violet rim light, bright hot pink purple central glow. No text or HUD or frame, no human, no second eyes."
+  }
+}

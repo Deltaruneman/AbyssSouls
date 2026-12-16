@@ -89,7 +89,13 @@ function shakeFxAllowed(){ return SETTINGS.shake && !reducedMotion(); }
 if(window.CombatAudio) window.CombatAudio.init(()=>window.UIT_SOUND_MUTED ? 0 : SETTINGS.masterVolume/100);
 const TIU_IMAGE = "assets/images/TIU.png";
 const PLAYER_IMAGE = 'assets/images/icons/player.png';
-const TIU_JUMPSCARE_SFX = "assets/sfx/TIUAttack.mp3";
+function playTiuAttack(gain){
+  const audio=$('jumpscareSfxAudio');
+  audio.pause();
+  audio.currentTime=0;
+  audio.volume=window.UIT_SOUND_MUTED?0:SETTINGS.masterVolume/100*gain;
+  if(audio.volume)audio.play().catch(()=>{});
+}
 
 /* ---- Nhạc nền theo khu vực và tình huống chiến đấu. ----
    Thiếu file thì gameplay vẫn chạy bình thường, chỉ không có nhạc. */
@@ -1844,10 +1850,37 @@ function checkEncounter(){
   WORLD_ACTORS.detect(S,{room:S.playerRoom,x:TD.x,y:TD.y},isRoomSafe);
   if(TD.room===S.playerRoom && WORLD_ACTORS.touching(S,{room:S.playerRoom,x:TD.x,y:TD.y},isRoomSafe)) caughtByTIU();
 }
+let captureTimer=null;
+function clearTiuCapture(){
+  if(captureTimer===null)return;
+  clearTimeout(captureTimer);
+  captureTimer=null;
+  $('jumpscareOverlay').className='hidden';
+  $('jumpscareSfxAudio').pause();
+}
 function caughtByTIU(){
+  if(captureTimer!==null)return;
+  const state=S,overlay=$('jumpscareOverlay'),monster=$('jsMonster'),quiet=reducedMotion();
+  S.paused=true;
+  TD.keys={};TD.touch={x:0,y:0};TD.touchSprint=false;
   if(S.tiuChase)S.tiuChase.active=false;
   S.invulnUntil=S.gameMinutes+rand(15,20);
+  refreshHud();
   addLog('The TIU đã đuổi kịp bạn tại '+ROOM_DEF[S.playerRoom].name+'!', 'danger');
+  if(!monster.naturalWidth)monster.src=TIU_IMAGE;
+  overlay.classList.toggle('lunge',!quiet);
+  overlay.classList.toggle('impact',shakeFxAllowed());
+  overlay.classList.toggle('pulse',SETTINGS.flash&&!quiet);
+  overlay.classList.remove('hidden');
+  overlay.focus({preventScroll:true});
+  // The choice must appear even when CSS animation or audio is unavailable.
+  captureTimer=setTimeout(()=>{
+    clearTiuCapture();
+    if(S===state&&S.running)showTiuChoice();
+  },quiet?450:900);
+  playTiuAttack(.65);
+}
+function showTiuChoice(){
   showModal('THE TIU ĐÃ ĐUỔI KỊP BẠN', '<p>Không còn đường chạy. Bạn phải đối mặt với The TIU.</p><p>Thua: −'+RPG.CFG.TIU_PENALTY+' ĐRL · Thắng: +'+RPG.CFG.TIU_TAINTED_WIN+' ĐRL vấy bẩn.</p>',[
     {label:'Đối đầu',primary:true,onClick:()=>{closeModal(true);startTiuBattle();}},
     {label:'Bỏ cuộc',decline:true,danger:true,onClick:()=>{closeModal(true);giveUpToTiu();}}
@@ -3359,6 +3392,7 @@ function resumeNightScene(){
 }
 
 function hideAllOverlays(){
+  clearTiuCapture();
   window.ClassPicker?.close();
   ['titleScreen','settingsScreen','gameOverScreen','winScreen'].forEach(id=>{
     const el = $(id); if(el) el.classList.add('hidden');
@@ -3908,15 +3942,7 @@ function startMinigamePressureFx(box){
         }
         staticEl.classList.remove('show'); void staticEl.offsetWidth; staticEl.classList.add('show');
       }
-      if(TIU_JUMPSCARE_SFX){
-        try{
-          const sfx = document.getElementById('jumpscareSfxAudio');
-          sfx.src = TIU_JUMPSCARE_SFX;
-          sfx.currentTime = 0;
-          sfx.volume = (window.UIT_SOUND_MUTED?0:1) * (SETTINGS.masterVolume/100) * 0.32;
-          sfx.play().catch(()=>{});
-        }catch(e){}
-      }
+      playTiuAttack(.32);
     }
     mgPressureHandle = setTimeout(fire, rand(minGap, maxGap));
   };

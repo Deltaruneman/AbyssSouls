@@ -375,19 +375,6 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 .toggle.on{background:var(--scan-dim);border-color:var(--scan);}
 .toggle .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#888;transition:all .2s;}
 .toggle.on .knob{left:24px;background:#fff;}
-/* jumpscare */
-/* nền chớp đỏ bùng lên phía sau con quái ngay khi jumpscare kích hoạt */
-/* The TIU lao từ xa, phóng to dần ngay trước mặt người chơi rồi lao thẳng ra khỏi màn hình
-   (tiếp tục phóng to + mờ dần) như thể xuyên qua camera. */
-@keyframes jsLunge{
-  0%{transform:scale(0.1) translateY(40%);opacity:0;filter:contrast(1.35) saturate(1.55) brightness(0.35);}
-  40%{transform:scale(1.3) translateY(-2%);opacity:1;filter:contrast(1.7) saturate(1.9) brightness(1.35);}
-  55%{transform:scale(1.55) translateY(-4%);opacity:1;filter:contrast(1.75) saturate(2) brightness(1.5);}
-  100%{transform:scale(4.2) translateY(-12%);opacity:0;filter:contrast(1.8) saturate(2) brightness(1.9);}
-}
-/* icon dự phòng khi chưa gắn ảnh PNG của TIU */
-/* bảng thông báo + các nút lựa chọn trồi lên sau khi TIU đã lao ra khỏi màn hình */
-.jsPanelSub{display:block;font-family:var(--font-mono);font-size:14px;color:var(--text-dim);letter-spacing:1px;margin-top:8px;}
 /* minigame modal */
 #mgModal{position:fixed;inset:0;background:rgba(3,3,4,0.96);z-index:78;display:flex;align-items:center;justify-content:center;}
 #mgBox{background:var(--panel);border:1px solid var(--line);width:min(680px,92vw);padding:22px;border-radius:4px;position:relative;overflow:hidden;}
@@ -646,32 +633,31 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 /* ===== GIAO DIỆN TRẬN ĐẤU MỚI (RPG theo lượt) ===== */
 /* ===== JUMPSCARE & HIỆU ỨNG (khôi phục) ===== */
 #flash{position:fixed;inset:0;pointer-events:none;z-index:95;background:var(--blood-bright);opacity:0;}
-#jumpscareOverlay{position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
+/* One short impact before the normal encounter dialog. */
+#jumpscareOverlay{position:fixed;inset:0;z-index:90;background:#05020a;overflow:hidden;outline:none;}
 #jumpscareOverlay.hidden{display:none;}
-#jumpscareOverlay.active::before{
-  content:'';position:absolute;inset:0;z-index:0;
-  background:radial-gradient(circle at 50% 42%, rgba(230,41,63,0.65), rgba(0,0,0,0.97) 72%);
-  animation:jsBgPulse 0.9s ease-out both;
+#jsMonster{width:100%;height:100%;object-fit:cover;object-position:50% 46%;transform-origin:50% 47%;}
+#jumpscareOverlay.lunge #jsMonster{animation:tiuLunge .9s both;}
+#jumpscareOverlay.impact #jsMonster{animation:tiuLunge .9s both,tiuImpact .24s .16s linear;}
+#jumpscareOverlay.pulse::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse,transparent 28%,#dc1547ad);
+  animation:tiuImpactLight .55s ease-out both;
 }
-#jsMonster{position:absolute;inset:0;z-index:1;background-size:cover;background-position:center 30%;
-  filter:contrast(1.35) saturate(1.55) brightness(0.55);
-  transform:scale(0.12) translateY(38%);opacity:0;}
-#jumpscareOverlay.lunge #jsMonster{animation:jsLunge 0.9s cubic-bezier(.5,.05,.65,1) forwards;}
-#jsMonsterGlyph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:min(26vh,220px);color:var(--blood-bright);opacity:0;text-shadow:0 0 70px rgba(230,41,63,0.95);}
-#jsMonster.no-img #jsMonsterGlyph{opacity:1;}
-#jsPanel{position:relative;z-index:2;width:min(560px,92vw);margin-bottom:7vh;
-  background:rgba(8,6,5,0.94);border:2px solid var(--blood-bright);border-radius:6px;
-  padding:22px 26px;text-align:center;box-shadow:0 0 50px rgba(230,41,63,0.65);
-  opacity:0;transform:translateY(28px);pointer-events:none;
-  transition:opacity .35s ease,transform .35s ease;}
-#jsPanel.show{opacity:1;transform:translateY(0);pointer-events:auto;}
-#jsPanelText{font-family:var(--font-disp);font-size:26px;color:var(--blood-bright);letter-spacing:2px;
-  text-shadow:0 0 18px rgba(230,41,63,0.85);line-height:1.5;}
-#jsPanelBtnRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
-#jsPanelBtnRow .bigbtn{margin-top:0;font-size:18px;letter-spacing:2px;padding:11px 24px;}
-#jsPanelBtnRow.hidden{display:none;}
-@keyframes jsBgPulse{0%{opacity:0;}20%{opacity:1;}60%{opacity:0.55;}100%{opacity:0.25;}}
+@keyframes tiuLunge{
+  0%{transform:scale(.54);opacity:0;}
+  17%{transform:scale(1.12);opacity:1;}
+  36%{transform:scale(1.02);}
+  73%{transform:scale(1.13);opacity:1;}
+  95%,100%{transform:scale(2.5);opacity:0;}
+}
+@keyframes tiuImpact{
+  20%{translate:-1.3% .8%;}
+  43%{translate:1% -.6%;}
+  65%{translate:-.55% .3%;}
+  87%{translate:.25% -.15%;}
+}
+@keyframes tiuImpactLight{0%,100%{opacity:0;}28%{opacity:1;}}
 @keyframes bulletBurst{0%{transform:rotate(var(--ang)) translateX(0) scale(1);opacity:1;}100%{transform:rotate(var(--ang)) translateX(40vw) scale(.5);opacity:0;}}
 @keyframes flashHit{0%{opacity:0.95;}100%{opacity:0;}}
 @keyframes bloodBlurPulse{
@@ -868,7 +854,7 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 /* ===== Điều hướng bàn phím (kbnav.js) ===== */
 #mgBody button.kb,#mgBody .btn.kb{outline:2px solid var(--amber);outline-offset:2px;}
 .vnChoice.kb{background:linear-gradient(90deg,rgba(226,182,92,.3),rgba(226,182,92,.06));border-color:var(--amber,#e2b65c);box-shadow:0 0 0 2px var(--amber,#e2b65c) inset;}
-.bigbtn.kb,.overlay .btn.kb,#pauseMenuBox .bigbtn.kb,#jsPanelBtnRow .bigbtn.kb{outline:3px solid var(--amber,#e2b65c);outline-offset:3px;}
+.bigbtn.kb,.overlay .btn.kb,#pauseMenuBox .bigbtn.kb{outline:3px solid var(--amber,#e2b65c);outline-offset:3px;}
 .settingRow.kb{outline:2px solid var(--amber,#e2b65c);outline-offset:2px;background:rgba(226,182,92,.08);}
 .room-node.kb .room-box{outline:3px solid var(--amber,#e2b65c);outline-offset:2px;}
 

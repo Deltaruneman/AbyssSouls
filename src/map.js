@@ -223,60 +223,59 @@ window.TD_MAPS = {
   },
 };
 
-// Furniture fronts face their aisles. Source artwork faces south unless specified.
+// The art and facing of each solid group are independent of the collision grid.
+// Front elevations (shelves, terminals) stay upright. Overhead props can rotate.
+function furniture(x,y,w,h,atlas,sprites,facing='south',sourceFacing=facing){
+  return {x,y,w,h,atlas,sprites,facing,sourceFacing};
+}
 const TD_DECOR_LAYOUTS = {
-  E_ROOFTOP:[
-    {"x":2,"y":2,"w":12,"h":1,"sprites":[0,1],"facing":"north"},
-    {"x":2,"y":3,"w":12,"h":1,"sprites":[2,4],"facing":"south"}
-  ],
-  A:[
-    {"x":3,"y":5,"w":14,"h":5,"atlas":"SEATING","sprites":[0],"facing":"north","sourceFacing":"north"}
-  ],
+  A:[furniture(3,5,14,5,'SCHOOL',[0],'north')],
   B:[
-    {"x":1,"y":1,"w":18,"h":3,"sprites":[0,2],"facing":"south"},
-    {"x":1,"y":9,"w":18,"h":2,"sprites":[0,2],"facing":"north"}
+    furniture(1,1,18,3,'SCHOOL',[4,5,4,6,5]),
+    furniture(1,9,18,2,'SCHOOL',[5,4,6,4],'north'),
   ],
   C:[
-    {"x":6,"y":2,"w":1,"h":8,"sprites":[0,2],"facing":"west"},
-    {"x":7,"y":2,"w":1,"h":8,"sprites":[0,2],"facing":"east"},
-    {"x":12,"y":2,"w":1,"h":8,"sprites":[2,0],"facing":"west"},
-    {"x":13,"y":2,"w":1,"h":8,"sprites":[2,0],"facing":"east"},
-    {"x":2,"y":4,"w":16,"h":1,"sprites":[3],"facing":"south"},
-    {"x":2,"y":7,"w":16,"h":1,"sprites":[4],"facing":"north"}
+    ...[6,12].flatMap(x=>[
+      furniture(x,2,1,8,'SCHOOL',[8,8,9],'west','south'),
+      furniture(x+1,2,1,8,'SCHOOL',[8,8,8],'east','south')
+    ]),
+    furniture(2,4,16,1,'SCHOOL',[10,11,10]),
+    furniture(2,7,16,1,'SCHOOL',[11,10,10],'north')
   ],
-  D:[
-    {"x":3,"y":4,"w":13,"h":1,"sprites":[0],"facing":"south"},
-    {"x":3,"y":5,"w":13,"h":1,"atlas":"SEATING","sprites":[1],"facing":"north","sourceFacing":"north"},
-    {"x":3,"y":7,"w":13,"h":1,"sprites":[0],"facing":"south"},
-    {"x":3,"y":8,"w":13,"h":1,"atlas":"SEATING","sprites":[1],"facing":"north","sourceFacing":"north"}
-  ],
+  D:[4,7].flatMap(y=>[
+    furniture(3,y,13,1,'SCHOOL',[13,12,13,13,12]),
+    furniture(3,y+1,13,1,'SCHOOL',[14,14,15,14,14],'north')
+  ]),
   E:[
-    {"x":4,"y":1,"w":1,"h":5,"sprites":[4],"facing":"east"},
-    {"x":11,"y":1,"w":1,"h":3,"sprites":[4],"facing":"west"},
-    {"x":11,"y":4,"w":1,"h":1,"sprites":[5],"facing":"south"},
-    {"x":12,"y":4,"w":1,"h":1,"sprites":[4],"facing":"south"},
-    {"x":12,"y":7,"w":1,"h":4,"sprites":[4],"facing":"east"},
-    {"x":15,"y":7,"w":1,"h":4,"sprites":[4],"facing":"west"},
-    {"x":15,"y":4,"w":3,"h":1,"sprites":[7],"facing":"south"},
-    {"x":1,"y":5,"w":1,"h":1,"sprites":[12],"facing":"south"}
+    furniture(4,1,1,5,'FITTINGS',[2],'east','south'),
+    furniture(11,1,1,3,'FITTINGS',[2],'west','south'),
+    furniture(11,4,2,1,'FITTINGS',[2]),
+    furniture(12,7,1,4,'FITTINGS',[2],'east','south'),
+    furniture(15,7,1,4,'FITTINGS',[2],'west','south'),
+    furniture(15,4,3,1,'FITTINGS',[3]),
+    furniture(1,5,1,1,'FITTINGS',[15])
   ],
   LIB:[
-    {"x":2,"y":3,"w":16,"h":1,"sprites":[0,1,2],"facing":"south"},
-    {"x":2,"y":5,"w":16,"h":1,"sprites":[0,1,2],"facing":"south"},
-    {"x":2,"y":7,"w":16,"h":1,"sprites":[0,1,2],"facing":"north"}
+    furniture(2,3,16,1,'CAMPUS',[0,1,0,2,0,0,1,0]),
+    furniture(2,5,16,1,'CAMPUS',[1,0,2,0,0,1]),
+    furniture(2,7,16,1,'CAMPUS',[0,2,1,0,0,1],'north')
   ],
   CANTEEN:[
-    {"x":6,"y":2,"w":8,"h":1,"sprites":[4,5],"facing":"south"},
-    {"x":4,"y":6,"w":12,"h":1,"sprites":[2],"facing":"north"},
-    {"x":4,"y":7,"w":12,"h":1,"sprites":[2],"facing":"south"}
+    furniture(6,2,8,1,'CAMPUS',[4,5]),
+    furniture(4,6,12,1,'CAMPUS',[6,7,6,6],'north'),
+    furniture(4,7,12,1,'CAMPUS',[7,6,6,6])
   ],
   PARK:[
-    {"x":2,"y":3,"w":14,"h":2,"sprites":[0,1,2,3,5],"facing":"north","sourceFacing":"north"},
-    {"x":2,"y":6,"w":11,"h":1,"sprites":[0,1,2,3,5],"facing":"south","sourceFacing":"north"}
+    furniture(2,3,14,2,'CAMPUS',[8,9,10,9,8,10,10],'north','south'),
+    furniture(2,6,11,1,'CAMPUS',[10,8,9,9,10])
   ],
   FIELD:[
-    {"x":9,"y":4,"w":2,"h":1,"sprites":[6,7],"facing":"north"},
-    {"x":9,"y":5,"w":2,"h":1,"sprites":[6,7],"facing":"south"}
+    furniture(9,4,2,1,'CAMPUS',[13,12],'north'),
+    furniture(9,5,2,1,'CAMPUS',[12,13])
+  ],
+  E_ROOFTOP:[
+    furniture(2,2,12,1,'CAMPUS',[14,15],'north'),
+    furniture(2,3,12,1,'CAMPUS',[15,14])
   ]
 };
 Object.entries(TD_DECOR_LAYOUTS).forEach(([id,decor])=>{window.TD_MAPS[id].decor=decor;});

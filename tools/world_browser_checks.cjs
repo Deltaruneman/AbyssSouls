@@ -29,11 +29,25 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   assert(await evaluate(`(()=>{const p=actorDraws.find(d=>d.src.includes('player.png')),t=actorDraws.find(d=>d.src.includes('TIU.png'));return p&&t&&t.w>p.w*3;})()`),'Player portrait or large TIU image missing');
   await screenshot('world-player-npc-tiu');
   await evaluate(`CanvasRenderingContext2D.prototype.drawImage=actorDraw;S.worldActors.TIU={room:'A',x:S.tdX+.4,y:S.tdY,to:null,idle:0};`);
+  await waitFor("document.querySelector('#jumpscareOverlay.lunge') && document.querySelector('#jsMonster').naturalWidth>0");
+  const contactTime=await evaluate('S.gameMinutes');
+  assert(await evaluate("S.paused&&!TiuGame.canExplore()&&document.querySelector('#mgModal').classList.contains('hidden')&&document.querySelector('#jsMonster').src.endsWith('/tiu-contact.png')"));
+  await sleep(220);await screenshot('world-tiu-jumpscare');
   await waitFor(`document.querySelector('#mgTitle').textContent.includes('ĐÃ ĐUỔI KỊP') && !document.querySelector('#mgModal').classList.contains('hidden')`);
-  assert(await evaluate(`document.querySelector('#jumpscareOverlay').classList.contains('hidden')`),'Contact opened old jumpscare');
+  assert.equal(await evaluate('S.gameMinutes'),contactTime);
+  assert(await evaluate("document.querySelector('#jumpscareOverlay').classList.contains('hidden') && document.querySelector('#jumpscareSfxAudio').paused"));
   await screenshot('world-tiu-contact');
   await evaluate(`window.chaseCreate=RPGCombat.create;RPGCombat.create=function(o){window.chaseBattle=chaseCreate(o);return chaseBattle;};document.querySelector('#mgFooter [data-action="confirm"]').click()`);
   await waitFor('isBattleActive()');assert(await evaluate(`chaseBattle.opts.enemies[0].tiu`),'Contact did not lead to TIU battle');
+  await load(fixture);
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await evaluate("window.UIT_SOUND_MUTED=true;S.tiuOn=true;S.invulnUntil=0;S.worldActors.TIU={room:'A',x:S.tdX+.4,y:S.tdY,to:null,idle:0};");
+  await waitFor("document.querySelector('#jumpscareOverlay:not(.hidden)')");
+  assert(await evaluate("getComputedStyle(document.querySelector('#jsMonster')).animationName==='none' && !document.querySelector('#jumpscareOverlay.pulse') && document.querySelector('#jumpscareSfxAudio').paused"));
+  await waitFor("document.querySelector('#mgModal:not(.hidden) #mgFooter [data-action=decline]')");
+  await evaluate("document.querySelector('#mgFooter [data-action=decline]').click()");
+  await waitFor("!document.querySelector('#vnOverlay').classList.contains('hidden')");
+  await send('Emulation.setEmulatedMedia',{features:[]});
   await load(fixture);
   await evaluate(`S.tiuOn=true;S.invulnUntil=0;S.nextMonsterMoveAt=1000;S.tiuChase={active:true,rooms:0,cooldownUntil:0};S.worldActors.TIU={room:'A',x:18.5,y:4.5,to:null,idle:0};`);
   for(const [room,count]of [['B',1],['C',2]]){

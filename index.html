@@ -194,17 +194,10 @@
 
 <div id="flash"></div>
 
-<div id="jumpscareOverlay" class="hidden">
-  <div id="jsMonster"><div id="jsMonsterGlyph">☠</div></div>
-  <div id="jsPanel">
-    <div id="jsPanelText"></div>
-    <div id="jsPanelBtnRow">
-      <button class="bigbtn neutral" id="jsGiveUpBtn">BỎ CUỘC</button>
-      <button class="bigbtn" id="jsContinueBtn">TIẾP TỤC</button>
-    </div>
-  </div>
+<div id="jumpscareOverlay" class="hidden" role="alert" tabindex="-1">
+  <img id="jsMonster" src="assets/vfx/tiu-contact.png" alt="The TIU đã bắt được bạn" draggable="false">
 </div>
-<audio id="jumpscareSfxAudio" preload="auto"></audio>
+<audio id="jumpscareSfxAudio" preload="auto" src="assets/sfx/TIUAttack.mp3"></audio>
 
 <div class="overlay hidden" id="winScreen">
   <h1 id="winTitle">HOÀN THÀNH ĐÊM</h1>
