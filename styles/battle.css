@@ -100,8 +100,33 @@
 .pkBtnIco svg{width:21px;height:21px;stroke-width:1.7;}
 .pkBtn.kb:not(:disabled) .pkBtnIco,.pkBtn:hover:not(:disabled) .pkBtnIco{color:#f1ce82;}
 .pkBtnSub{font-size:11px;max-width:115px;line-height:1.4;}.pkBtnLbl{letter-spacing:.3px;}
-#pkMenu .pkDetail{font-size:12px;line-height:1.5;padding:12px 16px;min-height:48px;background:#ffffff04;color:#c5cddd;}
-#pkMenu .pkDetail[hidden]{display:none;}
+#pkBottom #pkPreview{
+  position:fixed;z-index:20;pointer-events:none;box-sizing:border-box;
+  background:linear-gradient(145deg,#1c2536fa,#0a101dfc);color:#eaf0fc;
+  border:1px solid #dcb57280;border-radius:10px;box-shadow:0 10px 36px #0009;
+  padding:14px 16px;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;
+  overflow:auto;overflow-wrap:anywhere;
+}
+#pkPreview[hidden],#pkMenu:empty+#pkPreview{display:none}
+#pkPreview .previewHead,#pkPreview .previewRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#pkPreview .previewHead strong{font-size:16px;color:#ffda93}
+#pkPreview .previewHead span{font-size:11px;text-align:right;color:#d4dced;flex:none;max-width:45%}
+#pkPreview .previewCaption{margin-top:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#a9b9d4}
+#pkPreview .previewRow{border-top:1px solid #aeb9ce30;padding-top:7px;margin-top:6px}
+#pkPreview .previewName{color:#e4eaf5;font-weight:600}
+#pkPreview .previewAmounts{display:grid;justify-items:end;text-align:right;flex-shrink:0;font-size:12px}
+#pkPreview .damage{color:#ffb2a1;font-size:16px;font-weight:700}
+#pkPreview .crit{color:#ffda93}
+#pkPreview .heal{color:#8ae5c1;font-weight:700}
+#pkPreview .poison{color:#c7ed94}
+#pkPreview .previewFact,#pkPreview .skip{color:#b8d6ff;text-align:right}
+#pkPreview p{margin:9px 0 0;color:#c9d2e0;font-size:12px;line-height:1.5}
+.touch-ui #pkBottom #pkPreview{pointer-events:auto;touch-action:pan-y}
+@media(max-height:540px),(max-width:480px){
+  #pkBottom #pkPreview{font-size:12px;padding:10px 12px}
+  #pkPreview .previewHead strong,#pkPreview .damage{font-size:14px}
+  #pkPreview .previewRow{margin-top:4px;padding-top:4px}
+}
 #pkMenu:not(:empty)::after{font-size:10px;padding:8px 14px;color:#9da8bb;letter-spacing:.3px;}
 #pkMenu .pkBtn.kb{outline:0;box-shadow:inset 0 -1px 0 #e2b65c60;}
 #pkMenu .pkBtn kbd{display:none}
@@ -131,7 +156,6 @@
   #pkMenu[data-mode=main] .pkBtn{gap:8px}
 }
 @media(min-width:761px) and (min-height:501px){
-  #pkMenu[data-mode=main] .pkDetail{height:clamp(68px,11dvh,96px);flex:none;overflow:auto}
   #pkMenu[data-mode=main] .pkBtn{min-height:clamp(39px,6.6dvh,58px);padding-block:7px}
 }
 #battleOverlay #pkTextBox{top:auto;left:28px;right:28px;bottom:20px;transform:none;width:auto;max-height:88px;min-height:42px;padding:13px 34px 13px 18px;background:#0d1420e8;border:1px solid #aeb9ce26;border-radius:8px;text-align:left;font-size:15px;line-height:1.5;}
@@ -191,7 +215,6 @@
   #pkField :is(.pkMini,.pkHpLbl,.pkPct,.pkSpNum,.pkLv){font-size:11px}
   #pkField .pkTrack{height:8px}
   #pkField .pkTrack.thin{height:5px}
-  #pkMenu .pkDetail{font-size:14px}
   #pkTextBox #pkText{font-size:15px}
 }
 @media(min-width:761px) and (max-width:980px) and (min-height:501px){
@@ -206,7 +229,7 @@
 @media(min-width:761px) and (max-height:700px){
  .duelCard{--w:160px;padding:8px;gap:5px;font-size:12px;}.dcArt{height:84px;}.pkName{font-size:13px;}.dcAffinity{font-size:9px;}.dcBars{gap:5px;}
  #pkEnemyZone{top:70px;}#pkAllyZone{bottom:108px;}#pkTurn{top:14px;}#battleControls{top:14px;}#pkSB{top:60px;}
- #pkMenu{max-height:calc(100dvh - 145px);}#pkMenu .pkBtn{min-height:45px;padding:8px 12px;font-size:14px;}#pkMenu .pkDetail{min-height:40px;padding:8px 12px;}
+ #pkMenu{max-height:calc(100dvh - 145px);}#pkMenu .pkBtn{min-height:45px;padding:8px 12px;font-size:14px;}
 }
 @media(max-width:760px){
  #battleOverlay{--menu-width:calc(100vw - 20px);}
@@ -231,7 +254,6 @@
  #pkMenu .pkBtn{min-height:48px;padding:8px 10px;gap:7px;font-size:12px;align-items:center;}
  #pkMenu[data-mode=main] .pkBtn{border-right:1px solid #ffffff0d;}
  .pkBtnIco{width:20px;}.pkBtnIco svg{width:18px;height:18px;}.pkBtnSub{font-size:9px;max-width:78px;}
- #pkMenu .pkDetail{display:none;}
  #pkMenu:not(:empty)::after{grid-column:1/-1;font-size:9px;padding:6px 10px;}
  .touch-ui #pkMenu:not([data-mode=main]) .pkTouchHint{font-size:10px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
  #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox{display:block;top:49dvh;left:10px;right:10px;bottom:auto;transform:none;width:auto;max-height:10dvh;min-height:0;padding:8px 26px 8px 10px;font-size:12px;line-height:1.4;}
@@ -250,7 +272,7 @@
  #pkEnemyZone{top:60px;left:calc((100% - 320px)/2);right:320px;justify-content:flex-end;}#pkAllyZone{top:72px;bottom:auto;left:12px;right:calc(320px + (100% - 320px)/2);justify-content:flex-start;}
  .duelCard{--w:128px;padding:6px;gap:4px;}.duelCard.summon{--w:78px;}.dcArt{height:58px;}.pkName{font-size:12px;}.dcBars{gap:3px;}.pkHpLbl,.pkMini,.pkPct,.pkSpNum{font-size:9px;}.pkNum{font-size:10px;}.dcAffinity{font-size:8px;}
  #pkMenu,#pkMenu[data-mode=main]{display:flex;left:auto;right:12px;top:62px;bottom:12px;width:285px;max-height:none;transform:none;}
- #pkMenu .pkBtn,#pkMenu[data-mode=main] .pkBtn{display:flex;min-height:38px;padding:6px 10px;font-size:12px;}#pkMenu .pkDetail{display:none;}.touch-ui #pkMenu:not([data-mode=main]) .pkTouchHint{display:none;}
+ #pkMenu .pkBtn,#pkMenu[data-mode=main] .pkBtn{display:flex;min-height:38px;padding:6px 10px;font-size:12px;}.touch-ui #pkMenu:not([data-mode=main]) .pkTouchHint{display:none;}
  #pkMenu[data-mode=main]:not(:empty)::after{display:none}
  #pkTurn .pkTr:last-child{display:none}
  #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox,#battleOverlay:not(:has(#pkMenu:not(:empty))) #pkTextBox{top:auto;bottom:10px;left:12px;right:320px;width:auto;max-height:54px;padding:6px 24px 6px 9px;font-size:11px;min-height:0;}

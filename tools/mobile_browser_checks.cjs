@@ -194,7 +194,15 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   await dialogue();await waitFor('isBattleActive()');await tap('#pkFast');
   await waitFor(`document.querySelector('#pkMenu').dataset.mode==='main' && !!document.querySelector('#pkMenu button')`,15000);
   assert(await evaluate(`document.querySelector('#mobileControls').classList.contains('hidden')`));
-  await tapText('#pkMenu','CHIẾN ĐẤU');await tapText('#pkMenu','Tấn công');
+  await tapText('#pkMenu','CHIẾN ĐẤU');
+  const press=await evaluate(`(()=>{const r=document.querySelector('#pkMenu .buster').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,id:1};})()`);
+  await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[press]});await sleep(420);
+  await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(120);
+  assert(await evaluate(`!mobileBattle.playerUnit.action && document.querySelector('#pkMenu').dataset.mode==='fight'
+    && !document.querySelector('#pkPreview').hidden && !!document.querySelector('#pkPreview .damage')
+    && document.querySelector('#pkPreview').getBoundingClientRect().bottom<document.querySelector('#pkMenu').getBoundingClientRect().top`),'Holding must preview without casting or covering commands');
+  await screenshot('mobile-skill-preview');
+  await tapText('#pkMenu','Tấn công');
   if(await evaluate(`document.querySelector('#pkMenu').dataset.mode==='target'`))await tap('#pkMenu .pkBtn:not(.fgoBack)');
   await waitFor(`mobileBattle.round>=2 && document.querySelector('#pkMenu').dataset.mode==='main' && !!document.querySelector('.fgoTalk')`,15000);
   await tap('.fgoTalk');await waitFor(`document.querySelector('#pkMenu').dataset.mode==='dialogue'`);await tapText('#pkMenu','Quay lại');

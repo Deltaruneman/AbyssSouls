@@ -5,13 +5,31 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
  await evaluate(`RPGCombat.setRng(()=>.99)`); // Keep the assassin's random execute out of the long-lived UI fixture.
  await require('./battle_fx_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
  assert(await evaluate(`document.querySelector('.duelCard.player .dcSide').textContent==='BẠN' && !!document.querySelector('.duelCard.enemy .dcAffinity').textContent && !document.querySelector('.dcIntent,.intentMove,.intentPrefix') && !document.querySelector('#pkEnemyInfo,#pkAllyInfo,#playerBattlePoster,.pkExpFill')`));
- assert(await evaluate(`!document.querySelector('#pkMenu .pkDetail').hidden && !!document.querySelector('#pkMenu svg')`));
+ assert(await evaluate(`!document.querySelector('#pkMenu .pkDetail') && !!document.querySelector('#pkMenu svg')`));
  const start=await evaluate('testBattle.round');
  await evaluate(`document.querySelector('#pkAuto').click();document.querySelector('#pkAuto').click()`);await sleep(800);
  assert.equal(await evaluate('testBattle.round'),start,'Cancelled Auto submitted a command');
  await evaluate(`document.querySelector('#pkAuto').click();document.querySelector('#pkMenu .fgoAtk').click()`);await sleep(800);
  assert(await evaluate(`document.querySelector('#pkAuto').getAttribute('aria-pressed')==='false' && document.querySelector('#pkMenu').dataset.mode==='fight' && !testBattle.playerUnit.action`),'Manual command failed to reclaim control');
+ const hover=async selector=>{
+  const pos=await evaluate(`(()=>{const b=document.querySelector('${selector}');b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return {x:r.left+25,y:r.top+r.height/2};})()`);
+  await send('Input.dispatchMouseEvent',{type:'mouseMoved',...pos});
+  await waitFor(`document.querySelector('${selector}').getAttribute('aria-describedby')==='pkPreview'&&!document.getElementById('pkPreview').hidden`);
+ };
+ const height=await evaluate("document.querySelector('#pkMenu').offsetHeight");
+ await hover('#pkMenu .buster');
+ assert(await evaluate(`!!document.querySelector('#pkPreview .damage')&&document.querySelector('#pkPreview').getBoundingClientRect().right<document.querySelector('#pkMenu').getBoundingClientRect().left`));
+ await key('ArrowDown');
+ assert(await evaluate("document.querySelector('#pkMenu .kb').getAttribute('aria-describedby')==='pkPreview'"));
+ await screenshot('skill-preview');
+ await hover('#pkMenu .fgoCmd:disabled');
+ assert.equal(await evaluate("document.querySelector('#pkMenu').offsetHeight"),height);
+ await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:5,y:5});
+ await waitFor("document.getElementById('pkPreview').hidden");
  await key('Escape');await waitFor(main);
+ await hover('#pkMenu .fgoNP');
+ await screenshot('ultimate-preview');
+ await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:5,y:5});
  for(const [name,width,height]of [['desktop',1440,900],['laptop',1366,640],['large',2560,1440],['portrait',390,844],['small',320,568],['landscape',844,390],['tablet',1024,768]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1100});await sleep(100);
   // Exercise wide HP values even when this run did not roll a summoner.

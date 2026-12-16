@@ -684,11 +684,10 @@ function kbSelect(btn, how){          // how: 'init' | 'key' | 'mouse'
   KB.cur = btn || null;
   if(!btn) return;
   btn.classList.add('kb');
-  const combatMenu = btn.closest && btn.closest('#pkMenu');
-  if(combatMenu && combatMenu._showHint) combatMenu._showHint(btn);
   if(btn._enterHover) btn._enterHover();
   if(how==='key'){ btn.focus({preventScroll:true}); btn.scrollIntoView({ block:'nearest' }); if(btn.onmouseenter) btn.onmouseenter(); }
   else if(how==='init' && btn.dataset.hover && btn.onmouseenter) btn.onmouseenter();
+  if(how!=='init'&&btn.closest('#pkMenu'))BattlePreview.show(btn);
 }
 function kbReset(scope){
   KB.cur = null;
@@ -2440,6 +2439,7 @@ function pkSay(text, done){
   pkActive(null);
   KB.cur = null;
   $('pkMenu').dataset.mode = 'say';
+  BattlePreview.hide();
   $('pkMenu').innerHTML = '';
   el.textContent = '';
   const cur = { text, done, typing:true };
@@ -2468,10 +2468,10 @@ function pkSay(text, done){
   };
   typeNext();
 }
-function pkPrompt(text){            // dòng nhắc (không gõ chữ, không tự chuyển)
+function pkPrompt(text,touchText){            // dòng nhắc (không gõ chữ, không tự chuyển)
   if(BATTLE){ clearTimeout(BATTLE.sayTimer); BATTLE.say = null; }
   $('pkArrow').classList.remove('on');
-  $('pkText').textContent = text;
+  $('pkText').textContent = touchText&&document.body.classList.contains('touch-ui')?touchText:text;
 }
 $('pkTextBox').onclick = ()=>{
   const s = BATTLE && BATTLE.say;
@@ -2784,6 +2784,7 @@ function battleCommandIcon(it,mode){
 }
 function pkMenuSet(mode, items){
   const m = $('pkMenu');
+  BattlePreview.hide();
   if(BATTLE) clearTargeted();
   $('pkAuto').disabled=mode==='surrender';
   m.innerHTML = '';
@@ -2801,8 +2802,7 @@ function pkMenuSet(mode, items){
     }
     if(it.disabled) b.disabled = true;
     b.onclick = ()=>{if(BATTLE&&BATTLE.auto)setBattleAuto(false);if(it.onClick)it.onClick();};
-    if(it.hint)b.title=it.hint;
-    if(it.hint) b.dataset.hint = it.hint;
+    BattlePreview.bind(b,it,BATTLE.B,RPGCombat.unit(BATTLE.B,BATTLE.pending[0]));
     if(it.hoverUid){
       b._enterHover=()=>{ const s=BATTLE&&BATTLE.sprites[it.hoverUid]; if(s) s.classList.add('targeted'); };
       b._leaveHover=()=>{ const s=BATTLE&&BATTLE.sprites[it.hoverUid]; if(s) s.classList.remove('targeted'); };
@@ -2810,22 +2810,9 @@ function pkMenuSet(mode, items){
       b.addEventListener('mouseleave',b._leaveHover);
     }
     if(it.hoverUid) b.dataset.hover = '1';
-    b.addEventListener('mouseenter',()=>m._showHint&&m._showHint(b));
-    b.addEventListener('mouseleave',()=>m._hideHint&&m._hideHint());
-    b.addEventListener('mouseenter', ()=>kbSelect(b,'mouse'));
-    b.addEventListener('focus',()=>kbSelect(b,'mouse'));
+    b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')kbSelect(b,'mouse');});
     m.appendChild(b);
   });
-  const detail=document.createElement('div');
-  detail.className='pkDetail'; detail.setAttribute('aria-live','polite');
-  detail.hidden = true;
-  m._hideHint=()=>{ if(KB.cur&&m.contains(KB.cur))m._showHint(KB.cur); };
-  m._showHint=(button)=>{
-    const hint=button && button.dataset.hint;
-    detail.textContent=hint || '';
-    detail.hidden=!hint;
-  };
-  m.appendChild(detail);
   kbReset('menu');
   m.scrollTop=0;
   if(BATTLE&&BATTLE.auto)queueBattleAuto();
@@ -2894,9 +2881,9 @@ function showBattleMenu(uid){
   pkMenuSet('main', [
     { label:'CHIẾN ĐẤU', cls:'fgoAtk', sub:'Đòn đánh · Kỹ năng', hint:'Tấn công thường hoặc dùng kỹ năng.', onClick:()=>showFightMenu(uid) },
     { label:'TÚI ĐỒ', cls:'fgoSmall', icon:'🎒', sub:op.items.length?op.items.length+' loại':'Túi trống', hint:'Dùng vật phẩm trong túi. Auto không tự sử dụng vật phẩm.', disabled:!op.items.length, onClick:()=>showBagMenu(uid) },
-    { label:'PHÒNG THỦ', cls:'fgoSmall', sub:'+'+RPG.CFG.SP_ON_DEFEND+' TL', hint:(B.distinct&&u.f.classId==='fighter'?'Gỡ 1 tầng Độc để nhận +9 Công trong 2 lượt. ':'')+'Giảm 50% sát thương, nhận 10 Nộ khi bị đánh. Đỡ Ultimate giảm 70% sát thương, nhận 25 Nộ.', onClick:()=>commit(uid,{type:'defend'}) },
-    { label:'ULTIMATE', cls:'ult fgoNP', icon:'✦', sub:!ult.unlocked?'Chưa mở khóa':ult.ready?'Sẵn sàng':ult.rage+'/'+ult.rageMax+' Nộ', hint:ult.name+': '+ult.desc+(ult.el?' (Hệ '+RPG.elementLabel(ult.el)+')':'')+(!ult.ready?' · '+(!ult.unlocked?'Chưa mở khóa.':'Cần thêm '+(ult.rageMax-ult.rage)+' Nộ.'):''), disabled:!ult.ready,
-      onClick:()=>castWithQte(uid,'ultimate',ult) },
+    { label:'PHÒNG THỦ', cls:'fgoSmall', action:{type:'defend'}, sub:'+'+RPG.CFG.SP_ON_DEFEND+' TL', hint:(B.distinct&&u.f.classId==='fighter'?'Gỡ 1 tầng Độc để nhận +9 Công trong 2 lượt. ':'')+'Giảm 50% sát thương, nhận 10 Nộ khi bị đánh. Đỡ Ultimate giảm 70% sát thương, nhận 25 Nộ.', onClick:()=>commit(uid,{type:'defend'}) },
+    { label:'ULTIMATE', cls:'ult fgoNP', icon:'✦', sub:!ult.unlocked?'Chưa mở khóa':ult.ready?'Sẵn sàng':ult.rage+'/'+ult.rageMax+' Nộ', hint:ult.desc+(ult.el?' (Hệ '+RPG.elementLabel(ult.el)+')':'')+(!ult.ready?' · '+(!ult.unlocked?'Chưa mở khóa.':'Cần thêm '+(ult.rageMax-ult.rage)+' Nộ.'):''), disabled:!ult.ready,
+      action:{type:'ultimate'},previewName:ult.name,onClick:()=>castWithQte(uid,'ultimate',ult) },
     { label:'NÓI CHUYỆN', cls:'fgoTalk', icon:'💬', sub:scene ? 'Có hội thoại' : 'Chưa có',
       hint:scene ? 'Nói chuyện với '+scene.name+'. Tùy chọn, không tốn lượt. Cam kết có thể tăng Tin tưởng khi giữ lời và thắng trận.' : 'Hội thoại mở từ lượt 2 hoặc khi đối thủ còn tối đa 50% HP. Mỗi đối thủ một lần, tối đa hai đối thủ mỗi trận.',
       disabled:!scene, onClick:()=>battleDialogue(uid) },
@@ -2925,25 +2912,24 @@ function confirmSurrender(uid){
 }
 function showFightMenu(uid){
   const B = BATTLE.B, u = RPGCombat.unit(B, uid), op = RPGCombat.options(B, u);
-  pkPrompt('Chọn đòn đánh.');
+  pkPrompt('Chọn đòn đánh.','Giữ để xem chi tiết · Chạm để ra đòn.');
   const items = [{ label:'Tấn công', cls:'fgoCmd buster', icon:'⚔️', sub:(op.basicEl?RPG.ELEMENTS[op.basicEl].icon+' ':'')+'Thường · +'+RPG.CFG.RAGE_ON_ATTACK+' Nộ', hint:'Đòn đánh thường lên 1 mục tiêu'+(op.basicEl?' (Hệ '+RPG.elementLabel(op.basicEl)+')':'')+'.',
-                   onClick:()=>pickTarget(u,'single',t=>commit(uid,{type:'attack',target:t}),()=>showFightMenu(uid), op.basicEl) }];
+                   action:{type:'attack'},onClick:()=>pickTarget(u,'single',t=>commit(uid,{type:'attack',target:t}),()=>showFightMenu(uid), op.basicEl,{type:'attack'}) }];
   RPGCombat.attackChoices(B,u).forEach(a=>items.push({
     label:a.name, cls:'fgoCmd quick', icon:'⚔️', sub:a.cost+' TL', hint:a.desc, disabled:!a.ready,
-    onClick:()=>pickTarget(u,'single',t=>commit(uid,{type:'attack',style:a.id,target:t}),()=>showFightMenu(uid),op.basicEl)
+    action:{type:'attack',style:a.id},onClick:()=>pickTarget(u,'single',t=>commit(uid,{type:'attack',style:a.id,target:t}),()=>showFightMenu(uid),op.basicEl,{type:'attack',style:a.id})
   }));
   if(B.distinct){
     const state = u.f.classId==='mage' ? ' · Ấn '+(u.runes||0)+'/3' :
       u.f.classId==='assassin' ? ' · Liên đòn '+(u.chain||0)+'/3' :
       u.f.classId==='fighter' && u.guardReady ? ' · Đòn sau thủ +35%' : '';
-    items[0].hint += ' '+(RPGCombat.attackChoices(B,u)[0]?.desc || '');
     items[0].sub += state;
   }
   op.skills.forEach((s,k)=>{
     items.push({ label:s.name, cls:'fgoCmd '+(k%2 ? 'quick' : 'arts'), icon:(k%2 ? '💨' : '✨'),
       sub: s.unlocked ? (u.cds[s.id]>0?'Hồi '+u.cds[s.id]+' lượt':s.cost>u.sp?'Thiếu '+Math.ceil(s.cost-u.sp)+' TL':(TARGET_LABEL[s.target]||'')+(s.cost?' · '+s.cost+' TL':'')) : 'Mở ở Lv'+s.lvl,
       hint:s.desc+(s.el?' (Hệ '+RPG.elementLabel(s.el)+')':'')+(s.cost?' · Tốn '+s.cost+' Thể Lực (đang có '+Math.round(u.sp)+')':''), disabled:!s.ready,
-      onClick:()=>castWithQte(uid,'skill',s) });
+      action:{type:'skill',id:s.id},onClick:()=>castWithQte(uid,'skill',s) });
   });
   items.push({ label:'◀ Quay lại', cls:'fgoBack', onClick:()=>showBattleMenu(uid) });
   pkMenuSet('fight', items);
@@ -2951,17 +2937,17 @@ function showFightMenu(uid){
 function showBagMenu(uid){
   const B = BATTLE.B, u = RPGCombat.unit(B, uid), op = RPGCombat.options(B, u);
   pkPrompt('Dùng vật phẩm nào?');
-  const items = op.items.map(it=>({ label:it.name, itemId:it.id, sub:'x'+it.count, hint:it.desc,
+  const items = op.items.map(it=>({ label:it.name, itemId:it.id, sub:'x'+it.count, hint:it.desc,action:{type:'item',id:it.id},
     onClick:()=>pickTarget(u, it.target==='enemy'?'single':'none', t=>commit(uid,{type:'item',id:it.id,target:t}), ()=>showBagMenu(uid)) }));
   items.push({ label:'◀ Quay lại', cls:'fgoBack', onClick:()=>showBattleMenu(uid) });
   pkMenuSet('bag', items);
 }
-function pickTarget(u, kind, cb, back, el){
+function pickTarget(u, kind, cb, back, el, action){
   if(kind!=='single'){ cb(null); return; }
   const legal = RPGCombat.legalTargets(BATTLE.B, u, false);
   if(legal.length<=1){ cb(legal[0] ? legal[0].uid : null); return; }
   pkPrompt('Chọn mục tiêu.');
-  const items = legal.map(t=>({ label:t.name, sub:'HP '+t.hp+'/'+t.maxHp+elMatchTag(t, el), hoverUid:t.uid,
+  const items = legal.map(t=>({ label:t.name, sub:'HP '+t.hp+'/'+t.maxHp+elMatchTag(t, el), hoverUid:t.uid,action:action&&{...action,target:t.uid},
     onClick:()=>{ clearTargeted(); cb(t.uid); } }));
   items.push({ label:'◀ Quay lại', cls:'fgoBack', onClick:()=>{ clearTargeted(); back ? back() : showBattleMenu(u.uid); } });
   pkMenuSet('target', items);
@@ -3003,10 +2989,11 @@ function castWithQte(uid, type, def){
       weightedTiming:distinct, fixedZone:distinct, shake:0, drift:0, allowSkip:true,
       onDone:(r)=>commit(uid, {type, id:def.id, target:tgt, quality:r.accuracy, skipped:!!r.skipped})
     });
-  }, back, def.el);
+  }, back, def.el,{type,id:def.id});
 }
 function commit(uid, action){
   if(!BATTLE||BATTLE.closed||BATTLE.B.over||BATTLE.pending[0]!==uid)return;
+  BattlePreview.hide();
   const r = RPGCombat.submit(BATTLE.B, uid, action);
   if(!r.ok){
     pkSay('Không thể thực hiện ('+r.reason+').', ()=>showBattleMenu(uid));

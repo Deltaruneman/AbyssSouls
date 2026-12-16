@@ -140,28 +140,32 @@
     const raw = atk * power;
     const def = o.ignoreDef ? 0 : eff(dst, "def") * (o.pierce ? .85 : 1);
     let d;
-    d = Math.max(raw * CC.MIN_DMG_PCT, raw - def * CC.DEF_FACTOR); d *= rand(CC.VARIANCE[0], CC.VARIANCE[1]) * CC.DMG_SCALE;
+    d = Math.max(raw * CC.MIN_DMG_PCT, raw - def * CC.DEF_FACTOR);
+    d *= (o.variance ?? rand(CC.VARIANCE[0], CC.VARIANCE[1])) * CC.DMG_SCALE;
     const owner = src.isSummon ? src.owner : src;
     if (owner.f && owner.f.darkDetermination) d *= RPG.CFG.DARK_DETERMINATION_MULT;
     return d;
   }
 
+  function hitAmount(dst, amount, o) {
+    if (amount <= 0) return 0;
+    if (dst.st.freeze) amount *= CC.FREEZE_MULT;
+    if (dst.defending && !o.dot) amount *= o.ult ? CC.DEFEND_ULT_MULT : CC.DEFEND_MULT;
+    return Math.max(1, Math.round(amount));
+  }
   /* amount: sát thương đã tính; áp Đóng băng/Phòng thủ/Miễn nhiễm/Phản đòn; trả về sát thương thực nhận */
   function hit(B, src, dst, amount, o) {
     o = o || {};
     if (!dst.alive) return 0;
     if (amount <= 0) { emit(B, dst.name + " né được hoàn toàn đòn đánh!", "good"); return 0; }
-    let d = amount;
-    if (dst.st.freeze) d *= CC.FREEZE_MULT;
+    const d = hitAmount(dst, amount, o);
     if (dst.defending && !o.dot) {
-      d *= o.ult ? CC.DEFEND_ULT_MULT : CC.DEFEND_MULT;
       if (o.ult) o.tag = ((o.tag ? o.tag + " · " : "") + "🛡 ĐỠ ĐÚNG LÚC");
       if (!dst.braced && dst.f && !dst.isSummon) {
         dst.braced = true;
         dst.rage = clamp(dst.rage + (o.ult ? CC.DEFEND_ULT_RAGE : CC.DEFEND_RAGE), 0, RPG.CFG.RAGE_MAX);
       }
     }
-    d = Math.max(1, Math.round(d));
     if (dst.st.immune) {
       emit(B, dst.name + " miễn nhiễm sát thương!", "good", { dst: dst.uid });
       if (dst.st.reflect && src && src.alive && !o.dot && !o.reflected) {
@@ -200,8 +204,9 @@
     emit(B, u.name + " gục ngã!", "danger", { type: "death", dst: u.uid });
     B.units.forEach(function (s) { if (s.isSummon && s.owner === u && s.alive) { s.alive = false; s.hp = 0; } });
   }
+  const healAmount = (u, amount) => Math.max(0, Math.min(u.maxHp - u.hp, Math.round(amount)));
   function heal(B, u, amount) {
-    const h = Math.max(0, Math.min(u.maxHp - u.hp, Math.round(amount)));
+    const h = healAmount(u, amount);
     u.hp += h;
     emit(B, u.name + " hồi " + h + " HP.", "good", { type: "heal", dst: u.uid, amount: h });
     return h;
@@ -311,7 +316,21 @@
         return;
       }
     }
-    let dmg = calcDamage(src, dst, power, o) * mult;
+    const el = ctx.element || null;
+    const adjusted = modifyDamage(B, src, dst, calcDamage(src, dst, power, o) * mult, el);
+    const { tags, isWeak, resisted, critChance } = adjusted;
+    let dmg = adjusted.dmg;
+    if ((isWeak || resisted) && dst.f && src.side === "A") B.known[dst.f.id] = true;
+    const critical = mult > 0 && rng() < critChance;
+    if (critical) { dmg *= RPG.CFG.CRIT_MULT; tags.push("✨ CHÍ MẠNG"); }
+    if (isWeak && src.f && !src.isSummon) src.rage = clamp(src.rage + RPG.CFG.WEAK_RAGE, 0, RPG.CFG.RAGE_MAX);
+    hit(B, src, dst, dmg, Object.assign({}, o, {
+      tag: tags.join(" · "), ult: !!ctx.ult, element: el, critical, weak: isWeak, resisted
+    }));
+    yield* flush(B);
+  }
+
+  function modifyDamage(B, src, dst, dmg, el) {
     const tags = [];
     if (B.distinct && B.round === 1 && dst.f?.classId === 'mage' && !dst.f.mob) {
       dmg *= .7;
@@ -322,23 +341,21 @@
       tags.push('Ma Kiếm đang thức tỉnh');
     }
     // ----- Hệ thuộc tính (yếu điểm / kháng) & chí mạng theo SPD -----
-    const el = ctx.element || null;
     const aff = RPG.affinityOf(dst.f && !dst.isSummon ? dst.f : null);
     let isWeak = false;
     if (el && aff.weak === el)        { isWeak = true; dmg *= RPG.CFG.WEAK_MULT; tags.push("💥 YẾU ĐIỂM " + RPG.ELEMENTS[el].icon); }
     else if (el && aff.resist === el) { dmg *= RPG.CFG.RESIST_MULT; tags.push("🛡 KHÁNG " + RPG.ELEMENTS[el].icon); }
-    if (el && (isWeak || aff.resist === el) && dst.f && src.side === "A") B.known[dst.f.id] = true;   // người chơi "khám phá" hệ của địch
     const critChance = Math.min(RPG.CFG.CRIT_CAP, RPG.CFG.CRIT_BASE + eff(src, "spd") * RPG.CFG.CRIT_PER_SPD + (isWeak ? RPG.CFG.CRIT_WEAK_BONUS : 0) + (src.isSummon ? 0 : RPG.equipBonus(src.f, "crit")));
-    if (mult > 0 && rng() < critChance) { dmg *= RPG.CFG.CRIT_MULT; tags.push("✨ CHÍ MẠNG"); }
-    if (isWeak && src.f && !src.isSummon) src.rage = clamp(src.rage + RPG.CFG.WEAK_RAGE, 0, RPG.CFG.RAGE_MAX);
-    hit(B, src, dst, dmg, Object.assign({}, o, {
-      tag: tags.join(" · "), ult: !!ctx.ult, element: el,
-      critical: tags.indexOf("✨ CHÍ MẠNG") >= 0, weak: isWeak, resisted: !!(el && !isWeak && aff.resist === el)
-    }));
-    yield* flush(B);
+    return { dmg, tags, critChance, isWeak, resisted: !!(el && !isWeak && aff.resist === el) };
   }
 
   const parried = (ctx, t) => ctx.dodge === 0 && t.f && t.f.isPlayer;
+  const dotAmount = (u,e,scale=1) => Math.max(1, Math.round(effAtk(u)*e.dotPower*scale*CC.DMG_SCALE));
+  const poisonPower = (t,e) => e.powerPerStack * (t.st.poison ? t.st.poison.stacks : e.baseStacks || 0);
+  function hpCost(B,u,e){
+    const surrounded = B.distinct && enemiesOf(B,u).some(t=>t.isSummon);
+    return Math.max(0, Math.min(u.hp-1, Math.round(u.hp*(surrounded ? .1 : e.pct))));
+  }
 
   function* applyEffects(B, u, effects, targets, scale, ctx, defn) {
     for (const e of effects) {
@@ -364,16 +381,15 @@
         case "sp": gainSp(u, e.amount); emit(B, u.name + " +" + e.amount + " Thể Lực.", "skill"); break;
         case "rage": u.rage = clamp(u.rage + e.amount, 0, RPG.CFG.RAGE_MAX); emit(B, u.name + " +" + e.amount + " Nộ.", "skill"); break;
         case "selfCostCurHpPct": {
-          const surrounded = B.distinct && enemiesOf(B,u).some(t=>t.isSummon);
-          const c = Math.min(u.hp - 1, Math.round(u.hp * (surrounded ? .1 : e.pct)));
-          u.hp -= Math.max(0, c);
-          emit(B, u.name + " hy sinh " + Math.max(0, c) + " HP để bộc phát!", "warn");
+          const c = hpCost(B,u,e);
+          u.hp -= c;
+          emit(B, u.name + " hy sinh " + c + " HP để bộc phát!", "warn");
           break;
         }
         case "status":
           for (const t of targets) {
             if (!t.alive || parried(ctx, t) || rng() >= (e.chance == null ? 1 : e.chance)) continue;
-            if (e.status === "burn") setSt(t, "burn", { turns: e.turns, dmg: Math.max(1, Math.round(effAtk(u) * e.dotPower * scale * CC.DMG_SCALE)) });
+            if (e.status === "burn") setSt(t, "burn", { turns: e.turns, dmg: dotAmount(u,e,scale) });
             else if (e.status === "freeze") setSt(t, "freeze", { turns: e.turns });
             else setSt(t, e.status, { turns: e.turns });           // paralyze / stun: tiêu hao khi bị bỏ lượt
             emit(B, t.name + " dính hiệu ứng " + ({ burn: "Cháy", freeze: "Đóng băng", paralyze: "Tê liệt", stun: "Choáng" }[e.status] || e.status) + "!", "skill", { type: "status", dst: t.uid, status: e.status });
@@ -383,14 +399,14 @@
           for (const t of targets) if (t.alive) {
             const p = t.st.poison || { stacks: 0 };
             setSt(t, "poison", { stacks: Math.min(e.max, p.stacks + e.amount), turns: CC.POISON_TURNS,
-                                  dmg: Math.max(1, Math.round(effAtk(u) * e.dotPower * CC.DMG_SCALE)) });
+                                  dmg: dotAmount(u,e) });
             emit(B, t.name + " nhiễm độc (" + t.st.poison.stacks + " stack)!", "skill", { type: "status", dst: t.uid, status: "poison" });
           }
           break;
         case "poisonDamage":
           for (const t of targets) if (t.alive) {
-            const stacks = (t.st.poison ? t.st.poison.stacks : 0) + (e.baseStacks && !t.st.poison ? e.baseStacks : 0);
-            if (stacks > 0) yield* dmgGen(B, u, t, e.powerPerStack * stacks * scale, { ignoreDef: true }, ctx);
+            const power = poisonPower(t,e);
+            if (power > 0) yield* dmgGen(B, u, t, power * scale, { ignoreDef: true }, ctx);
             else emit(B, t.name + " không có độc để kích nổ.", "");
           }
           break;
@@ -541,6 +557,16 @@
   function gainSp(u, n) { if (!u.isSummon && !(u.f && u.f.tiu)) u.sp = clamp(u.sp + n, 0, RPG.CFG.SP_MAX); }
   function skillReady(u, s) { return !(u.cds[s.id] > 0) && canPay(u, s); }
 
+  function attackPower(u,t,cls,style,wasGuarding){
+    if (cls === 'fighter') return style ? 1.65 : wasGuarding ? 1.35 : 1;
+    if (cls === 'assassin') return style ? 0.7 : 1 + 0.12 * (u.chainTarget === t.uid ? Math.min(3, u.chain || 0) : 0);
+    if (style && cls === 'mage') return 0.8 + 0.5 * (u.runeTarget === t.uid ? u.runes || 0 : 0);
+    if (style && cls === 'healer') return 0.85;
+    if (style && cls === 'summoner') return 0.75;
+    return 1;
+  }
+  const siphonHeal = (u,damage) => Math.min(2*damage,u.maxHp*.08);
+  const attackingSummons = (B,u) => B.units.filter(x=>x.alive && x.isSummon && x.owner===u && x.atkPct>0);
   function* execAction(B, u, a) {
     const ctx = { dodge: null, ult: false, skillName: "" };
     recordPromiseAction(B, u, a);
@@ -563,12 +589,7 @@
       const style = active && attackChoices(B, u).find(s => s.id === a.style && s.ready);
       if (style) u.sp -= style.cost;
       const cls = active ? u.f.classId : null;
-      let power = 1;
-      if (cls === 'fighter') power = style ? 1.65 : wasGuarding ? 1.35 : 1;
-      if (cls === 'assassin') power = style ? 0.7 : 1 + 0.12 * (u.chainTarget === t.uid ? Math.min(3, u.chain || 0) : 0);
-      if (style && cls === 'mage') power = 0.8 + 0.5 * (u.runeTarget === t.uid ? u.runes || 0 : 0);
-      if (style && cls === 'healer') power = 0.85;
-      if (style && cls === 'summoner') power = 0.75;
+      const power = attackPower(u,t,cls,style,wasGuarding);
       if (style) emit(B, u.name + ' — ' + style.name + '!', 'skill');
       const before = t.hp;
       yield* dmgGen(B, u, t, power, { basic: true, pierce: style && cls==='fighter' && t.isSummon }, ctx);
@@ -583,9 +604,9 @@
           u.runeTarget = t.uid;
           emit(B, 'Ấn trên ' + t.name + ': ' + u.runes + '/3.', 'skill');
         }
-        if (style && cls === 'healer' && t.hp < before) heal(B, u, Math.min(2 * (before - t.hp), u.maxHp * 0.08));
+        if (style && cls === 'healer' && t.hp < before) heal(B, u, siphonHeal(u,before-t.hp));
         if (style && cls === 'summoner') {
-          for (const summon of B.units.filter(x => x.alive && x.isSummon && x.owner === u && x.atkPct > 0)) {
+          for (const summon of attackingSummons(B,u)) {
             if (!t.alive) break;
             yield* dmgGen(B, summon, t, 0.5, {basic:true}, {dodge:null, ult:false, element:'void'});
           }
@@ -642,6 +663,131 @@
     const targets = pickTargets(B, u, def.target, a.target);
     if (def.target !== "self" && def.target !== "summon" && !targets.length) { yield* flush(B); return; }
     yield* applyEffects(B, u, def.effects, targets, scale, ctx, def);
+  }
+
+  // Read the current board only. No random rolls, discovery or future AI actions.
+  function damageRange(B,src,t,power,el,opts={}){
+    const normal=[],critical=[];
+    for(const variance of CC.VARIANCE){
+      const raw=calcDamage(src,t,power,{...opts,variance});
+      const {dmg}=modifyDamage(B,src,t,raw,el);
+      normal.push(t.st.immune?0:hitAmount(t,dmg,opts));
+      critical.push(t.st.immune?0:hitAmount(t,dmg*RPG.CFG.CRIT_MULT,opts));
+    }
+    return {normal,critical};
+  }
+  function previewAction(B,u,action){
+    const {type,id,style}=action,ult=type==='ultimate',basic=type==='attack';
+    const def=ult?RPG.getUltimate(u.f):type==='item'?RPG.ITEMS[id]:
+      basic?null:RPG.getSkills(u.f).find(s=>s.id===id);
+    const el=basic?RPG.basicElement(u.f):RPG.SKILL_ELEMENT[def?.id];
+    const rows=[],facts=[];
+    const targets=legalTargets(B,u,['aoe','allEnemies'].includes(def?.target))
+      .filter(t=>!action.target||action.target===t.uid);
+    function row(t){
+      let r=rows.find(x=>x.uid===t.uid);
+      if(!r){r={uid:t.uid,name:t.name};rows.push(r);}
+      return r;
+    }
+    function healing(t,pct){
+      const amount=Math.round(t.maxHp*pct);
+      row(t).heal={amount,actual:healAmount(t,amount)};
+    }
+    const reflection=def?.effects?.find(e=>e.type==='reflect');
+    if(type==='defend'||reflection){
+      const defender={...u,defending:type==='defend'};
+      for(const enemy of enemiesOf(B,u)){
+        if(enemy.isSummon&&!enemy.atkPct)continue;
+        const cls=B.distinct&&!enemy.isSummon?enemy.f.classId:null;
+        const power=attackPower(enemy,u,cls,false,enemy.guardReady);
+        const hit=damageRange(B,enemy,defender,power,enemy.isSummon?'void':RPG.basicElement(enemy.f),{basic:true});
+        for(const key of ['normal','critical']){
+          row(enemy)[key]=reflection?hit[key].map(d=>enemy.st.immune?0:hitAmount(enemy,Math.round(d*reflection.pct),{})):hit[key];
+        }
+      }
+      return {rows,facts};
+    }
+    if(basic){
+      const cls=B.distinct?u.f.classId:null;
+      for(const t of targets){
+        const r=row(t),power=attackPower(u,t,cls,style,u.guardReady);
+        const hit=damageRange(B,u,t,power,el,{basic:true,pierce:style==='heavy'&&t.isSummon});
+        const hits=[hit];
+        if(style==='flurry')hits.push(hit);
+        if(style==='command')for(const s of attackingSummons(B,u))hits.push(damageRange(B,s,t,.5,'void',{basic:true}));
+        r.hits=hits.length;
+        for(const key of ['normal','critical'])r[key]=[0,1].map(i=>hits.reduce((sum,h)=>sum+h[key][i],0));
+        if(style==='siphon')r.siphon=r.normal.map(d=>healAmount(u,siphonHeal(u,Math.min(t.hp,d))));
+      }
+      return {rows,facts};
+    }
+    const summons=B.units.filter(s=>s.alive&&s.isSummon&&s.owner===u);
+    for(const e of def?.effects||[]){
+      switch(e.type){
+        case 'damage': case 'poisonDamage': case 'recastExplode':
+          if(e.type==='recastExplode'&&!u.spirit)break;
+          for(const t of targets){
+            const poison=e.type==='poisonDamage';
+            const power=poison?poisonPower(t,e):e.type==='recastExplode'?e.powerPerTurn*Math.max(1,u.spirit.age):e.power;
+            const range=scale=>damageRange(B,u,t,power*scale*(poison?1:ultAmp(u,{ult})),el,{ult,ignoreDef:poison});
+            const r=row(t);
+            Object.assign(r,range(1));
+            if(ult)r.skipped=range(qScale(CC.QTE_FAIL_BELOW)).normal;
+          }
+          break;
+        case 'trueDamage':
+          for(const t of targets){
+            const d=t.st.immune?0:hitAmount(t,e.amount,{});
+            row(t).normal=[d,d];
+          }
+          break;
+        case 'status':
+          if(e.status==='burn')facts.push(['Cháy nếu trúng',dotAmount(u,e)+' HP/lượt × '+e.turns]);
+          break;
+        case 'poisonStack': case 'doublePoisonStacks':
+          for(const t of targets){
+            const current=t.st.poison?.stacks||0,add=e.type==='poisonStack';
+            const stacks=add?Math.min(e.max,current+e.amount):Math.min(CC.POISON_MAX_ULT,current*2);
+            row(t).poison={stacks,damage:stacks*(add?dotAmount(u,e):t.st.poison?.dmg||0),turns:CC.POISON_TURNS};
+          }
+          break;
+        case 'selfCostCurHpPct': {
+          const cost=hpCost(B,u,e);
+          facts.push(['Hy sinh',(cost?'−':'')+cost+' HP']);
+          break;
+        }
+        case 'healPct': healing(u,e.pct);break;
+        case 'healSummons':
+          for(const s of summons)healing(s,e.pct);
+          if(!summons.length)facts.push(['Hồi máu','Chưa có vật triệu hồi']);
+          break;
+        case 'buff': {
+          const stat={atk:'Công',def:'Thủ',spd:'Tốc độ'}[e.stat];
+          const mods=def.effects.some(x=>x.type==='cleanse')?u.mods.filter(m=>m.amount>=0):u.mods;
+          facts.push([stat+' · '+e.turns+' lượt',eff(u,e.stat)+' → '+eff({...u,mods:[...mods,e]},e.stat)]);
+          break;
+        }
+        case 'summon': case 'upgradeSummon': {
+          if(e.summon==='windSpirit'){
+            if(!u.spirit){
+              const boosted={...u,spirit:{age:0}};
+              facts.push(['Công đánh thường',effAtk(u,true)+' → '+effAtk(boosted,true)],['Tốc độ',eff(u,'spd')+' → '+eff(boosted,'spd')]);
+            }
+            break;
+          }
+          // Reuse fusion, refresh and void upgrades on copies of the summons.
+          const temp={units:summons.map(s=>({...s})),nextUid:B.nextUid,buf:[],log:[]};
+          if(e.type==='summon')doSummon(temp,u,e.summon);
+          else for(const s of temp.units)applyVoid(temp,s);
+          for(const s of temp.units.filter(s=>s.alive)){
+            facts.push([s.name,s.hp+'/'+s.maxHp+' HP'+(s.atkPct?' · '+effAtk(s,true)+' Công':'')]);
+          }
+          if(!temp.units.length)facts.push(['Hư Không','Áp dụng khi triệu hồi']);
+          break;
+        }
+      }
+    }
+    return {rows,facts};
   }
 
   /* ----------------------------- AI ----------------------------- */
@@ -1211,7 +1357,7 @@
   }
 
   const api = {
-    attackChoices: attackChoices, dialogue: dialogue, chooseDialogue: chooseDialogue,
+    attackChoices: attackChoices, previewAction, dialogue: dialogue, chooseDialogue: chooseDialogue,
     CC: CC, create: create, unit: unit, options: options, beginRound: beginRound, submit: submit,
     roundGen: roundGen, runRound: runRound, autoBattle: autoBattle, settle: settle, surrender, surrenderLoss,
     aiChoose: aiChoose, legalTargets: legalTargets, calcDamage: calcDamage, eff: eff, snapshot, restore, carryEnemies,
