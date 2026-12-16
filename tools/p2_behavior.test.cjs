@@ -72,6 +72,77 @@ test('night 1 ignores noise while night 2 hears nearby sprint and combat with ex
  s.gameMinutes+=13;assert.equal(Hunt.noise(s,'PARK','battle',rooms,{safe:()=>true}),false);
  s.chapter=2;assert.equal(Hunt.noise(s,'A','sprint',rooms),false);
 });
+test('sight respects facing, distance and furniture, with contact behind the hunter',()=>{
+ const {s}=fixture(),engine=Actors.create({maps,rooms});
+ s.tiuOn=true;s.monsterRoom=s.playerRoom='A';
+ const a=engine.ensure(s,[]).TIU;
+ Object.assign(a,{x:6.5,y:4.5,faceX:1,faceY:0});
+ const sees=(x,y)=>engine.visible(s,a,{room:'A',x,y});
+ assert(sees(12.5,4.5));assert(!sees(16.5,4.5));assert(!sees(2.5,4.5));assert(sees(5.5,4.5));
+ a.faceX=0;a.faceY=1;
+ assert(!sees(6.5,6.5),'Seat between player and hunter');
+ s.night=3;a.faceX=1;a.faceY=0;assert(sees(16.5,4.5));
+});
+test('last seen point survives cover and reload, sprint gives it away, search ends or reacquires',()=>{
+ const {s}=fixture(2),engine=Actors.create({maps,rooms});
+ s.tiuOn=true;s.monsterRoom=s.playerRoom='A';
+ const a=engine.ensure(s,[]).TIU;
+ Object.assign(a,{x:3.5,y:4.5,faceX:1,faceY:0});
+ const player={room:'A',x:6.5,y:4.5};
+ assert(engine.detect(s,player));player.y=6.5;
+ for(let i=0;i<40;i++)engine.update(s,.05,{ids:[],player});
+ assert.equal(s.tiuHunt.focus.y,4.5);assert(s.tiuChase.active);
+ assert(Saves.valid(save(s)));
+ const running=clone(s);Hunt.sprint(running,2,rooms,{point:player});
+ assert.equal(running.tiuHunt.focus.y,6.5);assert.equal(running.tiuHunt.focus.left,3);
+ const hidden=clone(s);
+ for(let i=0;i<25;i++)engine.update(hidden,.05,{ids:[],player});
+ assert.equal(hidden.tiuChase.active,false);assert.equal(hidden.tiuHunt.focus.kind,'search');
+ const back=clone(hidden);assert(engine.detect(back,{...player,y:4.5}));assert(back.tiuChase.active);
+ for(let i=0;i<125;i++)engine.update(hidden,.05,{ids:[],player});
+ assert.equal(hidden.tiuHunt.focus,null);
+ const data=save(s);data.state.tiuHunt.focus.x=Infinity;assert(!Saves.valid(data));
+});
+test('night three remembers routes across nights and only promises a reachable interception',()=>{
+ const {s}=fixture(1);s.tiuOn=true;
+ for(let i=0;i<7;i++){
+   Hunt.enter(s,'A','B',rooms);Hunt.enter(s,'B','A',rooms);
+ }
+ assert.equal(s.tiuHunt.trail.length,12);
+ s.tiuHunt.failedPlan='guard';s.tiuHunt.nextAmbushAt=300;
+ const next=fixture(3).s;next.tiuOn=true;next.monsterRoom='E';next.playerRoom='A';
+ Hunt.inherit(next,s.tiuHunt);assert.equal(next.tiuHunt.failedPlan,'guard');assert.equal(next.tiuHunt.nextAmbushAt,0);
+ Hunt.enter(next,'LIB','A',rooms);
+ assert.equal(Hunt.target(next,rooms),'B','Habit should beat waiting at E');
+ assert(Saves.valid(save(next)));
+ const far=fixture(3).s;far.tiuOn=true;far.monsterRoom='B';far.playerRoom='D';
+ Hunt.enter(far,'C','D',rooms);assert.equal(Hunt.target(far,rooms),'D');assert(!far.tiuHunt.ambush);
+ const fresh=fixture(1).s;Hunt.inherit(fresh,s.tiuHunt);assert(!fresh.tiuHunt);
+});
+test('backtracking during pursuit changes the remembered door without earning an escape',()=>{
+ const {s}=fixture(1),engine=Actors.create({maps,rooms});s.tiuOn=true;
+ s.tiuChase={active:true,rooms:0,cooldownUntil:0};
+ assert(!engine.playerMoved(s,'A','B'));s.prevRoom='A';
+ assert(!engine.playerMoved(s,'B','A'));s.prevRoom='B';
+ assert.equal(s.tiuChase.rooms,1);assert.equal(s.tiuHunt.focus.room,'A');
+ assert(engine.playerMoved(s,'A','E'));assert(!s.tiuChase.active);assert(!s.tiuHunt.focus);
+});
+test('patrol boss varies openers, avoids failed plans and leaves the final boss and player skills alone',()=>{
+ const plans=new Set();
+ for(const failedPlan of [undefined,'guard','strike','summon']){
+  for(const roll of [.01,.45,.95]){
+   const {s}=fixture(1),boss=RPG.makeTiu(1);boss.failedPlan=failedPlan;
+   const B=Combat.create({allies:[RPG.player()],enemies:[boss],rng:()=>roll,chapter:s.chapter,night:s.night});
+   Combat.beginRound(B);const u=B.units[1];
+   assert(u.openingPlan);assert.notEqual(u.openingPlan,failedPlan);plans.add(u.openingPlan);
+   assert.notEqual(u.action.id,'legion');
+  }
+ }
+ assert.equal(plans.size,3);
+ const boss=RPG.makeTiu(1),legion=f=>RPG.getSkills(f).find(s=>s.id==='legion').effects[0].amount;
+ assert.equal(legion(boss),7);boss.finalForm=true;assert.equal(legion(boss),50);
+ RPG.init({playerClass:'summoner'});assert.equal(legion(RPG.player()),50);
+});
 test('night 3 predicts a different exit, warns in advance and never relocates TIU when planning',()=>{
  const {s}=fixture(3);s.tiuOn=true;s.monsterRoom='E';s.playerRoom='A';Hunt.ensure(s).trail=[{from:'B',to:'A',at:19}];
  assert(Hunt.noise(s,'A','sprint',rooms));

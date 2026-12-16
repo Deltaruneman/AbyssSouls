@@ -88,6 +88,8 @@ function reducedMotion(){ return !!(window.matchMedia && window.matchMedia('(pre
 function shakeFxAllowed(){ return SETTINGS.shake && !reducedMotion(); }
 if(window.CombatAudio) window.CombatAudio.init(()=>window.UIT_SOUND_MUTED ? 0 : SETTINGS.masterVolume/100);
 const TIU_IMAGE = "assets/images/TIU.png";
+const TIU_WISPS = 'assets/vfx/tiu-wisps.png';
+iconImg(TIU_WISPS);
 const PLAYER_IMAGE = 'assets/images/icons/player.png';
 function playTiuAttack(gain){
   const audio=$('jumpscareSfxAudio');
@@ -358,6 +360,8 @@ function restoreFrom(data){
   RPG.load(data.rpg);
   STORY = Object.assign({ flags:{}, stage:{}, history:[] }, JSON.parse(JSON.stringify(data.story || {})));
   if(!Array.isArray(STORY.history)) STORY.history = [];
+  // Restore the actual player position before the first clock/vision tick.
+  tdSync();
   Journey.report();
   S.lastTick = performance.now();
   S.paused = false;
@@ -894,11 +898,19 @@ function refreshMap(){
 
 /* ============== HUD ============== */
 function tiuTraceText(){
-  if(S?.tiuOn&&S.tiuChase?.active)return 'Cắt đuôi: thêm '+Math.max(0,window.TiuHunt.escapeRooms(S)-S.tiuChase.rooms)+' lần đổi phòng';
+  if(S?.tiuOn&&S.tiuChase?.active){
+    const focus=S.tiuHunt?.focus;
+    if(focus?.left<2.9&&S.monsterRoom===S.playerRoom)return 'Tiếp tục nấp · '+Math.ceil(focus.left)+' giây';
+    return 'Cắt đuôi: thêm '+Math.max(0,window.TiuHunt.escapeRooms(S)-S.tiuChase.rooms)+' lần đổi phòng';
+  }
   if(!S.tiuOn)return 'Chưa tuần tra';
   if(S.mod==='fog')return 'Vị trí bị che bởi sương mù';
   const hunt=S.tiuHunt;
-  if(hunt?.ambush&&hunt.ambush.expires>S.gameMinutes)return 'Có mai phục ở '+ROOM_DEF[hunt.ambush.room].name+' · '+Math.max(0,Math.ceil(hunt.ambush.readyAt-S.gameMinutes))+' phút chuẩn bị';
+  if(hunt?.focus?.kind==='search'&&hunt.focus.room===S.playerRoom&&S.monsterRoom===S.playerRoom)return 'Đang lục tìm · Hãy nấp sau vật cản';
+  if(hunt?.ambush&&hunt.ambush.expires>S.gameMinutes){
+    const left=Math.ceil(hunt.ambush.readyAt-S.gameMinutes);
+    return 'Mai phục ở '+ROOM_DEF[hunt.ambush.room].name+' · '+(left>0?left+' phút chuẩn bị':hunt.ambush.inPosition?'Đã chặn cửa':'Đang đến');
+  }
   if(hunt?.heard&&hunt.heard.expires>S.gameMinutes)return 'Đang điều tra tiếng động tại '+ROOM_DEF[hunt.heard.room].name;
   if(!S.lastSeenRoom)return 'Chưa có dấu vết';
   const age=Number.isFinite(S.lastSeenAt)?Math.max(0,Math.floor(S.gameMinutes-S.lastSeenAt)):null;
@@ -1637,6 +1649,13 @@ function isExhausted(){ return !!(S && !S.final && (S.stamina||0) < moveCost());
 function movePlayer(dest, confirmed){
   if(!S || !S.running || S.paused) return false;
   if(TRAVEL.busy || !ROOM_DEF[dest] || !ROOM_DEF[S.playerRoom].connects.includes(dest)) return false;
+  if(S.tiuChase?.active){
+    const door=tdMap(S.playerRoom)?.exits.find(e=>e.to===dest);
+    if(!door||Math.hypot(TD.x-door.x-.5,TD.y-door.y-.5)>TD_REACH){
+      window.ExplorationUI?.notify('Đang bị đuổi! Hãy đến gần cửa dẫn tới '+ROOM_DEF[dest].name+'.','warn');
+      return false;
+    }
+  }
   if(isExhausted() && !confirmed && !isRoomSafe(dest, S.gameMinutes + BASE_MOVE_COST_MIN)){
     const pct = Math.round(RPG.CFG.EXHAUST_HP_PCT*100);
     showModal('⚠ THỂ LỰC KHÔNG ĐỦ', `<p style="font-size:13px;">Thể lực còn <b>${Math.round(S.stamina||0)}</b>/${RPG.CFG.STAMINA_MAX} (cần ${moveCost()} để sang <b>${ROOM_DEF[dest].name}</b>).</p>
@@ -1657,7 +1676,9 @@ function movePlayerNow(dest){
   S.gameMinutes += BASE_MOVE_COST_MIN;
   S.playerRoom = dest;
   window.TiuHunt.enter(S,from,dest,ROOM_DEF,{safe:isRoomSafe,log:addLog});
-  if(WORLD_ACTORS.playerMoved(S))addLog('The TIU đã mất dấu sau '+window.TiuHunt.escapeRooms(S)+' lần đổi phòng.', 'good');
+  const backtracking=S.tiuChase?.active&&S.tiuChase.rooms>0&&dest===S.prevRoom;
+  if(WORLD_ACTORS.playerMoved(S,from,dest))addLog('The TIU đã mất dấu sau '+window.TiuHunt.escapeRooms(S)+' lần đổi phòng.', 'good');
+  else if(backtracking)addLog('Hãy chọn lối khác. Quay lại ngay không giúp cắt đuôi.','warn');
   tdEnterRoom(dest, from);
   addLog('Bạn di chuyển đến '+ROOM_DEF[dest].name+'.', '');
   markActionDirty();
@@ -1764,7 +1785,8 @@ function moveNPCs(){
 }
 function actorEnteredRoom(id,from,to){
   if(id==='TIU'){
-    addLog('The TIU vừa đi từ '+ROOM_DEF[from].name+' sang '+ROOM_DEF[to].name+'...', 'tiu');
+    if(S.playerRoom===to)addLog('The TIU vừa bước vào phòng. Tìm chỗ nấp!','tiu');
+    else if(S.playerRoom===from)addLog('The TIU vừa rời phòng.','tiu');
   }else{
     const f=RPG.get(id);if(!f)return;
     if(S.traps[to]){                       // Bẫy chỉ kích hoạt khi NPC thật sự đi qua cửa.
@@ -1823,7 +1845,7 @@ function roomDistance(a,b){
 function moveMonster(){
   ensureWorldActors();
   const from = S.monsterRoom;
-  if(S.tiuChase?.active||S.worldActors.TIU?.prey) return;
+  if(S.tiuChase?.active||S.worldActors.TIU?.prey||S.tiuHunt?.focus?.kind==='search') return;
   const pending=S.worldActors.TIU?.to;
   if(pending){
     if(from===S.playerRoom)return;
@@ -1837,7 +1859,7 @@ function moveMonster(){
   if(S.tiuLureRoom===from)delete S.tiuLureRoom;
   const huntTarget=S.tiuLureRoom||window.TiuHunt.target(S,ROOM_DEF,{safe:isRoomSafe,log:addLog});
   if(huntTarget===from)return;
-  if(huntTarget || (window.TiuHunt.mode(S)===1&&Math.random() < TIU_CHASE_CHANCE)){
+  if(huntTarget || (window.TiuHunt.mode(S)===1&&!isRoomSafe(S.playerRoom)&&Math.random() < TIU_CHASE_CHANCE)){
     const path = bfsPath(from, huntTarget || S.playerRoom, true);
     next = (path && path.length>1) ? path[1] : pick(opts);
   } else next = pick(opts);
@@ -1864,6 +1886,7 @@ function caughtByTIU(){
   S.paused=true;
   TD.keys={};TD.touch={x:0,y:0};TD.touchSprint=false;
   if(S.tiuChase)S.tiuChase.active=false;
+  window.TiuHunt.lost(S);
   S.invulnUntil=S.gameMinutes+rand(15,20);
   refreshHud();
   addLog('The TIU đã đuổi kịp bạn tại '+ROOM_DEF[S.playerRoom].name+'!', 'danger');
@@ -2266,6 +2289,7 @@ function processEscapedEncounter(){
 function startTiuBattle(){
   const me = RPG.player();
   const tiu = RPG.makeTiu(me.level, S.tiuVariant || 0);
+  tiu.failedPlan = S.tiuHunt?.failedPlan;
   if(S.ng){ const o = tiu.statsOverride; o.hp = Math.round(o.hp*(1+0.3*S.ng)); o.atk = Math.round(o.atk*(1+0.3*S.ng)); tiu.hp = tiu.maxHp = o.hp; }
   S.paused = true;
   startBattle({ enemyIds:['TIU'], enemyFighters:[tiu], final:false, tiu:true });
@@ -3020,7 +3044,11 @@ function battleFinish(){
   if(won && opts.tiu)Journey.unlock('hunter');
   if(opts.escapedOne)Journey.unlock('secret');
   { const mp = RPG.player();
-    if(won && opts.tiu) mp.tiuKills = (mp.tiuKills||0) + 1;
+    if(won && opts.tiu){
+      mp.tiuKills = (mp.tiuKills||0) + 1;
+      const plan=B.units.find(u=>u.f?.tiu)?.openingPlan;
+      if(plan)window.TiuHunt.ensure(S).failedPlan=plan;
+    }
     if(won && opts.mob){ mp.mobKills = (mp.mobKills||0) + 1; if(S.guardians[opts.guardianRoom]) S.guardians[opts.guardianRoom].defeated = true; }
     if(!won && opts.mob) retreatFromRoom();
     if(opts.cleanup) opts.cleanup(); }
@@ -3097,7 +3125,7 @@ function battleFinish(){
         S.invulnUntil = S.gameMinutes + opts.battleMinutes + rand(15,20);
       }
       spendTime(opts.battleMinutes, 'Trận đấu kéo dài '+opts.battleMinutes+' phút');
-      if(S.running&&!opts.escapedOne)window.TiuHunt.noise(S,S.playerRoom,'battle',ROOM_DEF,{safe:isRoomSafe,log:addLog});
+      if(S.running&&!opts.escapedOne&&!opts.tiu)window.TiuHunt.noise(S,S.playerRoom,'battle',ROOM_DEF,{safe:isRoomSafe,log:addLog});
       if(S.running){ refreshAll(); persistSave(); }
       if(won&&opts.incidentRoom&&S.running&&S.activeEvents[opts.incidentRoom]&&S.playerRoom===opts.incidentRoom){incidentConsent={room:opts.incidentRoom,shared:[]};startMinigame(opts.incidentRoom);}
     };
@@ -3183,6 +3211,7 @@ function bondedFighters(){
 }
 function finalTiu(mult){
   const me = RPG.player(), tiu = RPG.makeTiu(me.level, 3), o = tiu.statsOverride;
+  tiu.finalForm = true;
   const k = mult * (1 + 0.3*(S.ng||0));
   o.hp = Math.round(o.hp*k); o.atk = Math.round(o.atk*k); o.def = Math.round(o.def*(1+(k-1)*0.5));
   tiu.hp = tiu.maxHp = o.hp; tiu.name = 'The TIU · Hiện thân cuối cùng';
@@ -3353,7 +3382,9 @@ function refreshAll(){
 function beginNight(chapter, night, opts){
   opts = opts || {};
   stopBattleOst(false);
+  const previousHunt=S?.tiuHunt;
   S = freshState(night, chapter, {});
+  window.TiuHunt.inherit(S,previousHunt);
   Journey.init();
   if(RPG.getState()) RPG.healAll();   // nghỉ ngơi qua ngày: HP hồi đầy khi bắt đầu đêm mới
   addLog('Ca đêm '+nightName(chapter,night)+' bắt đầu lúc '+formatClock(0)+'. Bạn xuất phát tại '+ROOM_DEF[S.playerRoom].name+'.', '');
@@ -3786,6 +3817,9 @@ let mapWasPaused=false;
 function openMapModal(){
   if(!window.TiuGame.canExplore()) return;
   mapWasPaused=S.paused; S.paused=true; TD.keys={};
+  $('mapTravelHint').textContent=S.tiuChase?.active
+    ? 'Đang bị đuổi · Chỉ có thể đi qua cửa ở gần bạn. Quay lại ngay không giúp cắt đuôi.'
+    : 'Bấm vào một khu vực liền kề (viền xanh) để di chuyển đến đó.';
   document.getElementById('mapModal').classList.remove('hidden');
   buildMap();
   refreshMap();
@@ -4889,7 +4923,7 @@ function tdUpdate(m, dt){
   if(TD.moving)TD.face={x:(TD.x-oldX)/distance,y:(TD.y-oldY)/distance};
   S.stamina=Math.max(0,(S.stamina||0)-distance*TD_STAMINA_PER_TILE*(sprint?2:1));
   if(S.stamina<=0)TD.touchSprint=false;
-  if(TD.sprinting&&typeof window!=='undefined'&&window.TiuHunt?.sprint(S,distance,ROOM_DEF,{safe:isRoomSafe,log:addLog}))scheduleAutoSave();
+  if(TD.sprinting&&typeof window!=='undefined'&&window.TiuHunt?.sprint(S,distance,ROOM_DEF,{safe:isRoomSafe,log:addLog,point:TD}))scheduleAutoSave();
 }
 function tdInteract(){
   if(!tdCanControl()) return;
@@ -4986,26 +5020,29 @@ function tdIcon(ctx,ch,cx,cy,size){
   ctx.fillText(ch,cx,cy);
 }
 function tdPortrait(ctx,meta,cx,cy,tp,selected,motion={}){
-  const r=tp*(motion.player ? .425 : .395),pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reducedMotion(),motion.phase||0,motion.facing||{x:0,y:1})||{bob:0,step:0,leanX:0,leanY:0,heading:0};
+  const reduced=reducedMotion();
+  const r=tp*(motion.player ? .425 : .395),pose=window.RoomAtmosphere?.pose(motion.time||0,!!motion.moving,!!motion.sprinting,reduced,motion.phase||0,motion.facing||{x:0,y:1})||{bob:0,step:0,leanX:0,leanY:0,heading:0};
   ctx.save();
   // Shadows stay on the floor when the actor changes facing.
   ctx.save();ctx.translate(cx,cy);
   ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath();ctx.ellipse(0,tp*.28,tp*(motion.moving ? .34 : .29),tp*.12,0,0,Math.PI*2);ctx.fill();
   ctx.restore();
-  // Rotate feet and hands along travel, keeping the portrait upright.
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(pose.heading);
-  ctx.fillStyle=motion.player?'#c7c5af':'#6f8190';
-  ctx.fillRect(-tp*.18,tp*(.30+pose.step),tp*.10,tp*.18);
-  ctx.fillRect(tp*.08,tp*(.30-pose.step),tp*.10,tp*.18);
-  if(motion.moving){
-    // Hands swing opposite the forward foot, in the local walking direction.
-    for(const side of [-1,1]){
-      ctx.beginPath();ctx.arc(side*r,side*pose.step*tp,tp*.073,0,Math.PI*2);ctx.fill();
-    }
-  }
-  ctx.restore();
   cy+=(pose.leanY-pose.bob)*tp;
   cx+=pose.leanX*tp;
+  // Four round accents move in opposing pairs. The portrait stays upright.
+  if(motion.moving&&!reduced){
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(pose.heading);
+    ctx.strokeStyle='#10121d';ctx.lineWidth=Math.max(1,tp*.026);
+    const dot=(x,y,radius,color)=>{
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();ctx.stroke();
+    };
+    for(const side of [-1,1]){
+      const swing=side*pose.step;
+      dot(side*tp*.18,r+tp*(.045-swing*.29),tp*.084,motion.player?'#d8bd86':'#8093aa');
+      dot(side*(r+tp*.078),swing*tp,tp*.074,motion.player?'#ffe1a9':'#b5c7dc');
+    }
+    ctx.restore();
+  }
   ctx.fillStyle=meta.avatarBg||'#242830';ctx.strokeStyle=selected?'#e2be78':'#85909c';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.stroke();
   const img=iconImg(meta.icon);
@@ -5020,16 +5057,32 @@ function tdDrawTiu(ctx,tp,ox,oy,t){
   const a=S.worldActors?.TIU;
   if(!S.tiuOn || S.escapedRooftop || !a || a.room!==S.playerRoom)return;
   const cx=ox+a.x*tp,cy=oy+a.y*tp,img=iconImg(TIU_IMAGE);
-  const bob=reducedMotion()?0:Math.sin(t*5)*tp*.06;
+  const chasing=!!S.tiuChase?.active;
+  const bob=reducedMotion()?0:Math.sin(t*(a.moving?7:4))*tp*.06;
   ctx.save();
   ctx.fillStyle='#160d2470';ctx.beginPath();ctx.ellipse(cx,cy+tp*.25,tp*1.05,tp*.32,0,0,Math.PI*2);ctx.fill();
   if(img){
     // The whole creature stays outside a portrait mask, with its natural aspect ratio.
     const h=tp*4.3,w=h*img.naturalWidth/img.naturalHeight;
     ctx.drawImage(img,cx-w/2,cy-h*.55+bob,w,h);
+    // Align the inner light with the eye on the original, untrimmed portrait.
+    const eyeX=cx+w*.033,eyeY=cy-h*.14+bob;
+    const glow=ctx.createRadialGradient(eyeX,eyeY,0,eyeX,eyeY,tp*.38);
+    glow.addColorStop(0,chasing?'#ff4388':'#ed86ff');
+    glow.addColorStop(1,'#b200db00');
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=chasing ? .9 : .5;
+    ctx.fillStyle=glow;ctx.fillRect(eyeX-tp*.4,eyeY-tp*.4,tp*.8,tp*.8);
+    ctx.fillStyle='#ffe0ff';ctx.beginPath();ctx.ellipse(eyeX,eyeY,tp*.024,tp*.09,.13,0,Math.PI*2);ctx.fill();ctx.restore();
   }
   ctx.fillStyle='#d9b7ed';ctx.font='bold 11px Roboto, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
-  ctx.fillText('THE TIU',cx,cy-tp*1.7+bob);ctx.restore();
+  const searching=S.tiuHunt?.focus?.kind==='search';
+  ctx.fillText(searching?'THE TIU · ĐANG TÌM':'THE TIU',cx,cy-tp*1.7+bob);
+  if(!S.tiuChase?.active&&(a.faceX||a.faceY)){
+    ctx.translate(cx,cy);ctx.rotate(Math.atan2(a.faceY,a.faceX));
+    ctx.fillStyle=searching?'#ffcb73':'#ebc6ff';
+    ctx.beginPath();ctx.moveTo(tp*1.35,0);ctx.lineTo(tp,-tp*.19);ctx.lineTo(tp,tp*.19);ctx.fill();
+  }
+  ctx.restore();
 }
 function tdViewport(m,W,H,x,y,zoom=1){
   const tp=Math.max(8,Math.floor(Math.min(W/m.cols,H/m.rows))*zoom);
@@ -5055,6 +5108,10 @@ function tdDraw(m, ts){
     atmosphere.floor(ctx,m,skin,tp,ox,oy);
     atmosphere.lighting(ctx,m,skin,tp,ox,oy,ambience);
   }
+  // Draw beneath interactables, so wisps can't cover a doorway or item label.
+  const hunter=S.worldActors?.TIU;
+  const trail=S.tiuOn&&!S.escapedRooftop&&hunter?.room===S.playerRoom&&!ambience.reduced&&!TD.testColors;
+  atmosphere?.tiuWake(ctx,trail?hunter:null,trail?iconImg(TIU_WISPS):null,tp,ox,oy,t,!!S.tiuChase?.active);
   const C = (p)=>[ox+(p[0]+0.5)*tp, oy+(p[1]+0.5)*tp];
   const list = tdInteractables(m);
   const near = tdNearest(m,list); TD.near = near;
@@ -5168,7 +5225,7 @@ function syncTiuChaseFx(){
   if(syncTiuChaseFx.key===key)return;syncTiuChaseFx.key=key;
   const active=!!(S&&S.running&&S.tiuOn&&S.tiuChase?.active&&!S.escapedRooftop&&!isBattleActive());
   document.body.classList.toggle('tiu-chase-active',active);
-  $('chaseStatus').textContent=active?'Cắt đuôi · Đổi phòng '+remaining+' lần nữa':'';
+  $('chaseStatus').textContent=active?'Nấp hoặc qua cửa '+remaining+' lần nữa':'';
   document.body.classList.toggle('tiu-chase-shake',active&&!S.paused&&shakeFxAllowed());
   document.body.classList.toggle('tiu-chase-glitch',active&&!S.paused&&SETTINGS.flash&&!reducedMotion());
 }
@@ -5200,6 +5257,7 @@ function tdLoop(ts){
       WORLD_ACTORS.update(S,dt,{
         ids:wanderingNPCs().map(f=>f.id),player:{room:S.playerRoom,x:TD.x,y:TD.y},
         safe:isRoomSafe,onRoomChange:actorEnteredRoom,npcGoal:id=>NPC_WORLD.goal(S,id),
+        onLost:()=>{addLog('The TIU đã mất dấu. Nó vẫn đang lục tìm quanh đây.','warn');scheduleAutoSave();},
         onNpcCaught:id=>{NPC_WORLD.caught(S,id,addLog);markActionDirty();scheduleAutoSave();},
         onPanic:id=>{NPC_WORLD.panic(S,id,addLog);markActionDirty();}
       });

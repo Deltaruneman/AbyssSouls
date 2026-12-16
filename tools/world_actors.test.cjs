@@ -34,9 +34,10 @@ test('NPCs walk around furniture to every real room door before changing room',(
 });
 test('The TIU visibly pursues a moving target and catches only at contact',()=>{
   const {engine,s,player}=fixture();s.tiuOn=true;s.monsterRoom='A';engine.ensure(s,['WIBU']);
-  const a=s.worldActors.TIU;Object.assign(a,{x:1.5,y:4.5});
+  const a=s.worldActors.TIU;Object.assign(a,{x:1.5,y:4.5,faceX:1,faceY:0});player.x=7.5;
   assert.equal(engine.touching(s,player),false,'Same room must not immediately catch');
-  const start=a.x;engine.update(s,.05,{ids:['WIBU'],player});assert(a.x>start&&a.x-start<=5.8*.05+1e-8);
+  const start=a.x;engine.update(s,.05,{ids:['WIBU'],player});assert(s.tiuChase.active);assert(a.x>start&&a.x-start<=5.8*.05+1e-8);
+  player.x+=2;
   for(let i=0;i<300&&!engine.touching(s,player);i++)engine.update(s,.05,{ids:['WIBU'],player});
   assert(engine.touching(s,player));assert(Math.hypot(a.x-player.x,a.y-player.y)<.7);
   assert.equal(engine.touching(s,player,()=>true),false,'Safe rooms must protect player');
@@ -70,12 +71,13 @@ test('TIU does not track across rooms while patrolling and loses pursuit after t
   const origin=s.monsterRoom;
   for(let i=0;i<300;i++)engine.update(s,.05,{ids:['WIBU'],player});
   assert.equal(s.monsterRoom,origin);assert.equal(s.tiuChase?.active,undefined);
-  player.room=origin;engine.update(s,.05,{ids:['WIBU'],player});assert.equal(s.tiuChase.active,true);
+  Object.assign(player,{room:origin,x:s.worldActors.TIU.x-1,y:s.worldActors.TIU.y});
+  engine.update(s,.05,{ids:['WIBU'],player});assert.equal(s.tiuChase.active,true);
   player.room='B';assert.equal(engine.playerMoved(s),false);assert.equal(s.tiuChase.rooms,1);
   player.room='C';assert.equal(engine.playerMoved(s),true);assert.equal(s.tiuChase.active,false);
   const room=s.monsterRoom;for(let i=0;i<300;i++)engine.update(s,.05,{ids:['WIBU'],player});assert.equal(s.monsterRoom,room);
 });
-test('offscreen TIU patrol advances one room per clock step and detects entry immediately',()=>{
+test('offscreen TIU patrol advances one room per clock step and detects a player at the entry',()=>{
   const {engine,s,player}=fixture();s.tiuOn=true;
   const a=s.worldActors.TIU,position={x:a.x,y:a.y};
   for(let i=0;i<300;i++)engine.update(s,.05,{ids:['WIBU'],player});
@@ -87,7 +89,8 @@ test('offscreen TIU patrol advances one room per clock step and detects entry im
   const door=maps[next].exits.find(e=>e.to===from);
   assert.equal(a.x,door.x+.5);assert.equal(a.y,door.y+.5);
   assert.equal(s.tiuChase?.active,undefined);
-  const target=rooms[next].connects[0];player.room=target;player.x=18.5;player.y=4.5;
+  const target=rooms[next].connects[0],arrival=maps[target].exits.find(e=>e.to===next);
+  player.room=target;player.x=arrival.x+.5;player.y=arrival.y+.5;
   assert(engine.patrol(s,target,{player}));assert.equal(s.tiuChase.active,true);
   assert.equal(engine.patrol(s,next,{player}),false,'Patrol cannot override pursuit');
 });
@@ -103,11 +106,12 @@ test('visible TIU patrol departures walk to the door; save/load preserves clock 
   const saved={...s.worldActors.TIU,moving:false};
   for(let i=0;i<300;i++)engine.update(s,.05,{ids:[],player});
   assert.deepEqual(s.worldActors.TIU,saved);
-  player.room=to;s.invulnUntil=0;engine.detect(s,player,()=>true);assert.equal(s.tiuChase?.active,undefined);
+  player.room=to;player.x=saved.x;player.y=saved.y;s.invulnUntil=0;engine.detect(s,player,()=>true);assert.equal(s.tiuChase?.active,undefined);
   s.tiuChase={active:false,rooms:2,cooldownUntil:30};engine.detect(s,player);assert.equal(s.tiuChase.active,true,'Legacy cooldown must not block a new encounter');
 });
 test('returning to TIU after two exits immediately starts a fresh chase, including after save/load',()=>{
   let {engine,s,player}=fixture();s.tiuOn=true;player.room=s.monsterRoom;
+  player.x=s.worldActors.TIU.x-1;player.y=s.worldActors.TIU.y;
   engine.detect(s,player);assert(s.tiuChase.active);
   player.room='B';assert.equal(engine.playerMoved(s),false);
   player.room='C';assert.equal(engine.playerMoved(s),true);assert(!s.tiuChase.active);
@@ -159,7 +163,7 @@ test('TIU pursues a student offscreen, triggers flight and catches multiple stud
   for(let i=0;i<10;i++)step();
   assert.equal(caught.length,2);
 });
-test('the player remains reachable around obstacles in every campus room',()=>{
+test('the hunter can investigate a known position around obstacles in every campus room',()=>{
   for(const room of Object.keys(rooms)){
     const {s,engine,player}=fixture();
     s.monsterRoom=player.room=room;s.tiuOn=true;
@@ -168,6 +172,8 @@ test('the player remains reachable around obstacles in every campus room',()=>{
     m.tiles.forEach((row,y)=>row.forEach((v,x)=>{if(v===0)spots.push({x:x+.5,y:y+.5});}));
     const dist=p=>Math.hypot(p.x-hunter.x,p.y-hunter.y);
     Object.assign(player,spots.sort((a,b)=>dist(b)-dist(a))[0]);
+    const Hunt=require('../src/tiu_hunt.js');
+    Hunt.ensure(s).heard={room,kind:'sprint',at:20,expires:55,point:{x:player.x,y:player.y}};
     for(let i=0;i<500&&!engine.touching(s,player);i++)engine.update(s,.05,{ids:[],player});
     assert(engine.touching(s,player),room+' pursuit stalled');
   }
@@ -175,7 +181,7 @@ test('the player remains reachable around obstacles in every campus room',()=>{
 
 test('a nearby student can be intercepted without losing the player chase',()=>{
   const {s,engine,player}=fixture();s.tiuOn=true;s.monsterRoom=player.room;
-  const a=engine.ensure(s,['WIBU']);Object.assign(a.TIU,{x:4.5,y:4.5});
+  const a=engine.ensure(s,['WIBU']);Object.assign(a.TIU,{x:4.5,y:4.5,faceX:1,faceY:0});player.x=10.5;
   Object.assign(a.WIBU,{x:3.5,y:4.5});
   const caught=[];
   for(let i=0;i<200&&!engine.touching(s,player);i++){

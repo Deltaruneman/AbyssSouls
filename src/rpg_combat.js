@@ -623,6 +623,9 @@
       yield* execAction(B, u, { type: "attack", target: a.target }); return;
     }
     ctx.ult = isUlt; ctx.skillName = def.name; ctx.element = RPG.SKILL_ELEMENT[def.id] || null;
+    if (u.f.tiu && B.distinct && !isUlt && tiuLimited.has(def.id)) {
+      (u.spentSkills ||= []).push(def.id);
+    }
     if (isUlt && u.f && u.f.tiu) u.f.ultIdx = (u.f.ultIdx || 0) + 1;   // lần sau TIU tung Ultimate của class kế tiếp
     // MANA TRANSFER: sau khi tung Ultimate được hồi lại một phần Nộ thay vì về 0
     const manaRefund = isUlt && !u.isSummon && u.f && RPG.hasPiece(u.f, "manaTransfer");
@@ -642,9 +645,13 @@
   }
 
   /* ----------------------------- AI ----------------------------- */
+  // Avoid chaining full defensive cycles with a boss-sized HP pool.
+  const tiuLimited = new Set(["legion", "bulwark", "blessing", "summonGuard", "manaTransfer"]);
   function skillUseful(B, u, s) {
     const en = enemiesOf(B, u);
+    if (u.f.tiu && B.distinct && u.spentSkills?.includes(s.id)) return false;
     switch (s.id) {
+      case "legion": return !u.f.tiu || !B.distinct || u.hp <= u.maxHp * .66;
       case "guard": return !u.mods.some(function (m) { return m.stat === "def" && m.amount > 0; });
       case "counter": return u.hp < u.maxHp * 0.6 || rng() < 0.3;
       case "lastStand": return Object.keys(u.st).some(function (k) { return NEG.indexOf(k) >= 0; }) || u.hp < u.maxHp * 0.5;
@@ -857,6 +864,7 @@
           if(e.type==='selfCostCurHpPct')score-=u.hp*e.pct*.5;
         }
         score-=ultimate?atk*.08:skillCost(u,s)*.18;
+        if(u.f.tiu && s.id==='legion' && hp>.33 && u.rage<RPG.CFG.RAGE_MAX)score+=atk;
         const action={type:ultimate?'ultimate':'skill',quality};
         if(!ultimate)action.id=s.id;
         if(s.target==='single')action.target=targets[0].uid;
@@ -889,6 +897,20 @@
     // Later nights reduce variation; all candidates obey the same resource rules.
     for(const c of candidates)c.score*=1+(rng()-.5)*Math.max(.03,.16-L*.02);
     candidates.sort((a,b)=>b.score-a.score);
+    // Open with the best move in one of three viable plans. Later turns
+    // and immediate knockouts still use the normal tactical ranking.
+    if(u.f.tiu && B.round===1 && !legal.some(t=>t.hp<t.maxHp*.35)){
+      const plans=new Map();
+      const skills=RPG.getSkills(u.f);
+      for(const {action,score} of candidates){
+        if(action.type!=='skill'||score<=0)continue;
+        const target=skills.find(s=>s.id===action.id).target;
+        const plan=target==='self'?'guard':target==='summon'?'summon':'strike';
+        if(plan!==u.f.failedPlan&&!plans.has(plan))plans.set(plan,{...action,plan});
+      }
+      const choices=[...plans.values()];
+      if(choices.length)return choices[Math.floor(rng()*choices.length)];
+    }
     return candidates[0].action;
   }
   function aiChoose(B,u){
@@ -901,7 +923,10 @@
     // Enemy intent stays visible while the player chooses a command.
     const plans = B.units.filter(u => u.alive && u.controller === "ai" &&
       !u.isSummon && !u.st.paralyze && !u.st.stun).map(u => [u, aiChoose(B, u)]);
-    plans.forEach(([u, action]) => { u.action = action; });
+    plans.forEach(([u, action]) => {
+      u.action = action;
+      if(u.f.tiu && action.plan)u.openingPlan=action.plan;
+    });
     const pending = B.units.filter(function (u) {
       return u.alive && !u.isSummon && u.controller === "player" && !u.st.paralyze && !u.st.stun;
     }).map(function (u) { return u.uid; });

@@ -1,0 +1,9 @@
+# Vệt khói của The TIU
+
+[Bộ bốn sprite](../assets/vfx/tiu-wisps.png) được tạo bằng ImageGen tích hợp. Ảnh PNG trong suốt 1254 × 1254 px gồm bốn ô vuông 627 px, đọc từ trái qua phải rồi từ trên xuống. Đầu mỗi vệt khói hướng sang phải.
+
+Game xoay từng vệt theo hướng di chuyển lúc nó xuất hiện. Vệt khói lưu trên bản đồ trong khoảng một giây và tan nhanh hơn khi The TIU truy đuổi. Chế độ giảm chuyển động tắt vệt khói. Dữ liệu hình ảnh không ảnh hưởng tới AI hoặc bản lưu.
+
+## Prompt gốc
+
+Create one production-ready transparent square sprite atlas for a top-down 2D horror game. The atlas is an EXACT 2 by 2 invisible grid, 4 separate isolated VFX sprites. Each quadrant contains ONE different variation of a spectral smoke wisp left behind by a flying purple eye demon. Effect only, no whole demon. Each shape is a compact curling black-purple ink flame with a ragged tapering tail and a single tiny luminous pink slit eye or a few small hollow eye holes like a ghost face emerging from the smoke. The rounded thicker head is on the RIGHT and the forked streaming wisps trail toward the LEFT, all four sprites facing right. Each wisp has its own distinct silhouette, some arcing up and some down. Ominous dark gothic storybook horror, elegant graphic cut-paper silhouettes with sharp brush tips, ink black shadows, rich plum and saturated violet midtones, thin electric lavender and magenta rim accents. A few tiny torn shadow flecks. Bold, legible at 48 pixels. No gore. All four must be fully visible, similar in scale and centered at exactly (25%,25%), (75%,25%), (25%,75%), (75%,75%). Keep a generous empty transparent safety margin on ALL sides inside every cell. No contact or overlap, no grid lines, no panels or borders, no text, no watermark, no background, no floor, no drop shadow, no surrounding glow or haze. Real transparent alpha outside the painted wisps.

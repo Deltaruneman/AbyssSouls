@@ -47,17 +47,23 @@ test('gait headings and sideways body sway follow all eight directions without r
  }
  assert(Math.abs(art.pose(0,false,false,false,0,{x:0,y:0}).heading)<1e-8);
 });
-test('portrait renderer rotates both feet along travel while keeping the face image upright',()=>{
+test('portraits have four round gait markers while moving, upright faces and no idle limbs',()=>{
  const c={window:{RoomAtmosphere:art},reducedMotion:()=>false,iconImg:()=>({naturalWidth:32,naturalHeight:32}),Math};
  vm.createContext(c);vm.runInContext(source.slice(source.indexOf('function tdPortrait('),source.indexOf('function tdDrawTiu(')),c);
  for(const facing of [{x:0,y:1},{x:1,y:0},{x:0,y:-1},{x:-1,y:0},{x:1,y:-1}]){
-  let angle=0;const stack=[],feet=[],images=[],shadows=[];
-  const ctx={save(){stack.push(angle);},restore(){angle=stack.pop();},translate(){},rotate(a){angle+=a;},beginPath(){},ellipse(){shadows.push(angle);},fill(){},arc(){},stroke(){},clip(){},
-   fillRect(){feet.push(angle);},drawImage(){images.push(angle);}};
+  let angle=0;const stack=[],dots=[],images=[],shadows=[];
+  const ctx={save(){stack.push(angle);},restore(){angle=stack.pop();},translate(){},rotate(a){angle+=a;},beginPath(){},ellipse(){shadows.push(angle);},fill(){},arc(x,y,r){if(r<5)dots.push(angle);},stroke(){},clip(){},
+   drawImage(){images.push(angle);}};
   c.tdPortrait(ctx,{},0,0,40,false,{time:.1,moving:true,facing});
   const want=art.pose(.1,true,false,false,0,facing).heading;
-  assert.equal(feet.length,2);assert(feet.every(a=>Math.abs(a-want)<1e-8));assert.deepEqual(images,[0]);
+  assert.equal(dots.length,4);assert(dots.every(a=>Math.abs(a-want)<1e-8));assert.deepEqual(images,[0]);
   assert.deepEqual(shadows,[0],'The floor shadow must not rotate above or beside the portrait');
+  dots.length=0;
+  c.tdPortrait(ctx,{},0,0,40,false,{player:true,facing});
+  assert.equal(dots.length,0);
+  c.reducedMotion=()=>true;
+  c.tdPortrait(ctx,{},0,0,40,false,{player:true,moving:true,facing});
+  assert.equal(dots.length,0);c.reducedMotion=()=>false;
  }
 });
 test('player facing uses actual diagonal and wall-slide displacement and never animates against a blocked wall',()=>{

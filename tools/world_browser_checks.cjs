@@ -51,17 +51,16 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   await load(fixture);
   await evaluate(`S.tiuOn=true;S.invulnUntil=0;S.nextMonsterMoveAt=1000;S.tiuChase={active:true,rooms:0,cooldownUntil:0};S.worldActors.TIU={room:'A',x:18.5,y:4.5,to:null,idle:0};`);
   for(const [room,count]of [['B',1],['C',2]]){
+    await require('./stage_at_exit.cjs')({evaluate,waitFor},room);
     await key('m','KeyM');await evaluate(`document.querySelector('#mapSvgWrap [data-room="${room}"]').click()`);
     await waitFor(`S.playerRoom==='${room}' && TiuGame.canExplore()`,12000);
     assert.equal(await evaluate('S.tiuChase.rooms'),count,'Wrong room-escape count');
   }
   assert(await evaluate(`S.tiuChase.active===false && S.log.some(e=>e.msg.includes('mất dấu'))`),'Two room transitions did not break pursuit');
   await screenshot('world-tiu-two-room-escape');
-  // Return through a real room transition, with TIU still in the room entered.
-  await evaluate(`S.monsterRoom='B';const m=TD_MAPS.B,door=m.exits.find(e=>e.to==='C'),spots=[];
-    for(let y=0;y<m.tiles.length;y++)for(let x=0;x<m.tiles[y].length;x++)if(m.tiles[y][x]===0)spots.push({x:x+.5,y:y+.5});
-    spots.sort((a,b)=>Math.hypot(b.x-door.x,b.y-door.y)-Math.hypot(a.x-door.x,a.y-door.y));
-    S.worldActors.TIU={room:'B',...spots[0],to:null,idle:0};S.tiuChase.cooldownUntil=S.gameMinutes+999;`);
+  // Give the test time to observe pursuit before contact in B's clear aisle.
+  await evaluate(`S.monsterRoom='B';const door=TD_MAPS.B.exits.find(e=>e.to==='C');
+    S.worldActors.TIU={room:'B',x:door.x+.5,y:door.y-4.5,faceX:0,faceY:1,to:null,idle:0};S.tiuChase.cooldownUntil=S.gameMinutes+999;`);
   await key('m','KeyM');await evaluate(`document.querySelector('#mapSvgWrap [data-room="B"]').click()`);
   await waitFor(`S.playerRoom==='B' && TiuGame.canExplore()`,12000);
   assert(await evaluate(`S.tiuChase.active&&S.tiuChase.rooms===0&&document.body.classList.contains('tiu-chase-active')`),'Returning to TIU did not immediately restart pursuit and warning');

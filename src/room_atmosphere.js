@@ -189,6 +189,47 @@ function foreground(ctx,m,id,tp,ox,oy,o){
  }
  ctx.restore();
 }
+// Leave the wisps in room coordinates so old smoke stays on the path at a turn.
+// This short visual history is independent of the save and the gameplay RNG.
+let wake=null;
+function tiuWake(ctx,a,atlas,tp,ox,oy,time,chasing){
+ if(!a||!atlas){wake=null;return;}
+ if(wake?.actor!==a||wake.room!==a.room||time<wake.time||time-wake.time>.3||
+    Math.hypot(a.x-wake.x,a.y-wake.y)>1.5){
+  wake={actor:a,room:a.room,x:a.x,y:a.y,time,travel:0,index:0,smoke:[]};
+  return;
+ }
+ const w=wake,dx=a.x-w.x,dy=a.y-w.y,dist=Math.hypot(dx,dy);
+ const spacing=chasing ? .63 : .78;
+ if(a.moving&&dist>0){
+  w.travel+=dist;
+  while(w.travel>=spacing){
+   w.travel-=spacing;
+   const frame=w.index++%4;
+   // Alternate sides without keeping all the faces on the same side.
+   const side=(frame===0||frame===3)?1:-1;
+   w.smoke.push({x:a.x-dx*w.travel/dist,y:a.y-dy*w.travel/dist,
+     angle:Math.atan2(dy,dx),born:time,life:chasing ? .86 : 1.04,frame,side,chasing});
+   if(w.smoke.length>9)w.smoke.shift();
+  }
+ }
+ w.x=a.x;w.y=a.y;w.time=time;
+ const sw=atlas.naturalWidth/2,sh=atlas.naturalHeight/2;
+ for(let i=0;i<w.smoke.length;){
+  const f=w.smoke[i],age=(time-f.born)/f.life;
+  if(age>=1){w.smoke.splice(i,1);continue;}
+  const size=tp*(f.chasing?1.85:1.46)*(1-.36*age)*(1+.1*Math.sin(f.born*13));
+  ctx.save();
+  ctx.translate(ox+f.x*tp,oy+(f.y-.25*age)*tp);
+  ctx.rotate(f.angle);
+  ctx.translate(-tp*.36,f.side*tp*(.16+.38*age+.13*Math.sin(time*5+f.frame)));
+  ctx.rotate(f.side*(.08+age*.32));
+  ctx.globalAlpha=(f.chasing ? .95 : .69)*Math.min(1,age*9)*(1-age*age);
+  ctx.drawImage(atlas,(f.frame%2)*sw,Math.floor(f.frame/2)*sh,sw,sh,-size*.7,-size*.5,size,size);
+  ctx.restore();
+  i++;
+ }
+}
 function pose(time,moving,sprinting,reduced,phase=0,facing={x:0,y:1}){
  const t=reduced?0:time,step=moving&&!reduced?Math.sin(t*(sprinting?19:12)+phase):0;
  const length=Math.hypot(facing.x,facing.y),valid=Number.isFinite(length)&&length>1e-8;
@@ -196,5 +237,5 @@ function pose(time,moving,sprinting,reduced,phase=0,facing={x:0,y:1}){
  return {bob:reduced?0:moving?Math.abs(step)*(sprinting ? .068 : .045):Math.sin(t*2+phase)*.012,step:step*(sprinting ? .17 : .13),lean,
   heading:Math.atan2(-x,y),leanX:y*lean,leanY:-x*lean};
 }
-root.RoomAtmosphere={floor,lighting,foreground,pose,visibility,danger,status:()=>({...last})};
+root.RoomAtmosphere={floor,lighting,foreground,tiuWake,pose,visibility,danger,status:()=>({...last})};
 })(typeof window!=='undefined'?window:globalThis);

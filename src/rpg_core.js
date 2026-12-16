@@ -419,7 +419,16 @@
     return out;
   }
   function getSkills(f) {
-    if (f.tiu) return allClassSkills().map(function (s) { return Object.assign({ cd: CFG.SKILL_CD[s.lvl], unlocked: true }, s); });
+    if (f.tiu) return allClassSkills().map(function (s) {
+      const skill = Object.assign({ cd: CFG.SKILL_CD[s.lvl], unlocked: true }, s);
+      // Patrol TIU has all twenty skills even at level one and spends no SP.
+      if (s.id === "legion" && !f.finalForm) {
+        const atk = Math.round(f.statsOverride.atk * .5);
+        skill.desc = "+" + atk + " ATK trong 2 lượt và +15 Nộ.";
+        skill.effects = [{ type:"buff", stat:"atk", amount:atk, turns:2 }, { type:"rage", amount:15 }];
+      }
+      return skill;
+    });
     const c = CLASSES[f.classId];
     return c.skills.map(function (s) {
       return Object.assign({ cd: CFG.SKILL_CD[s.lvl], unlocked: f.level >= s.lvl }, s);

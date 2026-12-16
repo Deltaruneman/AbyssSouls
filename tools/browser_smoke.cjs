@@ -103,6 +103,7 @@ async function run(){
     assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
   }
   if(process.argv.includes('--p2-only')){
+    await require('./tiu_chase_browser_checks.cjs')({evaluate,waitFor,screenshot,send,sleep});
     await require('./p2_browser_checks.cjs')({evaluate,waitFor,send,sleep,screenshot,key});
     assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
   }

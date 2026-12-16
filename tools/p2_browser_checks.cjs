@@ -48,11 +48,30 @@ module.exports=async function({evaluate,waitFor,send,sleep,screenshot,key}){
  assert(await evaluate("document.querySelector('#mini-node-'+S.tiuHunt.ambush.room).classList.contains('ambush-warning')"));
  await screenshot('p2-night3-ambush');
  await key('q','KeyQ');assert(await evaluate("document.querySelector('.huntGuide').textContent.includes('ba lần')"));await key('Escape');
- // Travel through three real map doors while a distant hunter is following.
+ // Hide behind the row of seats, leaving the hunter a last seen point.
+ const hiding=fixture(2);
+ Object.assign(hiding.state,{tiuOn:true,monsterRoom:'A',tdX:6.5,tdY:6.5});
+ hiding.state.npcRoom.LINH='FIELD';
+ hiding.state.worldActors.TIU={room:'A',x:2.5,y:4.5,to:null,idle:0,faceX:1,faceY:0};
+ hiding.state.tiuChase.active=true;
+ hiding.state.tiuHunt={v:1,heard:null,ambush:null,trail:[],nextAmbushAt:0,noiseAt:-999,sprintDistance:0,arrivalUntil:0,focus:{kind:'track',room:'A',x:6.5,y:4.5,left:3}};
+ await load(hiding);
+ await waitFor("S.tiuChase.active&&document.querySelector('#tiuLastSeen').textContent.includes('Tiếp tục nấp')");
+ await waitFor("!S.tiuChase.active&&document.querySelector('#tiuLastSeen').textContent.includes('lục tìm')");
+ const search=await evaluate('({hunter:S.worldActors.TIU,focus:S.tiuHunt.focus})');
+ assert(Math.hypot(search.hunter.x-6.5,search.hunter.y-4.5)<.1,JSON.stringify(search));
+ await screenshot('p2-search-behind-cover');
+ // A remote map click cannot bypass pursuit. Move the fixture to each
+ // actual doorway, then use the same controls as ordinary map travel.
  const chase=fixture(3);chase.state.tiuOn=true;chase.state.monsterRoom='A';
  chase.state.worldActors.TIU={room:'A',x:1.5,y:4.5,to:null,idle:0};chase.state.tiuChase={active:true,rooms:0,cooldownUntil:0};
  await load(chase);await waitFor("document.querySelector('#tiuLastSeen').textContent.includes('3 lần')");
+ await key('m','KeyM');await waitFor("S.paused&&document.querySelector('#mapTravelHint').textContent.includes('cửa')");
+ await evaluate("document.querySelector('#modal-node-B').click()");
+ await waitFor('TiuGame.canExplore()');
+ assert(await evaluate("S.playerRoom==='A'&&S.tiuChase.rooms===0&&document.querySelector('#exploreToast').textContent.includes('gần cửa')"));
  for(const [index,room]of ['B','C','D'].entries()){
+  await require('./stage_at_exit.cjs')({evaluate,waitFor},room);
   await key('m','KeyM');await waitFor("!document.querySelector('#mapModal').classList.contains('hidden')");
   await evaluate("document.querySelector('#modal-node-"+room+"').click()");
   await waitFor('S.playerRoom==='+JSON.stringify(room));await waitFor('TiuGame.canExplore()');
@@ -60,5 +79,5 @@ module.exports=async function({evaluate,waitFor,send,sleep,screenshot,key}){
  }
  assert(await evaluate("!S.tiuChase.active&&S.log.some(l=>l.msg.includes('3 lần đổi phòng'))"));
  await screenshot('p2-night3-escaped');
- console.log('PASS P2: real NPC aid/traits, night-specific journal, sprint hearing and reload, telegraphed ambush and three-door physical escape.');
+ console.log('PASS P2: NPC aid, journal, sprint/reload, ambush, cover, remote map travel blocked, three nearby doors.');
 };

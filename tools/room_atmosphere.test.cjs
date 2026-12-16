@@ -24,6 +24,32 @@ test('danger follows distance, persists across exits and clears after escape',()
  s.tiuChase={active:true};assert(art.danger(s,3,2)>0);
  s.escapedRooftop=true;assert.equal(art.danger(s,3,2),0);
 });
+test('TIU wisps follow travelled distance, use all four frames and expire without modifying actors',()=>{
+ const a={room:'A',moving:true,x:1,y:2},atlas={naturalWidth:1254,naturalHeight:1254};
+ const draws=[],frames=new Set();
+ const ctx={save(){},restore(){},translate(){},rotate(){},drawImage(img,x,y,w,h){
+   assert.equal(img,atlas);assert.equal(w,627);assert.equal(h,627);
+   frames.add(x+','+y);draws.push(this.globalAlpha);
+ }};
+ function draw(t,actor=a){
+   draws.length=0;
+   const before=JSON.stringify(actor);
+   art.tiuWake(ctx,actor,atlas,40,0,0,t,true);
+   assert.equal(JSON.stringify(actor),before);
+   assert(draws.length<=9&&draws.every(x=>x>=0&&x<=1));
+   return draws.length;
+ }
+ assert.equal(draw(0),0);
+ for(let i=1;i<=30;i++){a.x+=.35;draw(i*.05);}
+ assert.equal(frames.size,4);assert(draws.length>3);
+ a.moving=false;
+ for(let i=31;i<=50;i++)draw(i*.05);
+ assert.equal(draws.length,0);
+ a.moving=true;a.x+=.8;assert(draw(2.55)>0);
+ a.room='B';assert.equal(draw(2.6),0);
+ a.x+=.8;assert(draw(2.65)>0);
+ assert.equal(draw(2.7,null),0);assert.equal(draw(2.75),0);
+});
 test('visibility remains finite at map edges and inside tight passages',()=>{
  const m={tiles:[[1,1,1],[1,0,1],[1,1,1]]};
  const rays=art.visibility(m,1.5,1.5);
