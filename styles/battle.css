@@ -82,11 +82,15 @@
 .dcAffinity{font-size:10px;line-height:1.35;color:#c1c9d4;overflow-wrap:anywhere;}
 .duelCard.targeted{outline:2px solid #f1c976;outline-offset:3px;}.duelCard.targeted::after{font-size:20px;top:-23px;}
 #pkTurn{top:22px;left:28px;right:auto;width:auto;display:flex;gap:18px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;font-size:12px;background:#0d121bd9;}
-.pkTr{gap:6px;}.pkTk{font-size:10px;min-width:0;letter-spacing:.6px;}.pkTr b{font-size:15px;}
+.pkTr{gap:6px;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pkTk{font-size:10px;min-width:0;letter-spacing:.6px;}.pkTr b{font-size:15px;}
+#battleTurnNum,#pkBattleDrl{color:#ffda90}
+#pkBattleNo{padding-left:14px;border-left:1px solid #ffffff29;font-size:12px;color:#c7d2e6}
 #battleControls{position:absolute;right:28px;top:22px;z-index:60;display:flex;gap:8px;}
 #battleControls button{position:static;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 13px;margin:0;border:1px solid #aeb9ce50;border-radius:6px;background:#101724ed;color:#d2d9e5;font-size:12px;letter-spacing:.5px;cursor:pointer;}
 #battleControls button span[aria-hidden]{font-size:19px;line-height:1;}
 #battleControls button.on{background:#e2b65c;color:#171b23;border-color:#e2b65c;}
+#battleControls button:disabled{opacity:.5;cursor:default}
 #battleControls button:focus-visible{outline:2px solid #f1ce82;outline-offset:3px;}
 #pkSB{top:73px;right:28px;font-size:10px;max-width:var(--menu-width);}
 #battleOverlay.auto-on #pkMenu{border-color:#d6ae61;}
@@ -100,6 +104,36 @@
 #pkMenu .pkDetail[hidden]{display:none;}
 #pkMenu:not(:empty)::after{font-size:10px;padding:8px 14px;color:#9da8bb;letter-spacing:.3px;}
 #pkMenu .pkBtn.kb{outline:0;box-shadow:inset 0 -1px 0 #e2b65c60;}
+#pkMenu .pkBtn kbd{display:none}
+#pkMenu[data-mode=main]{background:linear-gradient(135deg,#192436fa,#0a101dfc)}
+#pkMenu .pkSurrender{background:#57252d42;border-top:1px solid #eb8b8045}
+#pkMenu .pkSurrender :is(.pkBtnIco,.pkBtnLbl,.pkBtnSub){color:#ffafa2}
+#battleOverlay #pkMenu .pkSurrender.kb{background:linear-gradient(100deg,#652c33,#2e1925);box-shadow:inset 4px 0 #ff9383}
+#pkMenu .pkLossPreview{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;padding:14px 16px;
+  font-size:13px;color:#c1cee1;background:linear-gradient(110deg,#492630,#1d1925);border-bottom:1px solid #ffc1b629}
+.pkLossPreview strong{flex-basis:100%;color:#ffbeae;font-size:17px}
+.pkLossPreview b{color:#fff;font-variant-numeric:tabular-nums}
+#pkMenu[data-mode=surrender] .pkBtn{font-size:13px}
+#pkMenu[data-mode=surrender] .fgoBack{order:1}
+#pkMenu[data-mode=surrender]::after{order:2}
+#pkMenu[data-mode=surrender] .pkBtnSub{white-space:nowrap}
+#pkMenu[data-mode=main] .pkBtnSub{color:#ced8e9;font-variant-numeric:tabular-nums}
+#pkMenu[data-mode=main] .pkSurrender .pkBtnSub{color:#ffafa2}
+#pkMenu[data-mode=main] .fgoNP:enabled .pkBtnSub{color:#ffda90}
+#pkMenu[data-mode=main] .pkTouchHint{display:none}
+.touch-ui #pkMenu[data-mode=main]:not(:empty)::after,.touch-ui #pkMenu[data-mode=surrender]:not(:empty)::after{display:none}
+@media(min-width:981px) and (min-height:501px){
+  body:not(.touch-ui) #pkMenu[data-mode=main] kbd{
+    display:grid;place-items:center;flex:0 0 21px;height:21px;border-radius:4px;
+    font:600 11px monospace;color:#c8d5e9;border:1px solid #a9bdd552;background:#0b1220aa
+  }
+  body:not(.touch-ui) #pkMenu[data-mode=main] .kb kbd{color:#ffda90;border-color:#f4c56585}
+  #pkMenu[data-mode=main] .pkBtn{gap:8px}
+}
+@media(min-width:761px) and (min-height:501px){
+  #pkMenu[data-mode=main] .pkDetail{height:clamp(68px,11dvh,96px);flex:none;overflow:auto}
+  #pkMenu[data-mode=main] .pkBtn{min-height:clamp(39px,6.6dvh,58px);padding-block:7px}
+}
 #battleOverlay #pkTextBox{top:auto;left:28px;right:28px;bottom:20px;transform:none;width:auto;max-height:88px;min-height:42px;padding:13px 34px 13px 18px;background:#0d1420e8;border:1px solid #aeb9ce26;border-radius:8px;text-align:left;font-size:15px;line-height:1.5;}
 #pkText{overflow-wrap:anywhere;}
 /* The portrait stays the FX anchor in both stacked and horizontal layouts. */
@@ -185,14 +219,21 @@
  .pkName{font-size:13px;}.dcSide{font-size:8px;padding:2px 4px;letter-spacing:.2px;}.dcText,.pkLv{font-size:10px;}.pkHpLbl,.pkMini{font-size:9px;width:17px;}.pkNum{font-size:10px;}.pkPct,.pkSpNum{font-size:9px;min-width:22px;}.dcBars{gap:5px;}
  .dcAffinity{font-size:9px;}.pkSt{font-size:10px;}
  #pkMenu{display:flex;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;width:auto;max-height:36dvh;border-radius:8px;}
- #pkMenu[data-mode=main]{display:grid;grid-template-columns:1fr 1fr;align-content:start;}
- #pkMenu[data-mode=main] .fgoTalk{grid-column:1/-1;}
+ #pkTurn .pkTr:last-child{display:none}
+ #pkMenu[data-mode=main]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;}
+ #pkMenu[data-mode=main] .pkBtn{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-content:center;min-height:clamp(46px,8dvh,68px)}
+ #pkMenu[data-mode=main] .pkBtnIco{grid-row:1/3}
+ #pkMenu[data-mode=main] .pkBtnSub{grid-column:2;max-width:none;text-align:left;font-size:10px}
+ #pkMenu[data-mode=main] .pkBtnContent{grid-column:2}
+ #pkMenu[data-mode=main]:not(:empty)::after{display:none}
+ #pkMenu[data-mode=surrender] .pkLossPreview{padding:9px 12px;font-size:12px;gap:4px 10px}
+ #pkMenu[data-mode=surrender] .pkLossPreview strong{font-size:14px}
  #pkMenu .pkBtn{min-height:48px;padding:8px 10px;gap:7px;font-size:12px;align-items:center;}
  #pkMenu[data-mode=main] .pkBtn{border-right:1px solid #ffffff0d;}
  .pkBtnIco{width:20px;}.pkBtnIco svg{width:18px;height:18px;}.pkBtnSub{font-size:9px;max-width:78px;}
  #pkMenu .pkDetail{display:none;}
  #pkMenu:not(:empty)::after{grid-column:1/-1;font-size:9px;padding:6px 10px;}
- .touch-ui #pkMenu .pkTouchHint{font-size:10px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+ .touch-ui #pkMenu:not([data-mode=main]) .pkTouchHint{font-size:10px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
  #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox{display:block;top:49dvh;left:10px;right:10px;bottom:auto;transform:none;width:auto;max-height:10dvh;min-height:0;padding:8px 26px 8px 10px;font-size:12px;line-height:1.4;}
  #battleOverlay:not(:has(#pkMenu:not(:empty))) #pkTextBox{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:10px;right:10px;transform:none;width:auto;max-height:18dvh;min-height:0;padding:10px 28px 10px 12px;font-size:13px;}
 }
@@ -209,6 +250,8 @@
  #pkEnemyZone{top:60px;left:calc((100% - 320px)/2);right:320px;justify-content:flex-end;}#pkAllyZone{top:72px;bottom:auto;left:12px;right:calc(320px + (100% - 320px)/2);justify-content:flex-start;}
  .duelCard{--w:128px;padding:6px;gap:4px;}.duelCard.summon{--w:78px;}.dcArt{height:58px;}.pkName{font-size:12px;}.dcBars{gap:3px;}.pkHpLbl,.pkMini,.pkPct,.pkSpNum{font-size:9px;}.pkNum{font-size:10px;}.dcAffinity{font-size:8px;}
  #pkMenu,#pkMenu[data-mode=main]{display:flex;left:auto;right:12px;top:62px;bottom:12px;width:285px;max-height:none;transform:none;}
- #pkMenu .pkBtn{min-height:38px;padding:6px 10px;font-size:12px;}#pkMenu .pkDetail{display:none;}.touch-ui #pkMenu .pkTouchHint{display:none;}
+ #pkMenu .pkBtn,#pkMenu[data-mode=main] .pkBtn{display:flex;min-height:38px;padding:6px 10px;font-size:12px;}#pkMenu .pkDetail{display:none;}.touch-ui #pkMenu:not([data-mode=main]) .pkTouchHint{display:none;}
+ #pkMenu[data-mode=main]:not(:empty)::after{display:none}
+ #pkTurn .pkTr:last-child{display:none}
  #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox,#battleOverlay:not(:has(#pkMenu:not(:empty))) #pkTextBox{top:auto;bottom:10px;left:12px;right:320px;width:auto;max-height:54px;padding:6px 24px 6px 9px;font-size:11px;min-height:0;}
 }

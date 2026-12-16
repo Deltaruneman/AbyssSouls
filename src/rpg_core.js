@@ -538,6 +538,16 @@
                        def: CFG.TIU_DEF_BASE + CFG.TIU_DEF_PER_LV * lv, spd: CFG.TIU_SPD }
     };
   }
+  function roamingTiu(s,level) {
+    const tiu=makeTiu(level,s.tiuVariant);
+    tiu.failedPlan=s.tiuHunt?.failedPlan;
+    if(s.ng){
+      const stats=tiu.statsOverride,scale=1+.3*s.ng;
+      tiu.hp=tiu.maxHp=stats.hp=Math.round(stats.hp*scale);
+      stats.atk=Math.round(stats.atk*scale);
+    }
+    return tiu;
+  }
   /* Nhánh bí mật: lưu trên người chơi để tồn tại qua các đêm và save v2. */
   function recordFirstNightWins(f, ids, chapter, night) {
     if (!f.isPlayer || chapter !== 1 || night !== 1 || f.darkDetermination) return false;
@@ -850,7 +860,7 @@
 
   /* ============================ XUẤT RA NGOÀI ============================ */
   const RPG = {
-    recordFirstNightWins, awardDarkCore, canMeetEscapedOne, equipEscapedWill, resolveEscapedOne, makeEscapedOne,
+    recordFirstNightWins, awardDarkCore, canMeetEscapedOne, equipEscapedWill, resolveEscapedOne, makeEscapedOne, roamingTiu,
     CFG: CFG, CLASSES: CLASSES, CLASS_IDS: CLASS_IDS,
     ITEMS: ITEMS, RELICS: RELICS, LAPEACE_PIECES: LAPEACE_PIECES, LAPEACE_ORDER: LAPEACE_ORDER, COMPONENTS: COMPONENTS, RECIPES: RECIPES, NPC_ROSTER: NPC_ROSTER,
     DEFAULT_PLAYER_NAME: DEFAULT_PLAYER_NAME,

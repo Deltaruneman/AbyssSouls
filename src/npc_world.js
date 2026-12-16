@@ -203,8 +203,15 @@
     function caught(s,id,log=()=>{}){
       const f=RPG.get(id);if(!f?.alive||f.inParty)return;
       ensure(s).cooldowns[id]=s.gameMinutes+60;
-      const lost=RPG.tiuPenalty(f);f.hp=Math.max(1,Math.round(f.hp*.65));
-      addHistory(s,{ids:[id],room:s.npcRoom[id],text:'The TIU bắt '+f.name+' · −'+lost+' ĐRL. '+f.name+' hoảng sợ tháo chạy.'},log);
+      const level=Math.min(5,(s.night||1)-1+(s.ng||0));
+      const battle=Combat.create({allies:[f],enemies:[RPG.roamingTiu(s,f.level)],autoPlayer:true,
+        chapter:s.chapter,night:s.night,aiLevel:level,allyAiLevel:level,rng});
+      Combat.autoBattle(battle);
+      const result=Combat.settle(battle),won=result.winner==='A',duel=result.duels[0];
+      stats(f)[won?'wins':'losses']++;
+      const text=won?f.name+' hạ The TIU · +'+duel.tainted+' ĐRL vấy bẩn.':
+        'The TIU hạ '+f.name+' · −'+duel.lost+' ĐRL.';
+      addHistory(s,{kind:'result',ids:[id],room:s.npcRoom[id],text:text+' The TIU tan biến trong 2 giờ.'},log);
     }
     function goal(s,id){
       const task=ensure(s).tasks[id];

@@ -13,6 +13,23 @@ function fixture(night=1){
  return {s,world};
 }
 const save=s=>({v:2,savedAt:100,state:clone(s),rpg:RPG.serialize()});
+test('TIU respawns after two full hours beyond settlement and never spawns in the player room or safe rooms',()=>{
+ for(const battleMinutes of [0,60]){
+  const {s}=fixture();s.tiuOn=true;s.nightTotalMin=450;s.tiuLureRoom='A';
+  s.tiuChase={active:true,rooms:1,cooldownUntil:0};s.worldActors.TIU={room:'E',x:4,y:5};
+  Hunt.ensure(s).failedPlan='guard';
+  assert(Hunt.vanish(s,battleMinutes));s.gameMinutes+=battleMinutes;
+  assert(!Hunt.vanish(s));assert(!s.tiuLureRoom&&!s.tiuChase.active&&!s.tiuOn&&!s.worldActors.TIU);
+  assert.equal(s.tiuHunt.failedPlan,'guard');assert.equal(s.tiuRespawnAt-s.gameMinutes,120);
+  const data=save(s);assert(Saves.valid(data));const state=data.state;
+  state.gameMinutes+=119.99;assert(!Hunt.respawn(state,rooms,()=>false));
+  assert(!Hunt.noise(state,'A','battle',rooms));state.gameMinutes=s.tiuRespawnAt;
+  assert(Hunt.respawn(state,rooms,r=>r!=='E'&&r!==state.playerRoom));
+  assert.equal(state.monsterRoom,'E');assert(state.tiuOn);assert.equal(state.tiuRespawnAt,undefined);
+  assert(!Hunt.respawn(state,rooms,()=>false));assert(Saves.valid(data));
+  for(const bad of [NaN,Infinity,-1,s.gameMinutes+121]){const d=save(s);d.state.tiuRespawnAt=bad;assert(!Saves.valid(d));}
+ }
+});
 test('Wibu prioritizes La Peace, walks to loot and transfers it once without extra rewards',()=>{
  const {s,world}=fixture(),f=RPG.get('WIBU');s.scavenge={A:'water',E:'lapeace:spellBreaker'};
  const task=world.choosePlan(s,f);assert.equal(task.kind,'loot');assert.equal(task.room,'E');

@@ -85,15 +85,24 @@ test('all NPC class pairings preserve valid resumable state through skills, summ
   }
 });
 
-test('TIU interrupts a duel without awarding a win, preserves HP and records the capture',()=>{
-  const {s,world}=fixture(),f=RPG.get('WIBU'),hp=f.hp,drl=f.drl;
+test('TIU interrupts a duel, resolves the NPC battle and records its actual loss',()=>{
+  const {s,world}=fixture(),f=RPG.get('WIBU'),drl=f.drl,player=clone(RPG.player());
   world.startFight(s,['WIBU','LINH']);
   world.panic(s,f.id);world.caught(s,f.id);
   assert.equal(s.npcWorld.battles.length,0);
   assert.equal(f.drl,drl-RPG.CFG.TIU_PENALTY);
-  assert.equal(f.hp,Math.round(hp*.65));assert(f.alive);
+  assert.equal(f.hp,1);assert(f.alive);assert.equal(f.npcStats.losses,1);
+  assert.deepEqual(clone(RPG.player()),player);
   assert.equal(s.npcWorld.history.at(-1).ids[0],f.id);
   assert(Saves.valid({v:2,savedAt:100,state:clone(s),rpg:RPG.serialize()}));
+});
+test('an NPC victory over the roaming TIU grants that NPC the combat reward',()=>{
+  const {s,world}=fixture(),f=RPG.get('TRONG'),points=f.drl;
+  f.statsOverride={hp:f.hp,atk:9999,def:9999,spd:9999};
+  world.caught(s,f.id);
+  assert.equal(f.drl,points);assert.equal(f.npcStats.wins,1);
+  assert.equal(f.taintedDrl,RPG.CFG.TIU_TAINTED_WIN);assert(!RPG.player().taintedDrl);
+  assert.match(s.npcWorld.history.at(-1).text,/hạ The TIU/);
 });
 test('night two partners coordinate a repair, respect trust and stop teaming after elimination',()=>{
   const {s,world}=fixture();

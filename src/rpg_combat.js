@@ -1097,6 +1097,27 @@
   }
 
   /* ----------------------------- QUYẾT TOÁN ----------------------------- */
+  const mobLoss=drl=>Math.min(Math.max(0,drl-1),3);
+  function surrenderLoss(B){
+    const player=B.playerUnit.f;
+    const foes=B.units.filter(u=>u.side==='E'&&!u.isSummon);
+    let left=player.drl;
+    if(foes.every(u=>u.f.mob))left-=mobLoss(left);
+    else for(const {f} of foes){
+      if(f.escapedOne)continue;
+      left-=f.tiu?Math.min(left,RPG.CFG.TIU_PENALTY):RPG.duelPoints({isPlayer:true,drl:left}).lost;
+    }
+    // Đầu hàng luôn mất ít nhất 1 điểm nếu còn ĐRL, kể cả khi làm tròn về 0.
+    return Math.min(player.drl,Math.max(1,player.drl-left));
+  }
+  function surrender(B){
+    const u=B.playerUnit;
+    if(B.over||B.settled||!B.round||!u?.f.isPlayer||u.controller!=='player'||!u.alive||u.action||u.st.stun||u.st.paralyze)return false;
+    B.surrendered=true;
+    B.over=true;
+    B.winner='E';
+    return true;
+  }
   // Điểm mỗi đối thủ được tính bằng RPG.resolveDuel.
   function settle(B) {
     if (!B.over || B.settled) return null;
@@ -1117,7 +1138,9 @@
     if (foes.length === 1 && foes[0].escapedOne) {
       const won = B.winner === "A";
       const resolved = RPG.resolveEscapedOne(pf, won);
-      out.duels.push({ escapedOne: true, won: won, reward: resolved && won ? "escaped_will" : null });
+      const lost=B.surrendered?surrenderLoss(B):0;
+      pf.drl-=lost;
+      out.duels.push({ escapedOne: true, won: won, lost, reward: resolved && won ? "escaped_will" : null });
       return out;
     }
     if (B.winner === "A") out.darkDetermination = RPG.recordFirstNightWins(pf, foes.map(function (f) { return f.id; }), B.opts.chapter, B.opts.night);
@@ -1133,7 +1156,7 @@
         out.duels.push({ mob: true, winnerId: pf.id, loserId: foes[0].id, mobName: foes[0].name, drl: drl, lost: 0, exp: exp, drops: drops, pieces: [] });
         mates.forEach(function (m) { out.allyExp.push({ id: m.id, exp: RPG.addExp(m, Math.round(expSum / 2)) }); });
       } else {
-        const lost = Math.min(Math.max(0, pf.drl - 1), 3); pf.drl -= lost;
+        const lost = B.surrendered?surrenderLoss(B):mobLoss(pf.drl); pf.drl -= lost;
         out.duels.push({ mob: true, winnerId: foes[0].id, loserId: pf.id, mobName: foes[0].name, drl: 0, lost: lost, exp: { gained: 0, unlocked: [], levelsGained: [] }, drops: {}, pieces: [] });
       }
       return out;
@@ -1152,6 +1175,7 @@
       const gain = out.duels.reduce(function (a, d) { return a + d.exp.gained; }, 0);
       mates.forEach(function (m) { out.allyExp.push({ id: m.id, exp: RPG.addExp(m, gain) }); });
     } else {
+      const before=pf.drl;
       foes.forEach(function (e) {
         if (e.tiu) {   // thua The TIU: mất ĐRL như cũ (TIU_PENALTY)
           out.duels.push({ tiu: true, winnerId: "TIU", loserId: pf.id, drl: 0, lost: RPG.tiuPenalty(pf), tainted: 0, exp: { gained: 0, unlocked: [], levelsGained: [] }, pieces: [] });
@@ -1159,6 +1183,10 @@
         }
         out.duels.push(RPG.resolveDuel(e, pf));
       });
+      if(B.surrendered&&before>0&&pf.drl===before){
+        pf.drl--;
+        out.duels[0].lost++;
+      }
     }
     return out;
   }
@@ -1166,7 +1194,7 @@
   const api = {
     attackChoices: attackChoices, dialogue: dialogue, chooseDialogue: chooseDialogue,
     CC: CC, create: create, unit: unit, options: options, beginRound: beginRound, submit: submit,
-    roundGen: roundGen, runRound: runRound, autoBattle: autoBattle, settle: settle,
+    roundGen: roundGen, runRound: runRound, autoBattle: autoBattle, settle: settle, surrender, surrenderLoss,
     aiChoose: aiChoose, legalTargets: legalTargets, calcDamage: calcDamage, eff: eff, snapshot, restore, carryEnemies,
     setRng: function (fn) { rng = fn || Math.random; }
   };

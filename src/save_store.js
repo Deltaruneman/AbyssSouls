@@ -53,6 +53,8 @@
     if(!Object.values(s.npcRoom).every(k=>rooms.includes(k))) return false;
     if(!Object.entries(s.scavenge).every(([room,k])=>rooms.includes(room)&&typeof k==='string'&&(Object.hasOwn(RPG.ITEMS,k)||Object.hasOwn(RPG.COMPONENTS,k)||(k.startsWith('lapeace:')&&RPG.LAPEACE_ORDER.includes(k.slice(8))))))return false;
     if(s.monsterRoom && !rooms.includes(s.monsterRoom)) return false;
+    if(s.tiuRespawnAt!==undefined&&(!Number.isFinite(s.tiuRespawnAt)||s.tiuRespawnAt<0||
+       s.tiuRespawnAt>s.gameMinutes+Hunt.respawnMinutes+.001||s.tiuOn||s.monsterRoom||s.worldActors?.TIU||s.tiuChase?.active||s.final))return false;
     if(s.worldActors !== undefined){
       if(!object(s.worldActors)||!Object.entries(s.worldActors).every(([id,a])=>
         ['TIU',...ids.filter(id=>id!=='PLAYER')].includes(id)&&object(a)&&rooms.includes(a.room)&&

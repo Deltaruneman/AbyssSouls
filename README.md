@@ -88,9 +88,10 @@ Menu chính lưu kỷ lục, thành tựu, hồ sơ sinh viên, ký ức và cá
 - **Đêm 3 – Chặn đường** giữ nhịp 14–24 phút, nghe thêm tiếng cửa và ưu tiên mai phục trên đường bạn thường đi trong 12 lần đổi phòng gần nhất, kể cả từ đêm trước. HUD, Nhật ký và bản đồ cảnh báo trước ít nhất 12 phút game. The TIU phải tự đi đến cửa. Mai phục hết hạn sau 60 phút, hai kế hoạch cách nhau ít nhất 90 phút. Khi bước vào phòng mai phục, bạn có hai phút game để phản ứng. Cắt đuôi sau ba lần đổi phòng.
 - **Ẩn nấp**. Mũi tên cạnh The TIU chỉ hướng nhìn. Bàn ghế và tường che tầm nhìn. Khi bị đuổi, khuất tầm mắt liên tục 3 giây để cắt đuôi. The TIU sẽ lục tìm ở chỗ vừa thấy bạn thêm 6 giây. Từ đêm 2, chạy thêm 2 ô trong cùng phòng sẽ để lộ vị trí.
 - **Thoát qua cửa**. Khi bị đuổi, hãy đến gần cửa và bấm E hoặc chọn phòng tương ứng trên bản đồ. Bản đồ lớn vẫn tạm dừng để bạn xem đường. Quay ngược qua cửa vừa dùng trong cuộc đuổi bắt không tăng số lần cắt đuôi.
-- Khi phát hiện người chơi, The TIU tăng tốc từ 5,8 ô/giây ở đêm đầu lên 6,5 ô/giây ở đêm 3. Nó có thể bắt sinh viên gần đó rồi tiếp tục đuổi bạn. NPC thấy The TIU sẽ bỏ dở công việc hoặc giao chiến để chạy về cửa. Nếu bị bắt, NPC mất tối đa 5 ĐRL và khoảng 35% HP hiện tại, còn ít nhất 1 HP và được miễn bắt lại trong 60 phút game. Căn tin trong giờ an toàn không tạo dấu âm thanh hoặc điểm mai phục. Glitch, rung màn hình và viền đỏ kéo dài suốt cuộc đuổi bắt. Tắt rung/chớp hoặc bật giảm chuyển động vẫn giữ cảnh báo tĩnh. Chapter 2 giữ cơ chế tuần tra.
+- Khi nhìn thấy bạn hoặc NPC, The TIU lao tới với tốc độ 8,6 ô/giây ở đêm đầu và 9,5 ô/giây ở đêm 3, nhanh hơn chạy nước rút. Tường và đồ đạc che tầm nhìn. NPC bỏ dở công việc hoặc trận đấu để chạy về cửa. The TIU có thể chuyển sang bắt một NPC ở gần trong lúc đuổi bạn. Căn tin trong giờ an toàn vẫn được bảo vệ.
+- Khi bắt NPC, game tự xử lý trận đấu và ghi kết quả vào Nhật ký. NPC thua mất tối đa 5 ĐRL, thắng nhận EXP và ĐRL vấy bẩn. Sau một trận với NPC hoặc người chơi, dù thắng hay thua, The TIU tan biến và ngừng tuần tra trong **120 phút game**. Thời gian chờ tính từ khi kết thúc trận, được lưu cùng hành trình và hiển thị trên HUD. The TIU hồi sinh ở phòng khác, ưu tiên phòng trống. Nếu hết ca trước đó, nó không trở lại trong đêm này.
 
-- Khi The TIU bắt được bạn, đồng hồ và di chuyển tạm dừng. Cảnh The TIU lao tới kéo dài 0,9 giây rồi hiện **Đối đầu** và **Bỏ cuộc**. Chế độ giảm chuyển động thay bằng ảnh tĩnh trong 0,45 giây. Âm lượng, tắt tiếng, rung và chớp đỏ theo cài đặt của bạn.
+- Khi The TIU bắt được bạn, đồng hồ và di chuyển tạm dừng. Cảnh The TIU lao tới kéo dài 0,9 giây rồi hiện **Đối đầu** và **Bỏ cuộc · Bad Ending**. Chọn **Đối đầu** để vào trận. Bạn vẫn có thể đầu hàng trong lượt chọn lệnh. Chế độ giảm chuyển động thay bằng ảnh tĩnh trong 0,45 giây. Âm lượng, tắt tiếng, rung và chớp đỏ theo cài đặt của bạn.
 
 ### Sự cố và mini-boss
 
@@ -127,8 +128,8 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 ### Chiến đấu và phát triển nhân vật
 
 - Mỗi lượt, chọn tấn công, phòng thủ, kỹ năng, Ultimate hoặc vật phẩm. Tấn công và phòng thủ giúp hồi Thể Lực chiến đấu; kỹ năng tiêu Thể Lực và có hồi chiêu.
-- Đầu lượt, game tiết lộ hành động đã khóa của từng địch, gồm mục tiêu nếu có. Dùng thông tin này để cân nhắc phòng thủ, hạ gục hoặc khống chế kẻ địch trước khi chúng ra tay.
-- Thẻ chiến đấu có nhãn **BẠN / ĐỊCH**, HP, TL, Nộ và trạng thái; ý định và hệ đã khám phá nằm ngay trên thẻ địch. Menu hiển thị mô tả khi chọn lệnh, chi phí và lý do kỹ năng chưa sẵn sàng.
+- Thanh trên hiển thị lượt, ĐRL, số địch và thời gian trận đấu. Thẻ nhân vật hiển thị HP, TL, Nộ, trạng thái và hệ đã khám phá. Khi địch đầy Nộ, game nhắc bạn có thể phòng thủ để giảm 70% sát thương Ultimate.
+- Chọn **Đầu hàng** hoặc nhấn **6** để xem ĐRL trước và sau trận. Chọn **Tiếp tục đấu** hoặc nhấn **Esc** để quay lại mà không mất lượt. Xác nhận sẽ xử thua theo luật của trận, giữ HP hiện tại và tính đủ thời gian. Nếu còn điểm, đầu hàng mất ít nhất 1 ĐRL. Đầu hàng trong trận cuối đồng nghĩa với thua chung cuộc.
 - **AUTO** ưu tiên Ultimate, sau đó dùng kỹ năng khả dụng theo cấp mở khóa từ cao xuống thấp, cuối cùng đánh thường. AUTO bỏ qua chiêu không có mục tiêu phù hợp hoặc không tạo hiệu ứng. Bật **Cài đặt → AUTO chiến thuật** để dùng cách chọn lệnh linh hoạt, gồm phòng thủ, giải độc và phản công. Ultimate tự động dùng mức bỏ QTE **70% hiệu lực**; QTE phòng thủ được bỏ qua, không nhận thêm hiệu quả đỡ/parry từ QTE. Auto không dùng vật phẩm hoặc chọn hội thoại. Bấm Auto/`R` để tắt, hoặc chọn một lệnh để lấy lại điều khiển. **NHANH** chỉ thay đổi tốc độ lời thoại và hoạt ảnh, độc lập với Auto. Hai lựa chọn được lưu ngay trên thiết bị, áp dụng cho trận sau và khi mở lại game; cũng có thể đổi trong **Cài đặt**.
 - Trận thường tiêu tốn 40 phút, trận phục kích 45 phút, trận mini-boss 55 phút và trận The TIU 60 phút trong đồng hồ game. HP và hồi chiêu còn lại ảnh hưởng các trận sau.
 - The TIU tuần tra có thể mở trận bằng tấn công, tự cường hóa hoặc triệu hồi và tránh lặp cách mở trận từng bị bạn đánh bại. Khi còn tối đa 66% HP, nó có thể dùng **Hiệu triệu quân đoàn** một lần, tăng 50% ATK cơ bản trong 2 lượt và nhận thêm 15 Nộ. Trận cuối và kỹ năng của người chơi giữ hiệu ứng cũ.
@@ -197,6 +198,7 @@ node tools/browser_smoke.cjs
 node tools/browser_smoke.cjs --coccoc
 node tools/browser_smoke.cjs --coccoc --file --journey-only
 node tools/browser_smoke.cjs --mobile-only
+node tools/browser_smoke.cjs --combat-only
 node tools/browser_smoke.cjs --atmosphere-only
 node tools/browser_smoke.cjs --class-picker-only
 node tools/browser_smoke.cjs --performance-only

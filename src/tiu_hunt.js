@@ -4,6 +4,37 @@
 const mode=s=>s.chapter===2?1:Math.max(1,Math.min(3,s.night||1));
 const names={1:'Tuần tra',2:'Lắng nghe',3:'Chặn đường'};
 const memorySize=12;
+const respawnMinutes=120;
+// The battle cost is charged when the results close. Start the wait after that cost.
+function vanish(s,battleMinutes=0){
+ if(!s.tiuOn||s.final)return false;
+ s.tiuOn=false;
+ s.tiuRespawnAt=s.gameMinutes+battleMinutes+respawnMinutes;
+ s.monsterRoom=null;
+ s.lastSeenRoom=null;
+ delete s.tiuLureRoom;
+ s.tiuChase={active:false,rooms:0,cooldownUntil:0};
+ lost(s);
+ if(s.tiuHunt)s.tiuHunt.sprintDistance=0;
+ if(s.worldActors){
+  delete s.worldActors.TIU;
+  for(const actor of Object.values(s.worldActors)){
+   if(actor.panicking){actor.panicking=false;actor.to=null;actor.moving=false;}
+  }
+ }
+ return true;
+}
+function respawn(s,rooms,safe,rng=Math.random){
+ if(s.tiuRespawnAt==null||s.gameMinutes<s.tiuRespawnAt||s.final||s.escapedRooftop||s.gameMinutes>=s.nightTotalMin)return false;
+ const choices=Object.keys(rooms).filter(r=>r!==s.playerRoom&&!safe(r));
+ const empty=choices.filter(r=>!Object.values(s.npcRoom).includes(r));
+ const pool=empty.length?empty:choices;
+ if(!pool.length)return false;
+ s.monsterRoom=pool[Math.floor(rng()*pool.length)];
+ delete s.tiuRespawnAt;
+ s.tiuOn=true;
+ return true;
+}
 function ensure(s){
  if(!s.tiuHunt)s.tiuHunt={v:1,heard:null,ambush:null,trail:[],nextAmbushAt:0,noiseAt:-999,sprintDistance:0,arrivalUntil:0};
  return s.tiuHunt;
@@ -111,6 +142,6 @@ function description(s){
  'Đêm 3 · Nghe tiếng cửa và nhớ lối đi quen. Mai phục báo trước 12 phút.';
  return tip+' Nấp sau vật cản hoặc đến gần cửa để đổi phòng '+(n===3?'ba lần':'hai lần')+'. Quay lại ngay không tính.';
 }
-root.TiuHunt={mode,name:s=>names[mode(s)],ensure,inherit,valid,noise,sprint,enter,advance,target,canDetect,detected,lost,escapeRooms,description,distance};
+root.TiuHunt={mode,name:s=>names[mode(s)],ensure,inherit,valid,noise,sprint,enter,advance,target,canDetect,detected,lost,escapeRooms,description,distance,vanish,respawn,respawnMinutes};
 if(typeof module!=='undefined')module.exports=root.TiuHunt;
 })(typeof window!=='undefined'?window:globalThis);

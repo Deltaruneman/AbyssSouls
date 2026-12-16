@@ -13,7 +13,7 @@
       if(!a||a.room!==p.room)return false;
       const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);
       if(d<.7)return true;
-      const tracking=!!s.tiuChase?.active;
+      const tracking=!!s.tiuChase?.active||!!a.prey;
       if(d>7+Hunt.mode(s)+(tracking?2:0))return false;
       if(!tracking&&d>2.25&&(a.faceX||a.faceY)&&dx*(a.faceX||0)+dy*(a.faceY||0)<d*.25)return false;
       const m=map(a.room),sx=Math.sign(dx),sy=Math.sign(dy);
@@ -181,12 +181,14 @@
           ?Math.min(3,Math.hypot(lastKnown.x-hunter.x,lastKnown.y-hunter.y)):0;
         const eligible=id=>ids.includes(id)&&actors[id]&&!safe(actors[id].room)&&
           !(actors[id].caughtUntil>s.gameMinutes)&&(!chasing||(actors[id].room===hunter.room&&dist(id)<reach));
+        const oldPrey=hunter.prey;
         if(eligible(hunter.prey)&&hunter.preyUntil>s.gameMinutes)prey=actors[hunter.prey];
         else{
-          const closest=ids.filter(id=>eligible(id)&&actors[id].room===hunter.room).sort((a,b)=>dist(a)-dist(b))[0];
+          const closest=ids.filter(id=>eligible(id)&&visible(s,hunter,actors[id])).sort((a,b)=>dist(a)-dist(b))[0];
           hunter.prey=closest||null;
           if(closest){hunter.preyUntil=s.gameMinutes+(chasing?3:25);prey=actors[closest];}
         }
+        if(oldPrey!==hunter.prey)cache.delete(hunter);
       }else if(hunter)hunter.prey=null;
       for(const id of [...ids,...(s.tiuOn?['TIU']:[])]){
         const a=actors[id];if(!a)continue;
@@ -247,7 +249,9 @@
           }
           target={x:a.gx,y:a.gy};
         }
-        const speed=tiu?(hunting?5.8+Math.max(0,(s.night||1)-1)*.35:searching?3.6:2.4)*(s.mod==='blackout'?1.3:1):panic?4.4:hunting?2.3:1.35;
+        // Faster than the player's 7.26 tile/s sprint. Cover and doors still break pursuit.
+        const chaseSpeed=8.6+Math.max(0,(s.night||1)-1)*.45;
+        const speed=tiu?(hunting?chaseSpeed:searching?3.6:2.4)*(s.mod==='blackout'?1.3:1):panic?4.4:hunting?2.3:1.35;
         if(tiu&&ambush&&ambush.room===a.room&&Math.hypot(a.x-target.x,a.y-target.y)<.02){
           ambush.inPosition=true;
           const entry=map(a.room).exits.find(e=>e.to===ambush.from);
@@ -281,6 +285,8 @@
           a.caughtUntil=s.gameMinutes+60;
           if(hunter.prey===id)hunter.prey=null;
           onNpcCaught(id);
+          Hunt.vanish(s);
+          break;
         }
       }
     }
@@ -288,6 +294,7 @@
       const a=s.worldActors?.TIU;
       if(!s.tiuOn||!Hunt.canDetect(s)||a?.room!==player.room||safe(player.room)||s.gameMinutes<s.invulnUntil||!visible(s,a,player))return false;
       if(!s.tiuChase?.active){
+        cache.delete(a);
         s.tiuChase={active:true,rooms:0,cooldownUntil:0};
         Hunt.detected(s);
       }
