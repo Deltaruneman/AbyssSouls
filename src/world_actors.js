@@ -7,29 +7,57 @@
     const cache=new WeakMap();
     const map=room=>maps[room];
     const floor=(m,x,y)=>!!m&&walkable(m.tiles[y]?.[x]);
-    // Traverse the cells crossed by the sight line. A diagonal gap between
-    // two solid corners is not a window.
-    function visible(s,a,p){
-      if(!a||a.room!==p.room)return false;
-      const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);
-      if(d<.7)return true;
+    function sightRadius(s,a){
+      return 7+Hunt.mode(s)+(s.tiuChase?.active||a.prey?2:0);
+    }
+    function sightRange(s,a,dx,dy,d){
       const tracking=!!s.tiuChase?.active||!!a.prey;
-      if(d>7+Hunt.mode(s)+(tracking?2:0))return false;
-      if(!tracking&&d>2.25&&(a.faceX||a.faceY)&&dx*(a.faceX||0)+dy*(a.faceY||0)<d*.25)return false;
+      if(!tracking&&(a.faceX||a.faceY)&&dx*(a.faceX||0)+dy*(a.faceY||0)<d*.25)return 2.25;
+      return sightRadius(s,a);
+    }
+    // First obstruction as a fraction of the segment, shared by detection and
+    // the floor overlay. Two solid corners do not form a diagonal window.
+    function obstruction(a,dx,dy){
       const m=map(a.room),sx=Math.sign(dx),sy=Math.sign(dy);
       let x=Math.floor(a.x),y=Math.floor(a.y);
-      const endX=Math.floor(p.x),endY=Math.floor(p.y);
+      const endX=Math.floor(a.x+dx),endY=Math.floor(a.y+dy);
       const stepX=dx?1/Math.abs(dx):Infinity,stepY=dy?1/Math.abs(dy):Infinity;
       let tx=dx?(x+(sx>0?1:0)-a.x)/dx:Infinity,ty=dy?(y+(sy>0?1:0)-a.y)/dy:Infinity;
       while(x!==endX||y!==endY){
+        const hit=Math.min(tx,ty);
         if(Math.abs(tx-ty)<1e-9&&x!==endX&&y!==endY){
-          if(!floor(m,x+sx,y)&&!floor(m,x,y+sy))return false;
+          if(!floor(m,x+sx,y)&&!floor(m,x,y+sy))return hit;
           x+=sx;y+=sy;tx+=stepX;ty+=stepY;
         }else if(y===endY||(x!==endX&&tx<ty)){x+=sx;tx+=stepX;}
         else{y+=sy;ty+=stepY;}
-        if(!floor(m,x,y))return false;
+        if(!floor(m,x,y))return hit;
       }
-      return true;
+      return Infinity;
+    }
+    function visible(s,a,p){
+      if(!a||a.room!==p.room)return false;
+      const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);
+      return d<.7||(d<=sightRange(s,a,dx,dy,d)&&obstruction(a,dx,dy)===Infinity);
+    }
+    function sightOutline(s,a){
+      const points=[];
+      function sample(angle){
+        const x=Math.cos(angle),y=Math.sin(angle),range=sightRange(s,a,x,y,1);
+        const r=range*Math.min(1,obstruction(a,x*range,y*range));
+        return {x:a.x+x*r,y:a.y+y*r,r};
+      }
+      // Subdivide sharp changes at cover and at the sides of the cone.
+      function append(start,end,p,depth){
+        if(depth<5&&Math.abs(points.at(-1).r-p.r)>.25){
+          const mid=(start+end)/2;
+          append(start,mid,sample(mid),depth+1);
+          append(mid,end,p,depth+1);
+        }else points.push(p);
+      }
+      points.push(sample(0));
+      const rays=364,step=2*Math.PI/rays;
+      for(let i=1;i<=rays;i++)append((i-1)*step,i*step,sample(i*step),0);
+      return points;
     }
     function spots(room){
       const m=map(room),out=[];
@@ -133,6 +161,47 @@
         if(d===len)cache.delete(a);
       }
       return moved;
+    }
+    // Party members travel with the player, outside the autonomous NPC and
+    // prey lists. Keep a real room position for interactions and departures.
+    function follow(s,id,player,dt=0){
+      const {room,x,y}=player,m=map(room);
+      s.worldActors=s.worldActors||{};
+      s.npcRoom[id]=room;
+      let a=s.worldActors[id];
+      const adjacent=()=>{
+        const cx=Math.floor(x)+.5,cy=Math.floor(y)+.5;
+        return [[-1,0],[1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:cx+dx,y:cy+dy}))
+          .filter(p=>floor(m,Math.floor(p.x),Math.floor(p.y))&&m.tiles[Math.floor(p.y)][Math.floor(p.x)]!==10)
+          .sort((p,q)=>Math.abs(Math.hypot(p.x-x,p.y-y)-1.2)-Math.abs(Math.hypot(q.x-x,q.y-y)-1.2))[0];
+      };
+      if(a?.room!==room||!floor(m,Math.floor(a.x),Math.floor(a.y))||(!dt&&Math.hypot(a.x-x,a.y-y)>3)){
+        const p=adjacent()||player;
+        a=s.worldActors[id]={room,x:p.x,y:p.y,faceX:0,faceY:1};
+      }
+      if(!dt){
+        cache.delete(a);
+        a.to=null;a.panicking=false;a.moving=false;delete a.gx;delete a.gy;
+        return;
+      }
+      const dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy);
+      const step=Math.min(.05,dt)*(d>2?9:7.5);
+      a.moving=false;
+      if(obstruction(a,dx,dy)!==Infinity){
+        a.moving=move(a,player,step);
+        return;
+      }
+      cache.delete(a);
+      if(d>1.2){
+        a.faceX=dx/d;a.faceY=dy/d;
+        const travel=Math.min(step,d-1.2);
+        a.x+=a.faceX*travel;a.y+=a.faceY*travel;a.moving=travel>.001;
+      }else if(d<.85&&!player.moving){
+        const p=adjacent();
+        if(p)a.moving=move(a,p,step);
+      }else if(d>0){
+        a.faceX=dx/d;a.faceY=dy/d;
+      }
     }
     function update(s,dt,{ids,player,safe=()=>false,onRoomChange=()=>{},npcGoal=()=>null,onNpcCaught=()=>{},onPanic=()=>{},onLost=()=>{}}){
       const actors=ensure(s,ids);
@@ -317,7 +386,7 @@
       const a=s.worldActors?.TIU;
       return !!(s.tiuOn&&Hunt.canDetect(s)&&s.tiuChase?.active&&a&&a.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&Math.hypot(a.x-player.x,a.y-player.y)<.7);
     }
-    return {ensure,plan,patrol,update,touching,path,roomStep,detect,playerMoved,visible};
+    return {ensure,plan,patrol,update,follow,touching,path,roomStep,detect,playerMoved,visible,sightOutline,sightRadius};
   }
   root.WorldActors={create};
   if(typeof module!=='undefined')module.exports=root.WorldActors;

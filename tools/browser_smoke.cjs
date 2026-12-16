@@ -95,6 +95,7 @@ async function run(){
   }
   if(process.argv.includes('--world-only')){
     await key('Escape');await click('#pauseSaveBtn');await key('Escape');await waitFor('TiuGame.canExplore()');
+    await require('./party_browser_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,finishDialogue});
     await require('./world_browser_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep});
     assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
   }
@@ -158,6 +159,7 @@ async function run(){
   assert(await evaluate("TiuTutorial.start('basic',true)===true"),'Manual replay unavailable');
   await key('Escape');
   await require('./world_browser_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep});
+  await require('./party_browser_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,finishDialogue});
   await require('./npc_world_browser_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue});
   await require('./npc_ambush_browser_checks.cjs')({evaluate,key,click,waitFor,screenshot,send,sleep,finishDialogue});
   await require('./hp_talk_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep,finishDialogue});

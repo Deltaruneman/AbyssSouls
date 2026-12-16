@@ -1129,6 +1129,24 @@
     const foes = B.units.filter(function (u) { return u.side === "E" && !u.isSummon; }).map(function (u) { return u.f; });
     const mates = B.units.filter(function (u) { return u.side === "A" && !u.isSummon && u.f !== pf; }).map(function (u) { return u.f; });
     const out = { winner: B.winner, duels: [], allyExp: [], relationships: relationships };
+    // Carry odd points across opponents so rounding happens once per battle.
+    const total = { drl: 0, tainted: 0, exp: 0 };
+    function playerShare(key, amount) {
+      if (!mates.length) return amount;
+      const before = Math.ceil(total[key] / 2);
+      total[key] += amount;
+      return Math.ceil(total[key] / 2) - before;
+    }
+    function payAllies() {
+      // The peace ending can bring two allies. They share the NPC half.
+      mates.forEach((m, i) => {
+        const part = key => Math.floor((Math.floor(total[key] / 2) + i) / mates.length);
+        const drl = part('drl'), tainted = part('tainted');
+        m.drl += drl;
+        if (tainted) RPG.addTainted(m, tainted);
+        out.allyExp.push({ id: m.id, drl, tainted, exp: RPG.addExp(m, part('exp')) });
+      });
+    }
     if(B.opts.challenge&&B.winner==='A'&&pf.isPlayer){
       for(const f of foes.filter(f=>RPG.NPC_ROSTER.some(n=>n.id===f.id))){
         const before=f.trust||0;f.trust=Math.max(0,before-1);
@@ -1151,10 +1169,11 @@
           expSum += e.minion ? 6 : 30 + 8 * pf.level;
           if (!e.minion) { drl += e.rewardDrl || 0; Object.keys(e.drops || {}).forEach(function (k) { drops[k] = (drops[k] || 0) + e.drops[k]; }); }
         });
-        const exp = RPG.addExp(pf, expSum);
+        const exp = RPG.addExp(pf, playerShare('exp', expSum));
+        drl = playerShare('drl', drl);
         pf.drl += drl; Object.keys(drops).forEach(function (k) { RPG.addComponent(pf, k, drops[k]); });
         out.duels.push({ mob: true, winnerId: pf.id, loserId: foes[0].id, mobName: foes[0].name, drl: drl, lost: 0, exp: exp, drops: drops, pieces: [] });
-        mates.forEach(function (m) { out.allyExp.push({ id: m.id, exp: RPG.addExp(m, Math.round(expSum / 2)) }); });
+        payAllies();
       } else {
         const lost = B.surrendered?surrenderLoss(B):mobLoss(pf.drl); pf.drl -= lost;
         out.duels.push({ mob: true, winnerId: foes[0].id, loserId: pf.id, mobName: foes[0].name, drl: 0, lost: lost, exp: { gained: 0, unlocked: [], levelsGained: [] }, drops: {}, pieces: [] });
@@ -1164,16 +1183,16 @@
     if (B.winner === "A") {
       foes.forEach(function (e) {
         if (e.tiu) {   // thắng The TIU: không cướp ĐRL, nhận ĐRL VẤY BẨN + EXP
-          const exp = RPG.addExp(pf, 40 + 15 * pf.level);
-          RPG.addTainted(pf, RPG.CFG.TIU_TAINTED_WIN);
+          const exp = RPG.addExp(pf, playerShare('exp', 40 + 15 * pf.level));
+          const tainted = playerShare('tainted', RPG.CFG.TIU_TAINTED_WIN);
+          RPG.addTainted(pf, tainted);
           if (!B.opts.final) out.darkCore = RPG.awardDarkCore(pf);
-          out.duels.push({ tiu: true, winnerId: pf.id, loserId: "TIU", drl: 0, lost: 0, tainted: RPG.CFG.TIU_TAINTED_WIN, exp: exp, pieces: [], loot: null });
+          out.duels.push({ tiu: true, winnerId: pf.id, loserId: "TIU", drl: 0, lost: 0, tainted, exp: exp, pieces: [], loot: null });
           return;
         }
-        const r = RPG.resolveDuel(pf, e); r.loot = RPG.lootRandomItem(e, pf); out.duels.push(r);
+        const r = RPG.resolveDuel(pf, e, playerShare); r.loot = RPG.lootRandomItem(e, pf); out.duels.push(r);
       });
-      const gain = out.duels.reduce(function (a, d) { return a + d.exp.gained; }, 0);
-      mates.forEach(function (m) { out.allyExp.push({ id: m.id, exp: RPG.addExp(m, gain) }); });
+      payAllies();
     } else {
       const before=pf.drl;
       foes.forEach(function (e) {

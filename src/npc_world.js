@@ -72,7 +72,7 @@
     }
     const kind=t=>t.kind||'incident';
     function roomOf(s,id){return id==='PLAYER'||RPG.get(id)?.inParty?s.playerRoom:s.npcRoom[id];}
-    function actorOf(s,id){return id==='PLAYER'||RPG.get(id)?.inParty?{x:s.tdX,y:s.tdY}:s.worldActors?.[id];}
+    function actorOf(s,id){return id==='PLAYER'?{x:s.tdX,y:s.tdY}:s.worldActors?.[id];}
     function planValid(s,t,owner){
       if(t.kind==='aid'&&owner&&RPG.countItem(RPG.get(owner),'bimbim')<1)return false;
       const k=kind(t);

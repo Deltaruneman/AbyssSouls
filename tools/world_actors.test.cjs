@@ -10,6 +10,38 @@ function fixture(){
   const player={room:'A',x:18.5,y:4.5};engine.ensure(s,['WIBU']);
   return {engine,s,player};
 }
+test('a follower takes the aisle, stops in talking range and enters the next room beside the player',()=>{
+  const {engine,s,player}=fixture(),a=s.worldActors.WIBU;
+  Object.assign(a,{x:5.5,y:4.5,to:'B',panicking:true});
+  player.x=6;
+  engine.follow(s,'WIBU',player);
+  assert(!a.panicking&&!a.to);
+  player.y=6.5;
+  for(let i=0;i<60;i++){
+    const {x,y}=a;
+    engine.follow(s,'WIBU',player,.05);
+    assert(Math.hypot(x-a.x,y-a.y)<=.451);
+    assert([0,2,4,9].includes(maps.A.tiles[Math.floor(a.y)][Math.floor(a.x)]));
+  }
+  assert(!a.moving && Math.hypot(a.x-player.x,a.y-player.y)<=1.7);
+  player.room='B';player.x=1.5;
+  engine.follow(s,'WIBU',player);
+  const b=s.worldActors.WIBU;
+  assert.equal(b.room,'B');assert.equal(s.npcRoom.WIBU,'B');
+  assert(Math.hypot(b.x-player.x,b.y-player.y)<=1.7);
+});
+test('TIU outline matches cover, close peripheral vision and wider pursuit sight',()=>{
+  const {engine,s}=fixture();
+  const a={room:'A',x:9.5,y:4.5,faceX:1,faceY:0};
+  const outline=engine.sightOutline(s,a);
+  assert.equal(outline[0].x,17.5);
+  assert(outline.some(p=>Math.abs(p.x-7.25)<1e-6&&Math.abs(p.y-4.5)<1e-6));
+  assert(outline.some(p=>Math.abs(p.y-4)<1e-6&&Math.abs(p.x-9.5)<1e-6));
+  s.tiuChase={active:true};
+  const chase=engine.sightOutline(s,a);
+  assert.equal(chase[0].x,19);
+  assert(chase.some(p=>Math.abs(p.x-1)<1e-6&&Math.abs(p.y-4.5)<1e-6));
+});
 test('NPCs walk around furniture to every real room door before changing room',()=>{
   for(const room of Object.keys(rooms))for(const to of rooms[room].connects){
     const {engine,s,player}=fixture();s.npcRoom.WIBU=room;engine.ensure(s,['WIBU']);

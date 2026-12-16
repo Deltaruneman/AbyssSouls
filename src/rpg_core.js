@@ -51,7 +51,7 @@
 
     TRUST_MAX: 3,
     RECRUIT_TRUST: 2,
-    PARTY_MAX_ALLIES: 1,                 // tối đa 2 đồng đội + người chơi = 3 người (giống PARTY_DEF cũ)
+    PARTY_MAX_ALLIES: 1,                 // người chơi và một đồng đội
 
     // hồi chiêu đề xuất (spec chưa nêu) — Ultimate không dùng CD mà dùng Nộ đầy
     SKILL_CD: { 1: 2, 3: 3, 5: 4, 7: 4 },
@@ -510,11 +510,12 @@
     const gain = Math.floor(loser.drl * CFG.DRL_STEAL_PCT);
     return { gain, lost: loser.isPlayer ? Math.floor(loser.drl * CFG.DRL_PLAYER_LOSS_PCT) : gain };
   }
-  function resolveDuel(winner, loser) {
-    const { gain, lost } = duelPoints(loser);
+  function resolveDuel(winner, loser, share = (key, amount) => amount) {
+    const points = duelPoints(loser), lost = points.lost;
+    const gain = share('drl', points.gain);
     loser.drl -= lost;
     winner.drl += gain;
-    const exp = addExp(winner, expForWin(winner, loser));
+    const exp = addExp(winner, share('exp', expForWin(winner, loser)));
     // Đánh bại kẻ nắm giữ Mảnh La Peace -> lấy hết mảnh của họ (người chơi thua thì KHÔNG bị mất mảnh)
     const pieces = loser.isPlayer ? [] : transferPieces(loser, winner);
     return { winnerId: winner.id, loserId: loser.id, drl: gain, lost: lost, exp: exp, pieces: pieces };
