@@ -109,6 +109,9 @@
     return u;
   }
   const unit = (B, uid) => B.units.find(function (u) { return u.uid === uid; });
+  const binder = u => u?.f?.classId==='summoner' && !u.f.tiu;
+  const familiar = (B,u) => B.units.find(s=>s.alive && s.isSummon && s.owner===u);
+  const gainSeal = (u,n=1) => { u.seals=Math.min(3,(u.seals||0)+n); };
 
   /* ----------------------------- CHỈ SỐ ----------------------------- */
   function eff(u, stat) {
@@ -136,9 +139,9 @@
   /* ----------------------------- SÁT THƯƠNG ----------------------------- */
   function calcDamage(src, dst, power, o) {
     o = o || {};
-    const atk = effAtk(src, o.basic);
+    const atk = o.bash ? effAtk(src.owner) : effAtk(src, o.basic);
     const raw = atk * power;
-    const def = o.ignoreDef ? 0 : eff(dst, "def") * (o.pierce ? .85 : 1);
+    const def = o.ignoreDef ? 0 : eff(dst, "def") * (o.voidPierce ? .7 : o.pierce ? .85 : 1);
     let d;
     d = Math.max(raw * CC.MIN_DMG_PCT, raw - def * CC.DEF_FACTOR);
     d *= (o.variance ?? rand(CC.VARIANCE[0], CC.VARIANCE[1])) * CC.DMG_SCALE;
@@ -147,18 +150,25 @@
     return d;
   }
 
-  function hitAmount(dst, amount, o) {
+  function beforeShield(dst, amount, o) {
     if (amount <= 0) return 0;
     if (dst.st.freeze) amount *= CC.FREEZE_MULT;
     if (dst.defending && !o.dot) amount *= o.ult ? CC.DEFEND_ULT_MULT : CC.DEFEND_MULT;
+    if (dst.st.protected && (o.basic||o.single) && !o.dot) return 0;
+    if (dst.st.bastion) amount *= .5;
+    if (dst.pact && dst.taunt) amount *= .8;
+    if (dst.pact && dst.owner.defending) amount *= .8;
     return Math.max(1, Math.round(amount));
+  }
+  function hitAmount(dst, amount, o) {
+    return Math.max(0,beforeShield(dst,amount,o)-(dst.barrier||0));
   }
   /* amount: sát thương đã tính; áp Đóng băng/Phòng thủ/Miễn nhiễm/Phản đòn; trả về sát thương thực nhận */
   function hit(B, src, dst, amount, o) {
     o = o || {};
     if (!dst.alive) return 0;
     if (amount <= 0) { emit(B, dst.name + " né được hoàn toàn đòn đánh!", "good"); return 0; }
-    const d = hitAmount(dst, amount, o);
+    const incoming = beforeShield(dst,amount,o);
     if (dst.defending && !o.dot) {
       if (o.ult) o.tag = ((o.tag ? o.tag + " · " : "") + "🛡 ĐỠ ĐÚNG LÚC");
       if (!dst.braced && dst.f && !dst.isSummon) {
@@ -170,11 +180,20 @@
       emit(B, dst.name + " miễn nhiễm sát thương!", "good", { dst: dst.uid });
       if (dst.st.reflect && src && src.alive && !o.dot && !o.reflected) {
         if (o.basic) {   // Phản đòn chỉ phản được ĐÒN THƯỜNG
-          const r = Math.max(1, Math.round(d * dst.st.reflect.pct));
+          const r = Math.max(1, Math.round(incoming * dst.st.reflect.pct));
           emit(B, "↩ PHẢN ĐÒN! " + dst.name + " phản lại " + r + " sát thương!", "atk", { src: dst.uid, dst: src.uid, amount: r });
           hit(B, dst, src, r, { reflected: true, trueDmg: true });
         } else emit(B, "Phản đòn vô hiệu trước skill/Ultimate — " + dst.name + " chỉ miễn nhiễm được đòn này.", "warn");
       }
+      return 0;
+    }
+    const absorbed=Math.min(dst.barrier||0,incoming);
+    if(absorbed)dst.barrier-=absorbed;
+    const d=incoming-absorbed;
+    const block=dst.pact && dst.kind==='guard' && src && !o.dot && !o.reflected;
+    if(block)gainSeal(dst.owner);
+    if(!d){
+      emit(B,dst.name+(absorbed?' dùng khiên hấp thụ '+absorbed+' sát thương.':' được Giáp Hư Không bảo vệ.'),'def',{type:'parry',dst:dst.uid});
       return 0;
     }
     dst.hp = Math.max(0, dst.hp - d);
@@ -184,10 +203,13 @@
     }
     emit(B, (src && !o.dot ? src.name + " gây " : dst.name + " nhận ") + d + " sát thương" +
             (o.dot ? " (" + (o.label || "hiệu ứng") + ")" : " lên " + dst.name) +
-            (dst.st.freeze ? " (Đóng băng +50%)" : "") + (o.tag ? " " + o.tag : "") + ".",
+            (dst.st.freeze ? " (Đóng băng +50%)" : "") + (absorbed?' · Khiên −'+absorbed:'') + (o.tag ? " " + o.tag : "") + ".",
          "atk", { type: "damage", src: src && src.uid, dst: dst.uid, amount: d,
-           element: o.element || null, dot: !!o.dot, ultimate: !!o.ult, critical: !!o.critical, weak: !!o.weak, resisted: !!o.resisted });
+           skill: o.skill, element: o.element || null, dot: !!o.dot, ultimate: !!o.ult, critical: !!o.critical, weak: !!o.weak, resisted: !!o.resisted });
+    const reflect=block && dst.owner.voidActive ? .4 : .25;
     if (dst.hp <= 0) kill(B, dst);
+    if (!dst.alive && src?.pact && src.kind==='sword' && src.owner.alive) gainSeal(src.owner);
+    if (block && src.alive) hit(B,dst,src,Math.round(d*reflect),{reflected:true,tag:'Phản sát thương',element:'void'});
     return d;
   }
   function kill(B, u) {
@@ -201,14 +223,20 @@
       return;
     }
     u.alive = false; u.hp = 0;
+    if(u.pact && u.owner.alive){
+      const owner=u.owner;
+      owner.seals=0;owner.voidActive=false;owner.mark=null;
+      owner.rage=clamp(owner.rage+15,0,RPG.CFG.RAGE_MAX);
+      emit(B,owner.name+' mất liên kết, xóa Ấn và nhận 15 Nộ.','warn');
+    }
     emit(B, u.name + " gục ngã!", "danger", { type: "death", dst: u.uid });
     B.units.forEach(function (s) { if (s.isSummon && s.owner === u && s.alive) { s.alive = false; s.hp = 0; } });
   }
   const healAmount = (u, amount) => Math.max(0, Math.min(u.maxHp - u.hp, Math.round(amount)));
-  function heal(B, u, amount) {
+  function heal(B, u, amount, skill) {
     const h = healAmount(u, amount);
     u.hp += h;
-    emit(B, u.name + " hồi " + h + " HP.", "good", { type: "heal", dst: u.uid, amount: h });
+    emit(B, u.name + " hồi " + h + " HP.", "good", { type: "heal", dst: u.uid, amount: h, skill });
     return h;
   }
 
@@ -299,6 +327,102 @@
     }
   }
 
+  // A pact keeps its uid, HP ratio and statuses across transformations.
+  const forms={
+    sword:{name:'Ma Kiếm',voidName:'Hỗn Mang Kiếm',hp:.55,atk:.75},
+    guard:{name:'Hộ Vệ',voidName:'Giáp Hư Không',hp:.9,atk:0},
+    swordsman:{name:'Ma Kiếm Sĩ',voidName:'Hỗn Mang Kiếm Sĩ',hp:1,atk:1.2}
+  };
+  function formStats(u,kind,origin,awakened,ratio){
+    const f=forms[kind],maxHp=Math.round(u.maxHp*f.hp);
+    return {id:kind,kind,pact:true,name:awakened?f.voidName:f.name,
+      maxHp,hp:clamp(Math.round(maxHp*ratio),1,maxHp),atkPct:f.atk,dmgMult:1,
+      taunt:kind==='guard'||origin==='guard',origin,hasRage:kind==='swordsman'&&awakened};
+  }
+  function changeForm(B,u,kind,origin=null,ratio,permanent=false){
+    let s=familiar(B,u);
+    const spec=formStats(u,kind,origin,u.voidActive,ratio??(s?s.hp/s.maxHp:1));
+    if(!s)s=spawnSummon(B,u,kind,spec);
+    Object.assign(s,spec,{fusionTurns:kind==='swordsman'&&!permanent?3:0});
+    emit(B,u.name+' gọi '+s.name+'!','skill',{type:'summon',src:u.uid,uid:s.uid,kind,origin});
+    return s;
+  }
+  // Menu, AI, preview and resolution all derive the same effect from the live form.
+  function pactPlan(B,u,def,choice){
+    const s=familiar(B,u),kind=s?.kind,requested=def.effects[0].kind;
+    const plan={...def};
+    if(def.id==='voidSummon'){
+      const form=kind||(choice==='swordsman'?'sword':choice);
+      plan.form=form;
+      if(!form)return {...plan,choose:true};
+      if(form==='sword')return {...plan,name:'Hỗn Mang Kiếm',target:'single',power:3,voidPierce:true,
+        desc:'7 kiếm cùng đánh một mục tiêu, tổng 300% Công chủ, xuyên 30% Thủ. Kiếm đánh thường 2 nhát, mỗi nhát 65% Công kiếm.'};
+      if(form==='guard')return {...plan,name:'Giáp Hư Không',shield:.3,
+        desc:'Hồi 50% HP tối đa cho Hộ Vệ, tạo khiên 30% HP tối đa cho mỗi đồng minh. Chủ miễn sát thương đơn 2 lượt, Giáp phản 40%.'};
+      return {...plan,name:'Hỗn Mang Kiếm Sĩ',target:'aoe',power:2.5,
+        desc:'Chém toàn bộ địch với 250% Công chủ. Duy trì hợp thể đến khi bị hạ. Đủ 100 Nộ tự động chém toàn địch với 150% Công Kiếm Sĩ.'};
+    }
+    if(def.id==='legion'){
+      if(!s)return {...plan,form:'sword',desc:'Gọi Ma Kiếm đầy máu và nhận 2 Ấn Khế Ước.'};
+      if(kind==='sword')return {...plan,randomHits:5,power:.45,desc:'5 kiếm chọn ngẫu nhiên mục tiêu hợp lệ, mỗi nhát gây 45% Công chủ.'};
+      if(kind==='guard')return {...plan,shield:.35,desc:'Mỗi đồng minh nhận khiên bằng 35% HP tối đa của họ. Khiên mới không cộng dồn.'};
+      return {...plan,target:'aoe',power:1.5,desc:'Chém toàn địch với 150% Công chủ. Hợp thể có thời hạn được thêm 1 lượt.'};
+    }
+    if(kind==='swordsman')return {...plan,blocked:'Đang hợp thể'};
+    if(requested==='swordsman'){
+      return {...plan,form:requested,blocked:!s?'Cần thực thể':(u.seals||0)<2?'Cần 2 Ấn':''};
+    }
+    if(kind!==requested)return {...plan,form:requested};
+    if(kind==='sword')return {...plan,name:'Truy Sát',target:'single',power:1.3,fromSword:true,desc:'Ma Kiếm lập tức đánh một mục tiêu với 130% Công của kiếm.'};
+    return {...plan,name:'Thiết Bích',bastion:true,desc:'Chủ nhân và Hộ Vệ giảm 50% sát thương trong 1 lượt.'};
+  }
+  function liveSkill(B,u,def,choice){
+    return def?.effects?.[0]?.type==='pact'?pactPlan(B,u,def,choice):def;
+  }
+  function* executePact(B,u,plan,a,ctx,scale){
+    let s=familiar(B,u);
+    const fresh=!s;
+    if(ctx.ult)u.voidActive=true;
+    if(plan.form){
+      const origin=plan.form==='swordsman'?(s.origin||s.kind):null;
+      if(plan.id==='fusion')u.seals-=2;
+      if(plan.id==='legion')gainSeal(u,2);
+      s=changeForm(B,u,plan.form,origin,ctx.ult&&fresh ? .7 : undefined,ctx.ult);
+      yield* flush(B);
+    }
+    if(plan.bastion)for(const ally of [u,s])setSt(ally,'bastion',{turns:1});
+    if(plan.shield){
+      if(ctx.ult){
+        if(!fresh)heal(B,s,s.maxHp*.5*scale);
+        setSt(u,'protected',{turns:2});
+      }
+      for(const ally of alliesOf(B,u)){
+        ally.barrier=Math.max(ally.barrier||0,Math.round(ally.maxHp*plan.shield*scale));
+      }
+      emit(B,'Toàn đội nhận khiên Hư Không.','def',{type:'barrier',src:u.uid});
+    }
+    if(plan.id==='legion'&&s.fusionTurns)s.fusionTurns++;
+    yield* flush(B);
+    if(!plan.power)return;
+    ctx.element='void';
+    if(plan.randomHits){
+      ctx.single=true;
+      for(let i=0;i<plan.randomHits&&u.alive;i++){
+        const pool=legalTargets(B,u,false);
+        if(!pool.length)break;
+        const t=pool[Math.floor(rng()*pool.length)];
+        yield* dmgGen(B,u,t,plan.power*scale,{},ctx);
+      }
+      return;
+    }
+    // The seven blades resolve as one strike so armor and the defense QTE apply once.
+    const src=plan.fromSword?s:u;
+    for(const t of pickTargets(B,u,plan.target,a.target)){
+      if(!src.alive)break;
+      yield* dmgGen(B,src,t,plan.power*scale*ultAmp(u,ctx),{voidPierce:plan.voidPierce},ctx);
+    }
+  }
+
   /* ----------------------------- HIỆU ỨNG (generator) ----------------------------- */
   function* dmgGen(B, src, dst, power, o, ctx) {
     let mult = 1;
@@ -324,10 +448,12 @@
     const critical = mult > 0 && rng() < critChance;
     if (critical) { dmg *= RPG.CFG.CRIT_MULT; tags.push("✨ CHÍ MẠNG"); }
     if (isWeak && src.f && !src.isSummon) src.rage = clamp(src.rage + RPG.CFG.WEAK_RAGE, 0, RPG.CFG.RAGE_MAX);
-    hit(B, src, dst, dmg, Object.assign({}, o, {
-      tag: tags.join(" · "), ult: !!ctx.ult, element: el, critical, weak: isWeak, resisted
+    const dealt=hit(B, src, dst, dmg, Object.assign({}, o, {
+      single: o.basic || ctx.single,
+      tag: tags.join(" · "), skill: ctx.skill, ult: !!ctx.ult, element: el, critical, weak: isWeak, resisted
     }));
     yield* flush(B);
+    return dealt;
   }
 
   function modifyDamage(B, src, dst, dmg, el) {
@@ -336,7 +462,10 @@
       dmg *= .7;
       tags.push('Màn chắn −30%');
     }
-    if (B.distinct && src.kind === 'sword' && B.round <= 3) {
+    if(src.pact){
+      dmg*=1+.1*(src.owner.seals||0);
+      if(src.kind==='sword' && dst.hp<dst.maxHp*.35)dmg*=1.3;
+    } else if (B.distinct && src.kind === 'sword' && B.round <= 3) {
       dmg *= .65;
       tags.push('Ma Kiếm đang thức tỉnh');
     }
@@ -345,7 +474,8 @@
     let isWeak = false;
     if (el && aff.weak === el)        { isWeak = true; dmg *= RPG.CFG.WEAK_MULT; tags.push("💥 YẾU ĐIỂM " + RPG.ELEMENTS[el].icon); }
     else if (el && aff.resist === el) { dmg *= RPG.CFG.RESIST_MULT; tags.push("🛡 KHÁNG " + RPG.ELEMENTS[el].icon); }
-    const critChance = Math.min(RPG.CFG.CRIT_CAP, RPG.CFG.CRIT_BASE + eff(src, "spd") * RPG.CFG.CRIT_PER_SPD + (isWeak ? RPG.CFG.CRIT_WEAK_BONUS : 0) + (src.isSummon ? 0 : RPG.equipBonus(src.f, "crit")));
+    const bonusCrit = src.isSummon ? (src.origin==='sword' ? .25 : 0) : RPG.equipBonus(src.f, "crit");
+    const critChance = Math.min(RPG.CFG.CRIT_CAP, RPG.CFG.CRIT_BASE + eff(src, "spd") * RPG.CFG.CRIT_PER_SPD + (isWeak ? RPG.CFG.CRIT_WEAK_BONUS : 0) + bonusCrit);
     return { dmg, tags, critChance, isWeak, resisted: !!(el && !isWeak && aff.resist === el) };
   }
 
@@ -364,7 +494,7 @@
           for (const t of targets) if (t.alive) yield* dmgGen(B, u, t, e.power * scale * ultAmp(u, ctx), {}, ctx);
           break;
         case "trueDamage":
-          for (const t of targets) if (t.alive) hit(B, u, t, e.amount, { trueDmg: true });
+          for (const t of targets) if (t.alive) hit(B, u, t, e.amount, { trueDmg: true, single:ctx.single });
           break;
         case "buff":
           addMod(u, e.stat, e.amount, e.turns);
@@ -400,7 +530,7 @@
             const p = t.st.poison || { stacks: 0 };
             setSt(t, "poison", { stacks: Math.min(e.max, p.stacks + e.amount), turns: CC.POISON_TURNS,
                                   dmg: dotAmount(u,e) });
-            emit(B, t.name + " nhiễm độc (" + t.st.poison.stacks + " stack)!", "skill", { type: "status", dst: t.uid, status: "poison" });
+            emit(B, t.name + " nhiễm độc (" + t.st.poison.stacks + " stack)!", "skill", { type: "status", dst: t.uid, status: "poison", skill: ctx.skill });
           }
           break;
         case "poisonDamage":
@@ -432,7 +562,7 @@
           } else if (e.summon === "sword" || e.summon === "guard") doSummon(B, u, e.summon);
           break;
         case "healSummons":
-          B.units.filter(function (s) { return s.isSummon && s.alive && s.owner === u; }).forEach(function (s) { heal(B, s, s.maxHp * e.pct * scale); });
+          B.units.filter(function (s) { return s.isSummon && s.alive && s.owner === u; }).forEach(function (s) { heal(B, s, s.maxHp * e.pct * scale, ctx.skill); });
           break;
         case "upgradeSummon":
           u.voidActive = true;
@@ -457,13 +587,15 @@
     assassin: { id:'flurry', name:'Liên kích', cost:20, desc:'Hai nhát, mỗi nhát 70% sức đánh. Đánh thường liên tiếp cùng mục tiêu tăng 12% mỗi lần, tối đa 36%.' },
     mage: { id:'detonate', name:'Kích nổ ấn', cost:15, desc:'Đánh thường đặt tối đa 3 ấn trên một mục tiêu. Kích nổ: 80% + 50% sức đánh mỗi ấn, rồi tiêu hết ấn.' },
     healer: { id:'siphon', name:'Hấp thu sinh lực', cost:15, desc:'85% sức đánh; hồi gấp đôi sát thương gây ra, tối đa 8% HP. Đánh thường để dành thể lực cho hồi phục.' },
-    summoner: { id:'command', name:'Hiệp kích', cost:15, desc:'75% sức đánh; mỗi vật triệu hồi có sức tấn công đang sống đánh thêm một nhát 50% sức đánh của nó.' }
+    summoner: { id:'command', name:'Hiệp Kích', cost:15, desc:'Chủ đánh 75% Công, thực thể đánh thêm một nhát 50% Công của nó lên cùng mục tiêu.' }
   };
   function attackChoices(B, u) {
-    if (!B.distinct || !u || u.isSummon) return [];
+    if (!u || u.isSummon || (!B.distinct&&!binder(u))) return [];
     const def = ATTACK_STYLES[u.f.classId];
-    return def ? [Object.assign({}, def, { ready:u.sp >= def.cost &&
-      (def.id !== 'command' || B.units.some(x => x.alive && x.isSummon && x.owner === u && x.atkPct > 0)) })] : [];
+    if(!def)return [];
+    const s=binder(u)&&familiar(B,u);
+    if(s?.kind==='guard')return [{...def,name:'Phản Kích',desc:'Hộ Vệ đập khiên với 150% Công của chủ.',ready:u.sp>=def.cost}];
+    return [{...def,ready:u.sp>=def.cost&&(!binder(u)||!!s)}];
   }
   function dialogue(B) {
     if (!B.distinct || B.over || Object.keys(B.dialogues).length >= 2) return null;
@@ -551,11 +683,11 @@
   }
   function skillCost(u, s) {
     if (u.isSummon || (u.f && u.f.tiu)) return 0;
-    return RPG.CFG.SP_COST[s.lvl] || 0;
+    return s.cost ?? RPG.CFG.SP_COST[s.lvl] ?? 0;
   }
   function canPay(u, s) { return u.sp >= skillCost(u, s); }
   function gainSp(u, n) { if (!u.isSummon && !(u.f && u.f.tiu)) u.sp = clamp(u.sp + n, 0, RPG.CFG.SP_MAX); }
-  function skillReady(u, s) { return !(u.cds[s.id] > 0) && canPay(u, s); }
+  function skillReady(u, s) { return !s.blocked && !(u.cds[s.id] > 0) && canPay(u, s); }
 
   function attackPower(u,t,cls,style,wasGuarding){
     if (cls === 'fighter') return style ? 1.65 : wasGuarding ? 1.35 : 1;
@@ -572,7 +704,7 @@
     recordPromiseAction(B, u, a);
     if (B.distinct && !u.isSummon && a.type !== 'attack') { u.chain = 0; u.chainTarget = null; }
     const wasGuarding = u.guardReady;
-    if (B.distinct && !u.isSummon) u.guardReady = a.type === 'defend';
+    if ((B.distinct || binder(u)) && !u.isSummon) u.guardReady = a.type === 'defend';
     if (B.distinct && a.type === 'defend' && u.f?.classId === 'fighter' && u.st.poison) {
       if (--u.st.poison.stacks <= 0) delete u.st.poison;
       if (!u.mods.some(m=>m.detox)) u.mods.push({stat:'atk',amount:9,turns:2,fresh:true,detox:true});
@@ -581,18 +713,25 @@
     if (a.type === "defend") { gainSp(u, RPG.CFG.SP_ON_DEFEND); emit(B, u.name + " thủ thế, chuẩn bị chịu đòn" + (u.isSummon ? "" : " (+" + RPG.CFG.SP_ON_DEFEND + " Thể Lực)") + ".", "def", { type: "defend", src: u.uid }); yield* flush(B); return; }
 
     if (a.type === "attack") {
-      const ts = pickTargets(B, u, "single", a.target);
+      if(u.pact&&u.kind==='guard')return;
+      const ts = pickTargets(B, u, "single", u.pact?u.owner.mark:a.target);
       if (!ts.length) return;
       ctx.element = u.isSummon ? "void" : RPG.basicElement(u.f);
       emit(B, u.name + " tấn công " + ts[0].name + "!", "atk", { type: "attack", src: u.uid, dst: ts[0].uid, element: ctx.element });
-      const t = ts[0], active = B.distinct && !u.isSummon;
+      const t = ts[0], active = (B.distinct||binder(u)) && !u.isSummon;
       const style = active && attackChoices(B, u).find(s => s.id === a.style && s.ready);
       if (style) u.sp -= style.cost;
       const cls = active ? u.f.classId : null;
-      const power = attackPower(u,t,cls,style,wasGuarding);
+      const double=u.pact&&u.kind==='sword'&&u.owner.voidActive;
+      const bash=style&&binder(u)&&familiar(B,u)?.kind==='guard';
+      const power = bash ? 1.5 : double ? .65 : attackPower(u,t,cls,style,wasGuarding);
       if (style) emit(B, u.name + ' — ' + style.name + '!', 'skill');
       const before = t.hp;
-      yield* dmgGen(B, u, t, power, { basic: true, pierce: style && cls==='fighter' && t.isSummon }, ctx);
+      const dealt=yield* dmgGen(B, bash?familiar(B,u):u, t, power, { basic: true, bash, pierce: style && cls==='fighter' && t.isSummon }, ctx);
+      if(double&&u.alive&&t.alive)yield* dmgGen(B,u,t,power,{basic:true},ctx);
+      if(binder(u)&&!style&&dealt>0&&u.alive){
+        gainSeal(u);u.mark=t.uid;
+      }
       if (active) {
         if (cls === 'assassin') {
           if (style && t.alive) yield* dmgGen(B, u, t, 0.7, {basic:true}, ctx);
@@ -605,20 +744,20 @@
           emit(B, 'Ấn trên ' + t.name + ': ' + u.runes + '/3.', 'skill');
         }
         if (style && cls === 'healer' && t.hp < before) heal(B, u, siphonHeal(u,before-t.hp));
-        if (style && cls === 'summoner') {
+        if (style && cls === 'summoner' && !bash) {
           for (const summon of attackingSummons(B,u)) {
-            if (!t.alive) break;
+            if (!t.alive || !summon.alive) break;
             yield* dmgGen(B, summon, t, 0.5, {basic:true}, {dodge:null, ult:false, element:'void'});
           }
         }
       }
       if (!u.isSummon) { u.rage = clamp(u.rage + RPG.CFG.RAGE_ON_ATTACK, 0, RPG.CFG.RAGE_MAX); gainSp(u, RPG.CFG.SP_ON_ATTACK); }
-      else if (u.hasRage) {
+      else if (u.hasRage && u.alive) {
         u.rage += CC.SWORDSMAN_RAGE_ATTACK;
         if (u.rage >= RPG.CFG.RAGE_MAX) {
           u.rage = 0;
-          emit(B, u.name + " bộc phát Nộ — chém quét toàn trận!", "skill");
-          for (const t of enemiesOf(B, u)) yield* dmgGen(B, u, t, CC.SWORDSMAN_ULT_POWER, {}, ctx);
+          emit(B, u.name + " dùng Hư Không Trảm!", "skill");
+          for (const t of enemiesOf(B, u)) if(u.alive)yield* dmgGen(B, u, t, u.pact?1.5:CC.SWORDSMAN_ULT_POWER, {}, {...ctx,skill:'voidSlash'});
         }
       }
       return;
@@ -632,18 +771,21 @@
       RPG.removeItem(u.f, a.id, 1);
       emit(B, u.name + " dùng " + it.icon + " " + it.name + ".", "good");
       const kind = it.target === "enemy" ? "single" : it.target;
+      ctx.single=kind==='single';
       yield* applyEffects(B, u, it.effects, pickTargets(B, u, kind, a.target), 1, ctx, it);
       return;
     }
 
     // skill / ultimate
     const isUlt = a.type === "ultimate";
-    const def = isUlt ? RPG.getUltimate(u.f) : RPG.getSkills(u.f).find(function (s) { return s.id === a.id; });
+    const base = isUlt ? RPG.getUltimate(u.f) : RPG.getSkills(u.f).find(s=>s.id===a.id);
+    const def = liveSkill(B,u,base,a.form||'sword');
     if (!def || !def.unlocked || (!isUlt && !skillReady(u, def)) || (isUlt && !(u.rage >= RPG.CFG.RAGE_MAX))) {
       emit(B, u.name + " không thể dùng kỹ năng này — đành tấn công thường.", "");
       yield* execAction(B, u, { type: "attack", target: a.target }); return;
     }
-    ctx.ult = isUlt; ctx.skillName = def.name; ctx.element = RPG.SKILL_ELEMENT[def.id] || null;
+    ctx.ult = isUlt; ctx.skill = def.id; ctx.skillName = def.name; ctx.element = RPG.SKILL_ELEMENT[def.id] || null;
+    ctx.single=def.target==='single';
     if (u.f.tiu && B.distinct && !isUlt && tiuLimited.has(def.id)) {
       (u.spentSkills ||= []).push(def.id);
     }
@@ -656,10 +798,15 @@
       if (u.f.training === 'focus') u.rage = Math.min(RPG.CFG.RAGE_MAX, u.rage + 12);
       if (u.f.training === 'flow') gainSp(u, 8);
     }
-    const scale = B.distinct && a.skipped ? 0.7 : qScale(a.quality);
-    emit(B, (isUlt ? "✧ " : "✦ ") + u.name + " dùng \"" + def.name + "\"" + (scale === 0 ? " — THẤT BẠI!" : "") + (isUlt ? " ✧" : ""), isUlt ? "skill" : "skill", { type: "cast", src: u.uid, skill: def.id, element: ctx.element, ultimate: isUlt });
+    const scale = (B.distinct||binder(u)) && a.skipped ? 0.7 : qScale(a.quality);
+    emit(B, (isUlt ? "✧ " : "✦ ") + u.name + " dùng \"" + def.name + "\"" + (scale === 0 ? " — THẤT BẠI!" : "") + (isUlt ? " ✧" : ""), "skill", { type: "cast", src: u.uid, skill: def.id, skillName:def.name, form:def.form, element: ctx.element, ultimate: isUlt, failed: scale === 0 });
     if (manaRefund) emit(B, "🔷 MANA TRANSFER! " + u.name + " hồi lại " + u.rage + " Nộ.", "good");
     if (scale === 0) { yield* flush(B); return; }
+    if(def.effects[0].type==='pact'){
+      yield* flush(B);
+      yield* executePact(B,u,def,a,ctx,scale);
+      return;
+    }
     const targets = pickTargets(B, u, def.target, a.target);
     if (def.target !== "self" && def.target !== "summon" && !targets.length) { yield* flush(B); return; }
     yield* applyEffects(B, u, def.effects, targets, scale, ctx, def);
@@ -678,8 +825,8 @@
   }
   function previewAction(B,u,action){
     const {type,id,style}=action,ult=type==='ultimate',basic=type==='attack';
-    const def=ult?RPG.getUltimate(u.f):type==='item'?RPG.ITEMS[id]:
-      basic?null:RPG.getSkills(u.f).find(s=>s.id===id);
+    const def=liveSkill(B,u,ult?RPG.getUltimate(u.f):type==='item'?RPG.ITEMS[id]:
+      basic?null:RPG.getSkills(u.f).find(s=>s.id===id),action.form);
     const el=basic?RPG.basicElement(u.f):RPG.SKILL_ELEMENT[def?.id];
     const rows=[],facts=[];
     const targets=legalTargets(B,u,['aoe','allEnemies'].includes(def?.target))
@@ -693,30 +840,64 @@
       const amount=Math.round(t.maxHp*pct);
       row(t).heal={amount,actual:healAmount(t,amount)};
     }
+    const pet=binder(u)&&familiar(B,u);
+    if(def?.effects?.[0]?.type==='pact'){
+      if(def.blocked)return {rows,facts:[['Điều kiện',def.blocked]]};
+      if(def.choose)return {rows,facts:[['Chọn thực thể','Kiếm hoặc Giáp · 70% HP']]};
+      if(def.form){
+        const f=formStats(u,def.form,pet?.kind,ult||u.voidActive,pet ? pet.hp/pet.maxHp : ult ? .7 : 1);
+        facts.push([f.name,f.hp+'/'+f.maxHp+' HP']);
+        if(id==='fusion')facts.push(['Thừa hưởng',pet.kind==='sword'?'+25% chí mạng':'Khiêu khích · giảm 20%']);
+      }
+      if(def.bastion)facts.push(['Chủ và Hộ Vệ','−50% sát thương']);
+      if(def.shield){
+        if(ult&&pet)healing(pet,.5);
+        for(const ally of alliesOf(B,u))facts.push([ally.name,'Khiên '+Math.max(ally.barrier||0,Math.round(ally.maxHp*def.shield))+' HP']);
+      }
+      if(def.randomHits)facts.push(['5 nhát ngẫu nhiên','Dự báo mỗi nhát']);
+      if(def.power)for(const t of targets){
+        const range=scale=>damageRange(B,def.fromSword?pet:u,t,def.power*scale*ultAmp(u,{ult}),'void',{ult,voidPierce:def.voidPierce,single:def.target==='single'||!!def.randomHits});
+        const r=Object.assign(row(t),range(1));
+        if(ult)r.skipped=range(.7).normal;
+      }
+      return {rows,facts};
+    }
     const reflection=def?.effects?.find(e=>e.type==='reflect');
     if(type==='defend'||reflection){
-      const defender={...u,defending:type==='defend'};
+      const defender={...u,defending:type==='defend',barrier:reflection?0:u.barrier};
       for(const enemy of enemiesOf(B,u)){
         if(enemy.isSummon&&!enemy.atkPct)continue;
         const cls=B.distinct&&!enemy.isSummon?enemy.f.classId:null;
-        const power=attackPower(enemy,u,cls,false,enemy.guardReady);
-        const hit=damageRange(B,enemy,defender,power,enemy.isSummon?'void':RPG.basicElement(enemy.f),{basic:true});
+        const double=enemy.pact&&enemy.kind==='sword'&&enemy.owner.voidActive;
+        const power=double ? .65 : attackPower(enemy,u,cls,false,enemy.guardReady);
+        const hit=damageRange(B,enemy,double?{...defender,barrier:0}:defender,power,enemy.isSummon?'void':RPG.basicElement(enemy.f),{basic:true});
         for(const key of ['normal','critical']){
-          row(enemy)[key]=reflection?hit[key].map(d=>enemy.st.immune?0:hitAmount(enemy,Math.round(d*reflection.pct),{})):hit[key];
+          const repeats=double?2:1;
+          if(double)row(enemy).hits=2;
+          row(enemy)[key]=hit[key].map(d=>{
+            if(reflection){
+              const reflected=beforeShield(enemy,Math.max(1,Math.round(d*reflection.pct)),{});
+              return enemy.st.immune?0:Math.max(0,reflected*repeats-(enemy.barrier||0));
+            }
+            return double?Math.max(0,2*d-(u.barrier||0)):d;
+          });
         }
       }
       return {rows,facts};
     }
     if(basic){
-      const cls=B.distinct?u.f.classId:null;
+      const cls=B.distinct||binder(u)?u.f.classId:null;
       for(const t of targets){
-        const r=row(t),power=attackPower(u,t,cls,style,u.guardReady);
-        const hit=damageRange(B,u,t,power,el,{basic:true,pierce:style==='heavy'&&t.isSummon});
+        const bash=style==='command'&&pet?.kind==='guard';
+        const r=row(t),power=bash?1.5:attackPower(u,t,cls,style,u.guardReady);
+        // The same barrier absorbs the whole sequence, not its full value per hit.
+        const exposed=t.barrier?{...t,barrier:0}:t;
+        const hit=damageRange(B,bash?pet:u,exposed,power,el,{basic:true,bash,pierce:style==='heavy'&&t.isSummon});
         const hits=[hit];
         if(style==='flurry')hits.push(hit);
-        if(style==='command')for(const s of attackingSummons(B,u))hits.push(damageRange(B,s,t,.5,'void',{basic:true}));
+        if(style==='command')for(const s of attackingSummons(B,u))hits.push(damageRange(B,s,exposed,.5,'void',{basic:true}));
         r.hits=hits.length;
-        for(const key of ['normal','critical'])r[key]=[0,1].map(i=>hits.reduce((sum,h)=>sum+h[key][i],0));
+        for(const key of ['normal','critical'])r[key]=[0,1].map(i=>Math.max(0,hits.reduce((sum,h)=>sum+h[key][i],0)-(t.barrier||0)));
         if(style==='siphon')r.siphon=r.normal.map(d=>healAmount(u,siphonHeal(u,Math.min(t.hp,d))));
       }
       return {rows,facts};
@@ -729,7 +910,7 @@
           for(const t of targets){
             const poison=e.type==='poisonDamage';
             const power=poison?poisonPower(t,e):e.type==='recastExplode'?e.powerPerTurn*Math.max(1,u.spirit.age):e.power;
-            const range=scale=>damageRange(B,u,t,power*scale*(poison?1:ultAmp(u,{ult})),el,{ult,ignoreDef:poison});
+            const range=scale=>damageRange(B,u,t,power*scale*(poison?1:ultAmp(u,{ult})),el,{ult,ignoreDef:poison,single:def.target==='single'});
             const r=row(t);
             Object.assign(r,range(1));
             if(ult)r.skipped=range(qScale(CC.QTE_FAIL_BELOW)).normal;
@@ -737,7 +918,7 @@
           break;
         case 'trueDamage':
           for(const t of targets){
-            const d=t.st.immune?0:hitAmount(t,e.amount,{});
+            const d=t.st.immune?0:hitAmount(t,e.amount,{single:def.target==='single'||def.target==='enemy'});
             row(t).normal=[d,d];
           }
           break;
@@ -886,11 +1067,12 @@
 
   /* ----------------------------- MENU CHO UI ----------------------------- */
   function options(B, u) {
-    const skills = RPG.getSkills(u.f).map(function (s) {
+    const skills = RPG.getSkills(u.f).map(function (base) {
+      const s=liveSkill(B,u,base);
       return { id: s.id, name: s.name, lvl: s.lvl, target: s.target, desc: s.desc, unlocked: s.unlocked, el: RPG.SKILL_ELEMENT[s.id] || null,
-               cd: u.cds[s.id] > 0 ? u.cds[s.id] - 1 : 0, cost: skillCost(u, s), ready: s.unlocked && skillReady(u, s) };
+               blocked:s.blocked,cd: u.cds[s.id] || 0, cost: skillCost(u, s), ready: s.unlocked && skillReady(u, s) };
     });
-    const ult = RPG.getUltimate(u.f);
+    const ult = liveSkill(B,u,RPG.getUltimate(u.f));
     const items = Object.keys(u.f.items).filter(function (k) {
       return RPG.ITEMS[k] && RPG.ITEMS[k].usable.indexOf("combat") >= 0 && u.f.items[k] > 0;
     }).map(function (k) { return { id: k, name: RPG.ITEMS[k].name, icon: RPG.ITEMS[k].icon, count: u.f.items[k], target: RPG.ITEMS[k].target, desc: RPG.ITEMS[k].desc }; });
@@ -898,6 +1080,7 @@
       attack: true, defend: true, skills: skills, items: items, sp: u.sp, spMax: RPG.CFG.SP_MAX,
       basicEl: u.isSummon ? "void" : RPG.basicElement(u.f),
       ultimate: { id: ult.id, name: ult.name, target: ult.target, desc: ult.desc, unlocked: ult.unlocked, el: RPG.SKILL_ELEMENT[ult.id] || null,
+                  form:ult.form,choices:ult.choose?['sword','guard'].map(form=>pactPlan(B,u,ult,form)):null,
                   rage: u.rage, rageMax: RPG.CFG.RAGE_MAX, ready: ult.unlocked && u.rage >= RPG.CFG.RAGE_MAX },
       targets: legalTargets(B, u, false).map(function (t) { return { uid: t.uid, name: t.name, hp: t.hp, maxHp: t.maxHp }; })
     };
@@ -906,11 +1089,13 @@
   /* ----------------------------- VÒNG ĐẤU ----------------------------- */
   // Pure estimates: choosing an intent never rolls damage or changes combat state.
   function aiDamage(u,t,power,el,basic=false,ultimate=false,pierce=false){
-    if(t.st.immune)return 0;
+    if(t.st.immune||t.st.protected&&basic)return 0;
     const raw=effAtk(u,basic)*power;
     let damage=Math.max(raw*CC.MIN_DMG_PCT,raw-eff(t,'def')*CC.DEF_FACTOR*(pierce ? .85 : 1))*CC.DMG_SCALE*foeMult(el,t);
     const owner=u.isSummon?u.owner:u;
     if(owner.f?.darkDetermination)damage*=RPG.CFG.DARK_DETERMINATION_MULT;
+    if(u.pact)damage*=(1+.1*(u.owner.seals||0))*(u.kind==='sword'&&t.hp<t.maxHp*.35?1.3:1);
+    if(t.pact||t.barrier||t.st.bastion)return hitAmount(t,damage,{ult:ultimate,single:basic});
     if(t.st.freeze)damage*=CC.FREEZE_MULT;
     if(t.defending)damage*=ultimate?CC.DEFEND_ULT_MULT:CC.DEFEND_MULT;
     return damage;
@@ -929,7 +1114,8 @@
     const finish=(t,damage)=>{
       const knockout=damage>=t.hp&&damage>0;
       const priority=L>=2&&!t.isSummon;
-      const pressure=priority&&t.hp<t.maxHp*.35?Math.min(damage,t.hp)*.25:0;
+      const pressure=binder(t)&&familiar(B,t)&&RPG.basicElement(u.f)==='poison'&&damage>0?atk*.18:
+        priority&&t.hp<t.maxHp*.35?Math.min(damage,t.hp)*.25:0;
       return Math.min(t.hp,damage)+pressure+(knockout?atk*(t.isSummon ? .5:priority?1.7:1.1):0);
     };
     for(const t of legal){
@@ -955,10 +1141,6 @@
       if(cls==='healer'){
         amount=aiDamage(u,t,.85,el,true);
         if(amount>0)bonus+=Math.min(2*amount,u.maxHp-u.hp,u.maxHp*.08)*(hp<.4?2:1);
-      }
-      if(cls==='summoner'){
-        amount=aiDamage(u,t,.75,el,true);
-        for(const s of B.units.filter(s=>s.alive&&s.isSummon&&s.owner===u&&s.atkPct>0))amount+=aiDamage(s,t,.5,'void',true);
       }
       add({type:'attack',style:style.id,target:t.uid},finish(t,amount)+bonus-style.cost*.2-reflected);
     }
@@ -1026,7 +1208,12 @@
       if(bad.length)add({type:'item',id:'antidote'},bad.length*atk*.6+(u.st.poison?.stacks||0)*atk*.2);
     }
     const ultimateThreat=en.some(t=>{
-      if(t.isSummon||t.rage<RPG.CFG.RAGE_MAX||!legalTargets(B,t,false).includes(u))return false;
+      if(t.isSummon||t.rage<RPG.CFG.RAGE_MAX)return false;
+      if(binder(t)){
+        const ult=liveSkill(B,t,RPG.getUltimate(t.f),t.action?.form||'sword');
+        return ult.unlocked&&!!ult.power&&legalTargets(B,t,ult.target==='aoe').includes(u);
+      }
+      if(!legalTargets(B,t,false).includes(u))return false;
       if(L<2)return true;
       const ult=RPG.getUltimate(t.f);
       return ult.unlocked&&ult.target!=='summon'&&(ult.id!=='bitterMedicine'||u.st.poison);
@@ -1059,7 +1246,54 @@
     }
     return candidates[0].action;
   }
+  function pactChoice(B,u,priority=false){
+    const op=options(B,u),s=familiar(B,u),pool=legalTargets(B,u,false);
+    const foe=pool.sort((a,b)=>Number(!!a.st.immune)-Number(!!b.st.immune)||a.hp-b.hp)[0];
+    const target=foe?.uid,attack={type:'attack',target},defend={type:'defend'};
+    const ready=id=>op.skills.some(x=>x.id===id&&x.ready);
+    const cast=id=>({type:'skill',id,target,quality:1});
+    const risk=u.hp<=u.maxHp*.4;
+    const danger=enemiesOf(B,u).some(e=>e.rage>=RPG.CFG.RAGE_MAX);
+    if(!priority&&foe&&aiDamage(u,foe,1,'void',true)>=foe.hp)return attack;
+    if(s?.kind==='sword'&&!u.guardReady&&foe?.f?.classId==='assassin'&&u.f.level<3&&foe.sp>=20&&
+       aiDamage(foe,s,.7,'slash',true)*2>=s.hp)return defend;
+    const fasterThreat=enemiesOf(B,u).some(e=>e.rage>=RPG.CFG.RAGE_MAX&&eff(e,'spd')>eff(u,'spd'));
+    if(danger&&!u.guardReady&&s?.kind!=='guard'&&(!op.ultimate.ready||!priority&&fasterThreat))return defend;
+    if(op.ultimate.ready){
+      const form=s?.kind||(risk||!foe?'guard':'sword');
+      return {type:'ultimate',form,target,quality:1};
+    }
+    if(!s){
+      const rival=foe?.f?.classId;
+      if(ready('summonGuard')&&(risk||rival==='assassin'))return cast('summonGuard');
+      // NPCs vary between rushing fusion and conserving stamina against casters.
+      if((rival==='mage'||rival==='healer')&&(u.controller==='player'||B.round>1||rng()<.5)){
+        if(rival==='mage'&&foe.f.level>=5&&ready('summonGuard'))return cast('summonGuard');
+        if(rival==='healer'&&ready('summonSword'))return cast('summonSword');
+      }
+      if(ready('legion'))return cast('legion');
+      if(ready('summonSword'))return cast('summonSword');
+      if(ready('summonGuard'))return cast('summonGuard');
+    }
+    if(priority&&ready('legion')&&s?.kind!=='guard')return cast('legion');
+    if(ready('fusion'))return cast('fusion');
+    if(ready('legion')&&s?.kind!=='guard')return cast('legion');
+    if(s?.kind==='guard'){
+      if(danger&&ready('summonGuard'))return cast('summonGuard');
+      if(ready('legion')&&!u.barrier)return cast('legion');
+      if(foe&&u.sp>=15)return {...attack,style:'command'};
+    }
+    if(s?.kind==='sword'){
+      if(risk&&ready('summonGuard')&&s.hp>s.maxHp*.4)return cast('summonGuard');
+      if(foe&&ready('summonSword')&&(priority||!readyForFusion(u)||foe.hp<foe.maxHp*.35))return cast('summonSword');
+    }
+    if(!foe||!s&&u.sp<20||s&&s.kind!=='swordsman'&&readyForFusion(u)&&u.seals>=2&&u.sp<35)return defend;
+    return attack;
+  }
+  function readyForFusion(u){return u.f.level>=5&&!u.cds.fusion;}
+
   function aiChoose(B,u){
+    if(binder(u))return pactChoice(B,u);
     return B.distinct?aiChooseTactical(B,u):aiChooseLegacy(B,u);
   }
   function beginRound(B) {
@@ -1086,11 +1320,13 @@
     if (a.type === "skill") {
       const s = RPG.getSkills(u.f).find(function (x) { return x.id === a.id; });
       if (!s || !s.unlocked) return { ok: false, reason: "locked" };
+      if (liveSkill(B,u,s).blocked) return {ok:false,reason:'pact'};
       if (u.cds[s.id] > 0) return { ok: false, reason: "cooldown" };
       if (!canPay(u, s)) return { ok: false, reason: "sp" };
     } else if (a.type === "ultimate") {
       const ult = RPG.getUltimate(u.f);
       if (!ult.unlocked) return { ok: false, reason: "locked" };
+      if(binder(u)&&a.form!=null&&!['sword','guard'].includes(a.form)&&a.form!==familiar(B,u)?.kind)return {ok:false,reason:'form'};
       if (u.rage < RPG.CFG.RAGE_MAX) return { ok: false, reason: "rage" };
     } else if (a.type === "item") {
       if (RPG.countItem(u.f, a.id) < 1) return { ok: false, reason: "noitem" };
@@ -1151,11 +1387,23 @@
     const order = B.units.filter(function (u) { return u.alive; })
       .map(function (u) { return { u: u, k: eff(u, "spd") - (B.distinct && u.action && u.action.style === "heavy" ? 20 : 0) + rng() * 0.01 }; })
       .sort(function (a, b) { return b.k - a.k; }).map(function (x) { return x.u; });
+    // Resolve a contract immediately after its owner, including changes of stance.
+    for(const s of order.filter(s=>s.pact)){
+      order.splice(order.indexOf(s),1);
+      order.splice(order.indexOf(s.owner)+1,0,s);
+    }
     order.forEach(function (u) { if (u.action && u.action.type === "defend") u.defending = true; });
 
     for (const u of order) {
       if (B.over) break;
       if (!u.alive) continue;
+      // A slow guardian still protects against faster attackers next round.
+      if(binder(u)){
+        delete u.st.bastion;
+        const s=familiar(B,u);
+        if(s)delete s.st.bastion;
+        if(u.st.protected&&--u.st.protected.turns<=0)delete u.st.protected;
+      }
       if (u.st.paralyze || u.st.stun) {
         const k = u.st.paralyze ? "paralyze" : "stun";
         emit(B, u.name + (k === "paralyze" ? " bị Tê liệt" : " bị Choáng") + " — mất lượt!", "warn");
@@ -1171,7 +1419,12 @@
       yield* endTurn(B, u);
       checkOver(B); yield* flush(B);
     }
-    B.units.forEach(function (u) { u.defending = false; u.braced = false; u.action = null; });
+    for(const u of B.units){
+      u.defending=false;u.braced=false;u.action=null;
+      if(!u.alive)continue;
+      if(!B.over&&u.fusionTurns&&--u.fusionTurns===0)changeForm(B,u.owner,u.origin);
+    }
+    yield* flush(B);
     if (!B.over && B.round >= B.opts.maxRounds) {
       const pct = s => B.units.filter(function (x) { return x.side === s && !x.isSummon; }).reduce(function (a, x) { return a + x.hp / x.maxHp; }, 0);
       B.over = true; B.winner = pct("A") > pct("E") ? "A" : "E";
@@ -1221,6 +1474,19 @@
       }
     });
     B.units.forEach(u=>{if(u.ownerUid)u.owner=B.units.find(o=>o.uid===u.ownerUid);delete u.ownerUid;});
+    // Old NPC battles could contain both a guard and a sword. Keep one contract.
+    for(const u of B.units.filter(binder)){
+      if(u.cds.manaTransfer!=null){u.cds.fusion=u.cds.manaTransfer;delete u.cds.manaTransfer;}
+      const old=B.units.filter(s=>s.alive&&s.owner===u&&!s.pact);
+      const first=old[0];
+      if(!first)continue;
+      const fused=old.length>1||first.kind==='swordsman';
+      const ratio=old.reduce((n,s)=>n+s.hp,0)/old.reduce((n,s)=>n+s.maxHp,0);
+      Object.assign(first,formStats(u,fused?'swordsman':first.kind,fused?'guard':null,u.voidActive,ratio));
+      first.fusionTurns=fused&&!first.hasRage?3:0;
+      first.base.def=Math.round(u.base.def*CC.SUMMON_DEF_PCT);
+      for(const extra of old.slice(1)){extra.alive=false;extra.hp=0;}
+    }
     B.playerUnit=B.units.find(u=>u.uid===B.playerUid);delete B.playerUid;
     B.opts.allies=B.units.filter(u=>!u.isSummon&&u.side==='A').map(u=>u.f);
     B.opts.enemies=B.units.filter(u=>!u.isSummon&&u.side==='E').map(u=>u.f);
@@ -1233,7 +1499,7 @@
       const uid=target.uid;mapping.set(u.uid,target);
       Object.assign(target,u,{uid,side:'E',controller:'ai',action:null});
     });
-    for(const target of mapping.values())for(const key of ['chainTarget','runeTarget']){
+    for(const target of mapping.values())for(const key of ['chainTarget','runeTarget','mark']){
       if(target[key])target[key]=mapping.get(target[key])?.uid||null;
     }
     old.units.filter(u=>u.isSummon&&u.alive).forEach(u=>{
@@ -1357,7 +1623,7 @@
   }
 
   const api = {
-    attackChoices: attackChoices, previewAction, dialogue: dialogue, chooseDialogue: chooseDialogue,
+    attackChoices: attackChoices, previewAction, pactChoice, dialogue: dialogue, chooseDialogue: chooseDialogue,
     CC: CC, create: create, unit: unit, options: options, beginRound: beginRound, submit: submit,
     roundGen: roundGen, runRound: runRound, autoBattle: autoBattle, settle: settle, surrender, surrenderLoss,
     aiChoose: aiChoose, legalTargets: legalTargets, calcDamage: calcDamage, eff: eff, snapshot, restore, carryEnemies,

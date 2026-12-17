@@ -1,0 +1,32 @@
+{
+  "generator": "Built-in image_gen",
+  "generationFile": "exec-55655e38-e506-42b3-a7f9-bf89105dda7f.png",
+  "prompt": "Use case: stylized-concept. A single cohesive 3 by 2 sprite sheet for the six summons of a dark fantasy pixel RPG. Landscape 1536x1024, transparent background. Exactly 3 columns and 2 rows of equal invisible square tiles with a single very readable centered complete isolated sprite in each. Place centers at (256,256), (768,256), (1280,256), (256,768), (768,768), (1280,768). Each subject fits inside the middle 80% of its cell, big transparent space on every side. Front view. Each sprite is bold, chunky, 32x32 logical pixel art shown enlarged with perfect nearest-neighbor, limited flat colors, solid dark navy outline, large square pixel clusters, two levels of cel shading, clear highlights. Classic retro JRPG unit portraits. Must read tiny. Design all six as one coherent original family of enchanted armor. Top row basic forms use silver steel, muted dark periwinkle, amethyst gems, violet glowing eyes. Bottom row ascended forms of the same subjects in the same poses, more formidable, with near-black indigo armor, brilliant violet edge lighting, bright turquoise eyes and crystal cores, horn-like jagged details and a few chunky violet ghost flame shapes.\nTop left: one floating magical silver sword, vertical blade pointing down, purple diamond in wing-shaped crossguard, no hands. Top center: one squat living tower shield guardian, huge silver and purple heraldic kite shield with a small closed knight helmet with glowing purple eye slit peeking over its top, chunky gauntlets hug the edges, no weapon. Top right: one chibi spectral swordsman in closed horned steel helmet, tattered purple cape, large pauldrons, chest armor, holding a raised silver broadsword at its side, waist-up bust.\nBottom left: one ascended void greatsword pointing down, broad black blade with a vivid cyan glowing groove and spiked violet guard. Bottom center: ascended void tower shield guardian, black violet spiky kite shield with a large glowing turquoise slit eye emblem and black horned helmet peeking above. Bottom right: ascended void knight waist-up bust, black crown-like horned helmet, glowing turquoise eyes, purple flame cape and large dark sword with turquoise edge raised beside it.\nTransparent gaps. No scenery, floor, shadows beneath, labels, words, frames, gridlines, tile backgrounds, rings, magic circles, blur, soft glow, antialiasing, gradients, realistic rendering or text. No human faces.",
+  "processing": "3 × 2 grid, 512px source cells, nearest-neighbor center sampling to 64 × 64, binary alpha at 128 and nearest RGB palette color.",
+  "sprites": [
+    "sword",
+    "guard",
+    "swordsman",
+    "void-sword",
+    "void-guard",
+    "void-swordsman"
+  ],
+  "palette": [
+    "#100e27",
+    "#241e42",
+    "#39325a",
+    "#584d80",
+    "#877fae",
+    "#b5afd2",
+    "#e0dff5",
+    "#fffefa",
+    "#471c77",
+    "#7132ae",
+    "#9c3ae5",
+    "#c64bfa",
+    "#f391ff",
+    "#03b6c8",
+    "#1bf4e5",
+    "#adfff5"
+  ]
+}

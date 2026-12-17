@@ -43,7 +43,7 @@ test('Tactical Auto guards against a committed enemy Ultimate and restores exhau
 });
 test('Tactical Auto can pressure an exposed summoner using a non-damaging Ultimate',()=>{
  const {B,u,e}=fixture('fighter',1,'summoner');
- Combat.beginRound(B);e.action={type:'ultimate'};
+ Combat.beginRound(B);e.action={type:'ultimate',form:'guard'};
  const a=Auto.tactical(B,u,RPG,Combat);
  assert.equal(a.style,'heavy');assert.equal(a.target,e.uid);
  assert.equal(Combat.submit(B,u.uid,a).ok,true);

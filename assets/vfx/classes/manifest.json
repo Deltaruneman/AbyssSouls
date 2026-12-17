@@ -1,0 +1,90 @@
+{
+  "generator": "Built-in image_gen",
+  "prompt": "Use case: stylized-concept. A single landscape 1536x1024 transparent PNG VFX atlas for a dark fantasy pixel-art RPG battle. Exactly 3 columns and 2 rows of equal square cells, six separated isolated sprites, centered on an invisible regular grid at x=1/6, 3/6, 5/6 and y=1/4, 3/4. Leave generous transparent padding around each sprite, fit each entire effect including particles inside 80% of its square. No borders, no lettering, no numbers, no interface, no tile backgrounds, no scenery, no people. Real alpha transparency in all gaps and holes. These are spectacular magical energy effects to overlay on a character on a dark background. Strong legible silhouettes at small scale, dynamic sharp sweeping arcs, luminous near-white hot highlights and saturated gradients in stepped bold hand-pixeled clusters, exquisite 16-bit pixel art with clean crisp edges and very sparse floating pixel sparks. No diffuse fog. Dramatic and elegant. ",
+  "classes": [
+    {
+      "id": "fighter",
+      "generationFile": "exec-ece227be-d5e5-4ddd-9704-6661faaa64b9.png",
+      "splitY": 459,
+      "bottomX1": 511,
+      "bottomX2": 1020,
+      "extraPalette": [
+        "#8c2334",
+        "#e14623",
+        "#ff7c31",
+        "#f5efda",
+        "#fffbe6"
+      ],
+      "brief": "Armored fighter class. Warm amber-gold energy, molten orange, steel blue shadows. Top left: glowing golden defensive kite shield of light with layered petal wards flaring outward. Top center: two fiery parry arcs deflecting a bright blade in an X with sparks. Top right: rebirth burst of upturned golden phoenix wings and healing light. Bottom left: spectral fortress wall of gold-lit interlocked steel tower shields. Bottom center: Ultimate, colossal red-hot golden greatsword plunging vertically point down into a shattering ring of molten earth, red shockwave. Bottom right: perfectly round intricate golden magic casting circle facing viewer with geometric shield motifs and a LARGE transparent empty center."
+    },
+    {
+      "id": "assassin",
+      "generationFile": "exec-ea27d3d1-8134-42c7-9076-1adef2303637.png",
+      "splitY": 454,
+      "bottomX1": 494,
+      "bottomX2": 1029,
+      "extraPalette": [
+        "#e32944",
+        "#ff6c7f",
+        "#552353",
+        "#992775",
+        "#f64da6",
+        "#fffbe6"
+      ],
+      "brief": "Night assassin class. Scarlet, carmine, hot pink, cold white blades and indigo shadows. Top left: two crossed slender radiant scarlet daggers with red aura trails. Top center: a single vicious deep diagonal blood-red crescent slash with white glint and thin parallel streaks. Top right: a single mysterious glowing red eye dissolving into shadowy midnight purple smoke and dark feathers. Bottom left: slicing X of sweeping magenta and violet shadow blade trails. Bottom center: Ultimate, a wild radial fan of seven silver spectral swords converging points inward on an exploding crimson star with scarlet blade trails. Bottom right: perfectly round intricate crimson magic casting circle facing viewer with geometric dagger and crescent motifs and a LARGE transparent empty center."
+    },
+    {
+      "id": "mage",
+      "generationFile": "exec-6497fd39-6b12-4195-8f5f-4254762f18f4.png",
+      "splitY": 484,
+      "bottomX1": 509,
+      "bottomX2": 1020,
+      "extraPalette": [
+        "#b6311c",
+        "#f47021",
+        "#ffd451",
+        "#61c7ed",
+        "#47a992",
+        "#9aebbb",
+        "#56248f",
+        "#9951e5",
+        "#d2a4ef",
+        "#fffbe6"
+      ],
+      "brief": "Elementalist class. Top left: brilliant golden orange fireball erupting in swirling flame tongues. Top center: a jagged wall of iridescent cyan blue ice crystals shooting upwards with shard spray. Top right: a tiny airy mint green wind spirit made of swirling tornado currents and two white eyes. Bottom left: blazing crimson meteor with dark rocky molten core falling down-left into a shower of orange embers, comet tail up-right. Bottom center: Ultimate, a powerful vertical column of branching white and electric violet lightning striking down through a small glowing purple halo into a starburst of sparks. Bottom right: perfectly round intricate amethyst magic casting circle facing viewer with geometric star and diamond motifs and a LARGE transparent empty center."
+    },
+    {
+      "id": "healer",
+      "generationFile": "exec-0425c250-3e8b-4e0e-961d-5af45e1a1389.png",
+      "splitY": 476,
+      "bottomX1": 436,
+      "bottomX2": 1028,
+      "extraPalette": [
+        "#303151",
+        "#692b83",
+        "#8bc52c",
+        "#dbf453",
+        "#5fdbb5",
+        "#e6a522",
+        "#fffbe6"
+      ],
+      "brief": "Plague alchemist class. Poison is toxic chartreuse with dark emerald and purple shadows, healing is luminous turquoise and gold. Top left: tipped alchemist vial pouring a swirling splash of bubbling acid-green poison. Top center: golden white healing plus in a blooming mint lotus with rising small green pluses. Top right: violent radial toxic explosion with sprays of spiky neon-lime fluid droplets and bubbles. Bottom left: spectral skull made of venomous green smoke and violet tendrils. Bottom center: Ultimate, two gigantic spectral venom serpents coiling around a brilliant exploding flask of glowing lime poison, splashing neon green and amethyst arcs. Bottom right: perfectly round intricate glowing lime green alchemy magic circle facing viewer with geometric leaf and droplet motifs and a LARGE transparent empty center."
+    },
+    {
+      "id": "summoner",
+      "generationFile": "exec-00ffd834-5a20-4f7c-834d-2f93ec5b05d9.png",
+      "splitY": 491,
+      "bottomX1": 507,
+      "bottomX2": 1024,
+      "extraPalette": [
+        "#592194",
+        "#b052f3",
+        "#3658a5",
+        "#30c5ec",
+        "#99f5ff",
+        "#fffbe6"
+      ],
+      "brief": "Void summoner class. Ethereal purple, violet, cool cyan highlights with near-black indigo shadows. Top left: dark spectral runeblade floating point up out of a purple portal. Top center: sinister horned guardian helmet with glowing cyan eye slits appearing in violet ghost fire. Top right: transfer of mana, flowing aqua ribbons in spiralling orbit around a radiant blue diamond with small rising healing pluses. Bottom left: legion, three hooded ghostly shades with bright eyes rising like a crown of purple flames. Bottom center: Ultimate, enormous otherworldly open eye with a brilliant white vertical slit inside a swirling violet black hole with arcing lavender plasma tendrils, cyan sparks. Bottom right: perfectly round intricate luminous violet magic casting circle facing viewer with geometric occult crescent and eye motifs and a LARGE transparent empty center."
+    }
+  ]
+}

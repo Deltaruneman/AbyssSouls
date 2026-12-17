@@ -12,15 +12,17 @@ function use(B,command){
   assert(Combat.submit(B,B.playerUnit.uid,command).ok);
   Combat.runRound(B);
 }
-test('summons survive setup and their stats match the displayed skill effects',()=>{
+test('changing pact keeps the same unit and proportional HP without a free fusion',()=>{
   const B=duel('summoner',3),u=B.playerUnit;
   use(B,{type:'skill',id:'summonSword',quality:1});
   let sword=B.units.find(s=>s.kind==='sword');
-  assert.equal(sword.maxHp,Math.round(u.maxHp*.6));assert.equal(sword.atkPct,RPG.CLASSES.summoner.skills[0].effects[0].atkPct);
+  assert.equal(sword.maxHp,Math.round(u.maxHp*.55));assert.equal(sword.atkPct,.75);
+  sword.hp=23;
+  const ratio=sword.hp/sword.maxHp;
   use(B,{type:'skill',id:'summonGuard',quality:1});
-  const fused=B.units.find(s=>s.alive&&s.kind==='swordsman');
-  assert(fused.taunt);assert.equal(fused.atkPct,1.2);
-  assert.equal(fused.maxHp,sword.maxHp+Math.round(u.maxHp*.85));
+  assert.deepEqual(B.units.filter(s=>s.alive&&s.isSummon),[sword]);
+  assert.equal(sword.kind,'guard');assert(sword.taunt);
+  assert.equal(sword.maxHp,Math.round(u.maxHp*.9));assert.equal(sword.hp,Math.round(ratio*sword.maxHp));
 });
 test('plague leaves room to react and respects the three-stack ordinary cap',()=>{
   const B=duel('healer',8),foe=B.units.find(u=>u.side==='E');
@@ -38,7 +40,7 @@ test('older saves adopt new class HP while keeping the health ratio and progress
   summoner.maxHp=110;summoner.hp=55;
   RPG.load(data);
   assert.equal(RPG.player().maxHp,100);assert.equal(RPG.player().hp,50);
-  assert.equal(RPG.get(summoner.id).maxHp,120);assert.equal(RPG.get(summoner.id).hp,60);
+  assert.equal(RPG.get(summoner.id).maxHp,90);assert.equal(RPG.get(summoner.id).hp,45);
   assert.equal(RPG.player().drl,37);assert.deepEqual(RPG.player().items,{bimbim:2});
   const once=RPG.serialize();RPG.load(once);assert.deepEqual(RPG.serialize(),once);
 });
@@ -49,7 +51,7 @@ test('resuming an older NPC battle updates base stats without discarding command
   const data=Combat.snapshot(B),old=data.units[0];
   old.maxHp=110;old.hp=55;old.base={atk:30,def:40,spd:20};old.sp=17;old.rage=31;old.cds={summonSword:2};
   const restored=Combat.restore(data),u=restored.units[0];
-  assert.equal(u.hp,60);assert.deepEqual(u.base,{atk:40,def:40,spd:30});
+  assert.equal(u.hp,45);assert.deepEqual(u.base,{atk:38,def:30,spd:35});
   assert.equal(u.sp,17);assert.equal(u.rage,31);assert.deepEqual(u.cds,{summonSword:2});
   assert.deepEqual(Combat.snapshot(Combat.restore(Combat.snapshot(restored))),Combat.snapshot(restored));
 });

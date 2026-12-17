@@ -3,10 +3,12 @@
   'use strict';
   const ids={
     class:['fighter','assassin','mage','healer','summoner'],
+    summon:['sword','guard','swordsman','void-sword','void-guard','void-swordsman'],
     component:['pin','wire','tape','pipe'],
     item:['bimbim','water','camera','flash','grenade','trap','antidote','tainted_bimbim','tainted_core','tainted_shroud','armor']
   };
   function path(kind,id){
+    if(kind==='summon'&&ids.summon.includes(id))return 'assets/images/pixel/summons/'+id+'.png';
     if(kind==='component'&&ids.component.includes(id))return 'assets/images/components/'+id+'.png';
     return Object.hasOwn(ids,kind)&&ids[kind].includes(id)?'assets/images/pixel/'+(kind==='class'?'classes':'items')+'/'+id+'.png':null;
   }

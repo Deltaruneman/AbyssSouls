@@ -115,7 +115,7 @@
     // skill gây sát thương -> hệ
     fireball: "fire", iceWall: "ice", toxicBlast: "poison", finisher: "slash", shadowStep: "slash", meteor: "fire", plague: "poison",
     // Ultimate
-    lastStopper: "slash", perfectKill: "slash", thunder: "thunder", bitterMedicine: "poison", voidSummon: "void"
+    lastStopper: "slash", perfectKill: "slash", thunder: "thunder", bitterMedicine: "poison", voidSummon: "void", legion: "void"
   };
   function ultAwakened(f) { return !!(f && !f.tiu && f.level >= CFG.ULT_AWAKEN_LEVEL); }
   /* Đặt level tuyệt đối (cho phép GIẢM) — dùng khi random cấp đối thủ mỗi lần chạm trán */
@@ -243,7 +243,31 @@
 
     summoner: {
       id: "summoner", name: "Triệu Hồi Sư", icon: "👁️",
-      base: { hp: 120, atk: 40, def: 40, spd: 30 },
+      base: { hp: 90, atk: 38, def: 30, spd: 35 },
+      passive: { id:"soulLink", name:"Liên Kết Linh Hồn",
+        desc:"Đánh thường trúng, Hộ Vệ đỡ đòn hoặc Ma Kiếm kết liễu nhận 1 Ấn. Mỗi Ấn tăng 10% sát thương triệu hồi, tối đa 3. Mất thực thể sẽ mất hết Ấn và nhận 15 Nộ." },
+      skills: [
+        {id:"summonSword",lvl:1,name:"Khế Ước Ma Kiếm",target:"summon",cost:20,cd:2,
+          desc:"55% HP và 75% Công của chủ. Đánh theo dấu, gây thêm 30% sát thương lên địch dưới 35% HP. Dùng lại để Truy Sát với 130% Công của kiếm.",
+          effects:[{type:"pact",kind:"sword"}]},
+        {id:"summonGuard",lvl:3,name:"Khế Ước Hộ Vệ",target:"summon",cost:25,cd:2,
+          desc:"90% HP của chủ, khiêu khích, giảm 20% sát thương và phản 25% sát thương trực tiếp. Dùng lại để giảm 50% sát thương cho cả hai trong 1 lượt.",
+          effects:[{type:"pact",kind:"guard"}]},
+        {id:"fusion",lvl:5,name:"Hợp Thể Ma Kiếm Sĩ",target:"summon",cost:35,cd:4,
+          desc:"Tiêu 2 Ấn. Trong 3 lượt có 100% HP tối đa và 120% Công của chủ. Từ Kiếm cộng 25 điểm % chí mạng, từ Hộ Vệ giữ khiêu khích và giảm 20% sát thương.",
+          effects:[{type:"pact",kind:"swordsman"}]},
+        {id:"legion",lvl:7,name:"Hiệu Triệu Quân Đoàn",target:"summon",cost:45,cd:5,
+          desc:"Ma Kiếm đánh 5 nhát ngẫu nhiên, Hộ Vệ tạo khiên toàn đội, Kiếm Sĩ chém toàn địch và kéo dài hợp thể. Chưa có thực thể sẽ gọi Ma Kiếm và nhận 2 Ấn.",
+          effects:[{type:"pact"}]}
+      ],
+      ultimate:{id:"voidSummon",name:"Giáng Thế Hư Không",target:"summon",
+        desc:"Tiến hóa thực thể và tung tuyệt kỹ. Kiếm xuyên Thủ, Giáp bảo vệ cả đội, Kiếm Sĩ chém diện rộng và duy trì hợp thể. Nếu trống, chọn Kiếm hoặc Giáp với 70% HP.",
+        effects:[{type:"pact"}]}
+    }
+  };
+  const CLASS_IDS = Object.keys(CLASSES);
+  // The TIU borrows the original spells without the player's pact resource.
+  const TIU_SUMMONS = {
       skills: [
         { id: "summonSword", lvl: 1, name: "Triệu hồi Ma Kiếm", target: "summon",
           desc: "Tạo Ma Kiếm có HP bằng 60% HP tối đa của chủ, sức đánh bằng 70% ATK của chủ và bắt đầu đánh từ lượt sau. Trong trận thường, Ma Kiếm gây 65% sát thương đến hết lượt 3.",
@@ -263,9 +287,7 @@
         desc: "Ma Kiếm → Hỗn Mang Kiếm (+75% DMG); Hộ Vệ → Giáp Hư Không (+50% HP); Ma Kiếm Sĩ → Hỗn Mang Kiếm Sĩ (có thanh Nộ và dùng Nộ như Đấu Sĩ).",
         effects: [{ type: "upgradeSummon", sword: { dmgMult: 1.75 }, guard: { hpMult: 1.5 },
                     swordsman: { rage: true } }] }
-    }
   };
-  const CLASS_IDS = Object.keys(CLASSES);
 
   /* ============================ 4) VẬT PHẨM HỖ TRỢ COMBAT ============================ */
   // usable: nơi dùng được. target: 'self' | 'enemy' | 'allEnemies' | 'room' | 'none'
@@ -415,7 +437,7 @@
   /* ============================ SKILL ============================ */
   function allClassSkills() {
     const out = [];
-    CLASS_IDS.forEach(function (cid) { CLASSES[cid].skills.forEach(function (s) { out.push(s); }); });
+    CLASS_IDS.forEach(function (cid) { out.push(...(cid==='summoner'?TIU_SUMMONS:CLASSES[cid]).skills); });
     return out;
   }
   function getSkills(f) {
@@ -436,7 +458,7 @@
   }
   function getUltimate(f) {
     if (f.tiu) {   // TIU xoay vòng Ultimate của cả 5 class
-      const list = CLASS_IDS.map(function (cid) { return CLASSES[cid].ultimate; });
+      const list = CLASS_IDS.map(function (cid) { return (cid==='summoner'?TIU_SUMMONS:CLASSES[cid]).ultimate; });
       return Object.assign({ unlocked: true, rageCost: CFG.RAGE_MAX }, list[(f.ultIdx || 0) % list.length]);
     }
     const u = CLASSES[f.classId].ultimate;

@@ -158,7 +158,8 @@ test('patrol boss varies openers, avoids failed plans and leaves the final boss 
  assert.equal(plans.size,3);
  const boss=RPG.makeTiu(1),legion=f=>RPG.getSkills(f).find(s=>s.id==='legion').effects[0].amount;
  assert.equal(legion(boss),7);boss.finalForm=true;assert.equal(legion(boss),50);
- RPG.init({playerClass:'summoner'});assert.equal(legion(RPG.player()),50);
+ RPG.init({playerClass:'summoner'});
+ assert.equal(RPG.getSkills(RPG.player()).find(s=>s.id==='legion').effects[0].type,'pact');
 });
 test('night 3 predicts a different exit, warns in advance and never relocates TIU when planning',()=>{
  const {s}=fixture(3);s.tiuOn=true;s.monsterRoom='E';s.playerRoom='A';Hunt.ensure(s).trail=[{from:'B',to:'A',at:19}];

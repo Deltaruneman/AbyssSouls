@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),{test}=require('node:test'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(require.resolve('../src/script.js'),'utf8');
 const metadata=require('../assets/vfx/Cooked_FX_FREE_Flat_Night/Cooked_FX_FREE/Flat_Night/anims.json');
-function harness(){
+function harness(missing){
  let now=0,next=0,reduced=false,flash=true,bt;
  const frames=new Map(),nodes=[];
  function element(){
@@ -13,7 +13,7 @@ function harness(){
  const field=element();
  function card(left,top){const n=element(),art=element();art.getBoundingClientRect=()=>({left,top,width:160,height:110});n.querySelector=()=>art;return n;}
  bt={closed:false,fast:false,sprites:{a:card(40,300),e:card(520,90)}};
- class Image{set src(v){this._src=v;this.onload();}get src(){return this._src;}}
+ class Image{set src(v){this._src=v;if(v===missing)this.onerror();else this.onload();}get src(){return this._src;}}
  const root={requestAnimationFrame:fn=>{frames.set(++next,fn);return next;},cancelAnimationFrame:id=>frames.delete(id)};
  vm.runInNewContext(fs.readFileSync(require.resolve('../src/battle_fx.js'),'utf8'),{window:root,document:{createElement:element},Image,performance:{now:()=>now},Math,Map,Set});
  const fx=root.BattleFX;
@@ -28,6 +28,45 @@ test('FX metadata matches the real frame count and PNG dimensions of every used 
   const b=fs.readFileSync(path.join(__dirname,'../assets/vfx/Cooked_FX_FREE_Flat_Night/Cooked_FX_FREE/Flat_Night/PNG_1x',key+'.png'));
   assert.equal(b.readUInt32BE(16),metadata[key].cell*value.frames,key+' sheet width');assert.equal(b.readUInt32BE(20),metadata[key].cell,key+' sheet height');
  }
+});
+test('each class sheet covers the four skills, Ultimate and seal in the correct order',()=>{
+ const h=harness(),RPG=require('../src/rpg_core.js');
+ for(const cls of Object.values(RPG.CLASSES)){
+  const file='assets/vfx/classes/'+cls.id+'.png';
+  const b=fs.readFileSync(path.join(__dirname,'..',file));
+  assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20),b[25]],[192,128,6],file+' must be a 3x2 RGBA sheet');
+  for(const [index,def] of [...cls.skills,cls.ultimate].entries()){
+   h.fx.clear();
+   h.fx.cast({type:'cast',src:'a',skill:def.id,ultimate:def===cls.ultimate});
+   h.advance(180);
+   const active=h.nodes.filter(n=>n.isConnected);
+   const seal=active.find(n=>n.dataset.fx==='seal-'+cls.id);
+   const effect=active.find(n=>n.dataset.fx==='skill-'+def.id);
+   assert.equal(seal.style.backgroundPosition,'100% 100%');
+   assert.equal(effect.style.backgroundImage,'url("'+file+'")');
+   assert.equal(effect.style.backgroundPosition,(index%3*50)+'% '+(index>=3?100:0)+'%',def.id);
+   assert.equal(h.frames.size,1);
+  }
+ }
+ h.advance(1100);assert.equal(h.fx.stats().active,0);
+});
+test('missing sheets fall back, failed casts and periodic damage never replay a finisher',()=>{
+ const h=harness('assets/vfx/classes/mage.png');
+ h.fx.cast({type:'cast',src:'a',skill:'fireball'});
+ assert(h.nodes.some(n=>n.dataset.fx==='nature/fire_side'));
+ assert(!h.fx.impact({src:'a',dst:'e',skill:'fireball',element:'fire'}));
+ h.fx.cast({type:'cast',src:'a',skill:'perfectKill',ultimate:true,failed:true});
+ assert(!h.nodes.some(n=>n.dataset.fx==='skill-perfectKill'));
+ assert(!h.fx.impact({src:'a',dst:'e',skill:'bitterMedicine',dot:true,element:'poison'}));
+});
+test('reduced motion displays a complete ice wall without a moving mask',()=>{
+ const h=harness();
+ h.setReduced(true);
+ assert(h.fx.impact({src:'a',dst:'e',skill:'iceWall',element:'ice'}));
+ h.advance(50);
+ const ice=h.nodes.find(n=>n.dataset.fx==='skill-iceWall');
+ assert.equal(ice.style.transform,'none');assert.equal(ice.style.clipPath,'none');
+ h.advance(200);assert(!ice.isConnected);
 });
 test('The TIU uses its portrait without a glyph showing through transparent pixels',()=>{
  const start=source.indexOf('function unitLook('),end=source.indexOf('/* ---- Cấp độ',start),ctx={TIU_IMAGE:'assets/images/TIU.png'};

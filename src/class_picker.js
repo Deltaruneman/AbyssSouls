@@ -6,7 +6,7 @@ const traits={
  assassin:{tag:'TỐC ĐỘ · DỒN SÁT THƯƠNG',text:'Ra tay nhanh và tập trung hạ một mục tiêu. HP thấp nên cần chọn thời điểm.',style:'Đánh thường liên tiếp cùng mục tiêu tăng 12% mỗi lần, tối đa 36%. Liên kích tốn 20 TL cho hai nhát 70%.'},
  mage:{tag:'DIỆN RỘNG · TÍCH ẤN',text:'Đánh nhiều đối thủ, gây hiệu ứng và tích ấn để kích nổ.',style:'Đánh thường tích tối đa ba ấn trên một mục tiêu. Kích nổ tốn 15 TL, sức đánh 80% cộng 50% mỗi ấn và tiêu hết ấn.'},
  healer:{tag:'ĐỘC DƯỢC · HỒI PHỤC',text:'Bào mòn đối thủ bằng độc và hồi phục để kéo dài giao tranh.',style:'Hấp thu tốn 15 TL, sức đánh 85% và hồi gấp đôi sát thương gây ra, tối đa 8% HP.'},
- summoner:{tag:'TRIỆU HỒI · ĐIỀU PHỐI',text:'Dựng đội hình Ma Kiếm và Hộ Vệ, hợp thể để tăng sức ép.',style:'Hiệp kích tốn 15 TL, sức đánh 75%. Mỗi vật triệu hồi có sức tấn công đang sống đánh thêm một nhát 50%.'}
+ summoner:{tag:'KHẾ ƯỚC · BIẾN ĐỔI',text:'Chỉ huy một thực thể. Đổi giữa Ma Kiếm và Hộ Vệ, giữ tỷ lệ HP rồi chọn thời điểm hợp thể.',style:'Đánh thường đánh dấu mục tiêu. Tốn 15 TL để Hiệp Kích cùng kiếm hoặc Phản Kích bằng khiên. Phòng thủ giảm thêm 20% sát thương thực thể nhận.'}
 };
 let host,stage,panel,cards=[],callbacks=null,selected=null,pending=null,state='closed',session=0,animations=[];
 const reduced=()=>!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

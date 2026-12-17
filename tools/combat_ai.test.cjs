@@ -42,19 +42,22 @@ test('AI heals in danger, cleanses stacked poison and recovers exhausted stamina
   ({B,u}=fixture('mage'));u.sp=0;
   assert.equal(Combat.aiChoose(B,u).type,'defend');
 });
-test('AI detonates built runes and fuses sword summons instead of repeating them',()=>{
+test('AI detonates built runes and fuses a sword only when seals are available',()=>{
   let {B,u,e}=fixture('mage',3);u.runes=3;u.runeTarget=e.uid;u.cds={fireball:9,iceWall:9};
   let action=Combat.aiChoose(B,u);assert.equal(action.type,'attack');assert.equal(action.style,'detonate');
-  ({B,u,e}=fixture('summoner',3));
+  ({B,u,e}=fixture('summoner',5));
   Combat.beginRound(B);e.action={type:'defend'};
   Combat.submit(B,u.uid,{type:'skill',id:'summonSword',quality:1});Combat.runRound(B);
-  action=Combat.aiChoose(B,u);assert.equal(action.type,'skill');assert.equal(action.id,'summonGuard');
+  assert.equal(Combat.aiChoose(B,u).type,'attack');
+  u.seals=2;
+  action=Combat.aiChoose(B,u);assert.equal(action.type,'skill');assert.equal(action.id,'fusion');
   Combat.beginRound(B);e.action={type:'defend'};Combat.submit(B,u.uid,action);Combat.runRound(B);
   assert(B.units.some(x=>x.alive&&x.owner===u&&x.kind==='swordsman'));
 });
-test('AI does not overwrite an active Trace on ATK buff or repeat a void upgrade',()=>{
+test('AI preserves Trace on and can recover from an empty pact with a full rage bar',()=>{
   const {B,u}=fixture('assassin',1);u.mods.push({stat:'atk',amount:10,turns:2});
   assert.notEqual(Combat.aiChoose(B,u).id,'nimble');
-  const f=fixture('summoner');f.u.rage=100;f.u.voidActive=true;
-  assert.notEqual(Combat.aiChoose(f.B,f.u).type,'ultimate');
+  const f=fixture('summoner');f.u.rage=100;
+  const choice=Combat.aiChoose(f.B,f.u);
+  assert.equal(choice.type,'ultimate');assert.equal(choice.form,'sword');
 });

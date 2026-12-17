@@ -58,12 +58,14 @@ test('mage ward reduces only first-round direct damage',()=>{
   const first=strike(),next=strike();
   assert(first>0&&first<next,JSON.stringify({first,next}));
 });
-test('sword damage rises after the third round',()=>{
+test('sword damage scales with seals, not a passive third-round timer',()=>{
   const m=match('summoner','healer'),{u,e}=m;
   turn(m,{type:'skill',id:'summonSword',quality:1});
   const wait=()=>{const hp=e.hp;turn(m,{type:'defend'});return hp-e.hp;};
-  const second=wait(),third=wait(),fourth=wait();
-  assert(second===third&&third<fourth,JSON.stringify({second,third,fourth}));
+  e.base.def=0;
+  const second=wait();u.seals=3;
+  const third=wait(),fourth=wait();
+  assert(second<third&&third===fourth,JSON.stringify({second,third,fourth}));
 });
 test('skill training starts at level three and grants one resource bonus per cast',()=>{
   function cast(level,training){

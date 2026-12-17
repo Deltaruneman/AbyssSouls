@@ -131,16 +131,16 @@ The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi đượ
 - Mỗi lượt, chọn tấn công, phòng thủ, kỹ năng, Ultimate hoặc vật phẩm. Tấn công và phòng thủ giúp hồi Thể Lực chiến đấu; kỹ năng tiêu Thể Lực và có hồi chiêu.
 - Thanh trên hiển thị lượt, ĐRL, số địch và thời gian trận đấu. Thẻ nhân vật hiển thị HP, TL, Nộ, trạng thái và hệ đã khám phá. Khi địch đầy Nộ, game nhắc bạn có thể phòng thủ để giảm 70% sát thương Ultimate.
 - Chọn **Đầu hàng** hoặc nhấn **6** để xem ĐRL trước và sau trận. Chọn **Tiếp tục đấu** hoặc nhấn **Esc** để quay lại mà không mất lượt. Xác nhận sẽ xử thua theo luật của trận, giữ HP hiện tại và tính đủ thời gian. Nếu còn điểm, đầu hàng mất ít nhất 1 ĐRL. Đầu hàng trong trận cuối đồng nghĩa với thua chung cuộc.
-- **AUTO** ưu tiên Ultimate, sau đó dùng kỹ năng khả dụng theo cấp mở khóa từ cao xuống thấp, cuối cùng đánh thường. AUTO bỏ qua chiêu không có mục tiêu phù hợp hoặc không tạo hiệu ứng. Bật **Cài đặt → AUTO chiến thuật** để dùng cách chọn lệnh linh hoạt, gồm phòng thủ, giải độc và phản công. Ultimate tự động dùng mức bỏ QTE **70% hiệu lực**; QTE phòng thủ được bỏ qua, không nhận thêm hiệu quả đỡ/parry từ QTE. Auto không dùng vật phẩm hoặc chọn hội thoại. Bấm Auto/`R` để tắt, hoặc chọn một lệnh để lấy lại điều khiển. **NHANH** chỉ thay đổi tốc độ lời thoại và hoạt ảnh, độc lập với Auto. Hai lựa chọn được lưu ngay trên thiết bị, áp dụng cho trận sau và khi mở lại game; cũng có thể đổi trong **Cài đặt**.
+- **AUTO** ưu tiên Ultimate, sau đó dùng kỹ năng khả dụng theo cấp mở khóa từ cao xuống thấp, cuối cùng đánh thường. Riêng Triệu Hồi Sư chọn dạng theo đối thủ, số Ấn và TL còn lại. AUTO bỏ qua chiêu không có mục tiêu phù hợp hoặc không tạo hiệu ứng. Bật **Cài đặt → AUTO chiến thuật** để dùng cách chọn lệnh linh hoạt, gồm phòng thủ, giải độc và phản công. Ultimate tự động dùng mức bỏ QTE **70% hiệu lực**. AUTO bỏ qua QTE phòng thủ, không dùng vật phẩm và không chọn hội thoại. Bấm Auto/`R` để tắt, hoặc chọn một lệnh để lấy lại điều khiển. **NHANH** chỉ thay đổi tốc độ lời thoại và hoạt ảnh, độc lập với Auto. Hai lựa chọn được lưu ngay trên thiết bị và có thể đổi trong **Cài đặt**.
 - Trận thường tiêu tốn 40 phút, trận phục kích 45 phút, trận mini-boss 55 phút và trận The TIU 60 phút trong đồng hồ game. HP và hồi chiêu còn lại ảnh hưởng các trận sau.
-- The TIU tuần tra có thể mở trận bằng tấn công, tự cường hóa hoặc triệu hồi và tránh lặp cách mở trận từng bị bạn đánh bại. Khi còn tối đa 66% HP, nó có thể dùng **Hiệu triệu quân đoàn** một lần, tăng 50% ATK cơ bản trong 2 lượt và nhận thêm 15 Nộ. Trận cuối và kỹ năng của người chơi giữ hiệu ứng cũ.
+- The TIU tuần tra có thể mở trận bằng tấn công, tự cường hóa hoặc triệu hồi và tránh lặp cách mở trận từng bị bạn đánh bại. Khi còn tối đa 66% HP, nó có thể dùng **Hiệu triệu quân đoàn** một lần, tăng 50% ATK cơ bản trong 2 lượt và nhận thêm 15 Nộ. The TIU giữ bộ triệu hồi riêng.
 - Rê chuột, dùng phím mũi tên hoặc nhấn giữ một lệnh để xem trước sát thương theo mục tiêu, hồi máu và thay đổi chỉ số. Trên màn hình cảm ứng, chạm nhanh để dùng lệnh. Sát thương dự kiến dựa trên trạng thái hiện tại và có thể thay đổi nếu đối thủ hành động trước.
 - Nộ tích lũy trong trận. Khi đầy, Ultimate có thể được dùng; QTE mũi tên giúp tăng hiệu quả. Một số trận có QTE để né hoặc đỡ đòn.
 - Hệ thuộc tính có điểm yếu và kháng. Trạng thái như Cháy, Độc, Đóng băng, Tê liệt và Choáng có thể ảnh hưởng sát thương hoặc lượt hành động; biểu tượng trên thẻ cho biết số lượt còn lại, chạm/bấm biểu tượng để đọc tên trạng thái.
 - HP được giữ lại giữa các trận; nhân vật thua còn ít nhất 1 HP. Đầu đêm mới, đội hình hồi phục. Thắng trận có thể cho EXP, ĐRL, linh kiện hoặc vật phẩm.
 - Có năm Class: Đấu Sĩ, Sát Thủ, Pháp Sư, Dược Sư và Triệu Hồi. Class quyết định chỉ số, hệ cơ bản, kỹ năng và Ultimate. Cấp tối đa là 8.
 - Sát Thủ có chỉ số gốc 65 HP, 62 ATK, 11 DEF và 70 SPD. Trace on tăng 10 ATK trong 2 lượt.
-- Pháp Sư có 100 HP và 25 DEF gốc. Triệu Hồi Sư có 120 HP, 40 ATK và 30 SPD gốc. Ma Kiếm có 60% HP và 70% ATK của chủ, Hộ Vệ có 85% HP của chủ, Ma Kiếm Sĩ có 120% ATK của chủ.
+- Pháp Sư có 100 HP và 25 DEF gốc. Triệu Hồi Sư có 90 HP, 38 ATK, 30 DEF và 35 SPD gốc.
 - Độc dược gây độc với hệ số 0,4 mỗi tầng. Đại dịch hạch đặt hai tầng, tối đa ba tầng thường. Chi tiết phép đo trước và sau nằm trong [báo cáo cân bằng](docs/combat-balance.md).
 - AI trong trận thường đánh giá sát thương theo DEF và hệ, ưu tiên kết liễu, tránh mục tiêu miễn nhiễm, chọn hồi phục/thanh tẩy khi cần và giữ TL khi đòn thường hiệu quả hơn. AI dùng chuỗi đánh, ấn phép, triệu hồi/hợp thể và Ultimate theo tình trạng hiện tại; áp dụng cho địch, đồng đội và các trận NPC tự đánh nhau.
 
@@ -181,7 +181,10 @@ Sau cả hai kết quả, thang máy đưa bạn về tòa E. Cuộc gặp chỉ
 - `assets/`: ảnh, bản đồ, nhạc, âm thanh và gói VFX.
 - `assets/images/pixel/`: 16 PNG nền trong suốt, mỗi icon đúng 16×16 px (5 class + 11 vật phẩm tiêu hao), kèm atlas, preview và prompt. `src/game_assets.js` nối ảnh vào hồ sơ, túi đồ, cửa hàng, chế tạo và combat; ảnh phóng bằng nearest-neighbor để giữ nét pixel.
 - `src/room_tiles.js` dựng cả 10 khu bằng 64 tile trong bốn atlas `night-*.png`. [Hướng dẫn bộ tile](assets/tiles/uit/README.md) mô tả cách thay sprite và kiểm tra va chạm.
-- VFX chiến đấu dùng theme **Flat Night** tại `assets/vfx/Cooked_FX_FREE_Flat_Night/Cooked_FX_FREE/Flat_Night/PNG_1x/`; metadata frame nằm trong `Flat_Night/anims.json`, giấy phép gốc được giữ cùng gói tải về.
+- [Chân dung vật triệu hồi](assets/images/pixel/summons/preview.png) gồm 6 PNG trong suốt 64×64 px ở `assets/images/pixel/summons/`. Hàng trên là Ma Kiếm, Hộ Vệ và Ma Kiếm Sĩ. Hàng dưới là Hỗn Mang Kiếm, Giáp Hư Không và Hỗn Mang Kiếm Sĩ. Sau Ultimate, thẻ dùng ảnh `void-*.png` khi đổi dạng cho tới khi thực thể bị hạ.
+- [VFX pixel của 5 Class](assets/vfx/classes/preview.png) nằm trong `assets/vfx/classes/`. Mỗi PNG có 3 cột × 2 hàng, mỗi ô 64×64 px. Đọc từ trái sang phải theo thứ tự kỹ năng cấp 1, 3, 5, 7, Ultimate và vòng tụ lực. `src/battle_fx.js` chọn sprite theo ID chiêu, kể cả khi The TIU đổi Ultimate. Chế độ giảm chuyển động hiển thị hình tĩnh.
+- `assets/vfx/classes/manifest.json` lưu prompt chung, mô tả từng Class, tên ảnh gốc và bảng màu bổ sung. Để xuất lại từ 5 ảnh gốc ImageGen, chạy `./tools/export_class_fx.ps1 -SourceRoot <thư-mục-ảnh-gốc>` trong PowerShell trên Windows. Công cụ dùng chung bảng màu với icon Class và tạo cả ảnh xem trước.
+- Đòn thường, trạng thái và hiệu ứng dự phòng dùng **Flat Night** tại `assets/vfx/Cooked_FX_FREE_Flat_Night/Cooked_FX_FREE/Flat_Night/PNG_1x/`. Metadata frame nằm trong `Flat_Night/anims.json`, giấy phép gốc được giữ cùng gói tải về.
 - `src/battle_fx.js` phối hiệu ứng lấy đà, projectile và va chạm theo hệ/kỹ năng. HP, số sát thương và âm thanh cập nhật tại điểm chạm; mỗi trận dùng một vòng hoạt ảnh, tối đa 24 FX đang sống. Chế độ giảm chuyển động dùng frame tĩnh và bỏ phần bay; Auto, Nhanh và luật sát thương dùng cơ chế hiện có.
 
 Frontend không cần bước build. Chạy game bằng máy chủ web tĩnh như hướng dẫn đầu README.
@@ -201,6 +204,7 @@ node tools/browser_smoke.cjs --coccoc
 node tools/browser_smoke.cjs --coccoc --file --journey-only
 node tools/browser_smoke.cjs --mobile-only
 node tools/browser_smoke.cjs --combat-only
+node tools/browser_smoke.cjs --summoner-only
 node tools/browser_smoke.cjs --atmosphere-only
 node tools/browser_smoke.cjs --class-picker-only
 node tools/browser_smoke.cjs --performance-only
@@ -214,13 +218,13 @@ Bộ kiểm tra lõi bao gồm lưu/tải, bản dự phòng, dữ liệu hỏng
 
 ### Nhịp chiến đấu và tin cậy
 
-Mọi trận thường (kể cả phục kích, quái, mini-boss và The TIU tuần tra) dùng đòn đánh riêng theo Class. Secret boss và toàn bộ đêm cuối giữ luật chiến đấu cũ.
+Mọi trận thường (kể cả phục kích, quái, mini-boss và The TIU tuần tra) dùng đòn đánh riêng theo Class. Triệu Hồi Sư giữ bộ khế ước cả khi gặp boss bí mật và trong đêm cuối.
 
 - Đấu Sĩ gỡ một tầng Độc khi Phòng thủ. Gỡ thành công tăng 9 Công trong hai lượt, không cộng dồn. Đánh thường sau Phòng thủ mạnh thêm 35%. Trọng kích tốn 20 TL, sức đánh 165%, chậm 20 tốc độ và xuyên 15% Thủ của vật triệu hồi. Khi địch có vật triệu hồi, Ultimate chỉ tốn 10% HP hiện tại.
 - Sát thủ: đánh thường liên tiếp cùng mục tiêu tăng 12% mỗi lần (tối đa 36%); Liên kích tốn 20 TL cho hai nhát 70%.
 - Pháp Sư giảm 30% sát thương trực tiếp nhận ở lượt đầu. Đánh thường tích tối đa 3 ấn trên một mục tiêu; Kích nổ tốn 15 TL, sức đánh 80% + 50% mỗi ấn và tiêu hết ấn.
 - Dược Sư dùng Hấp thu tốn 15 TL, sức đánh 85%, hồi gấp đôi sát thương gây ra, tối đa 8% HP.
-- Ma Kiếm của Triệu Hồi Sư gây 65% sát thương đến hết lượt 3. Hiệp kích tốn 15 TL, sức đánh 75%, mỗi vật triệu hồi có sức tấn công đang sống đánh thêm một nhát 50%.
+- Triệu Hồi Sư đánh thường để đánh dấu mục tiêu. **Hiệp Kích** tốn 15 TL, chủ đánh với 75% Công rồi thực thể đánh với 50% Công của nó. Hộ Vệ thay lệnh này bằng **Phản Kích**, đánh khiên với 150% Công của chủ. Chủ Phòng thủ giúp thực thể giảm thêm 20% sát thương.
 
 Ultimate có nhịp QTE riêng theo Class. Trong trận thường, đúng hướng ngoài vùng sáng được nửa điểm; bỏ QTE bằng Q hoặc nút bấm luôn cho 70% hiệu lực. Đòn giả trong QTE phòng thủ trận thường cảnh báo trước 250 ms và cấp lại cửa sổ phản ứng sau khi đổi hướng.
 
@@ -241,6 +245,37 @@ NPC có nhiệm vụ đang mở và còn ít nhất 1 điểm Tin tưởng sẽ 
 Thắng một trận **khiêu chiến thường** giảm đúng 1 Tin tưởng với đối thủ, thấp nhất 0. Cam kết trong trận khiêu chiến không thưởng Tin tưởng, nên không bù lại khoản giảm này. Thua trận không áp dụng khoản giảm Tin tưởng này.
 
 Ngoài các trận khiêu chiến và đánh lén, hội thoại cam kết vẫn có thử thách một lần: thắng và giữ đúng lời nhận +1; thắng còn tối đa 35% HP, không bỏ QTE sau lời hứa có thể thêm +1. Phá lời có thể mất 1 điểm. Đánh lén NPC đang sửa sự cố không có lựa chọn cam kết đấu công bằng. Điểm và dữ liệu Tin tưởng của NPC cũ được giữ khi tải lại.
+
+### Triệu Hồi Sư
+
+Mỗi chủ chỉ có một thực thể. Đổi dạng giữ tỷ lệ HP và trạng thái hiện tại. **Liên Kết Linh Hồn** cho 1 Ấn Khế Ước khi chủ đánh thường gây sát thương, Hộ Vệ đỡ đòn trực tiếp hoặc Ma Kiếm kết liễu địch. Mỗi Ấn tăng 10% sát thương thực thể, tối đa 3 Ấn. Khi thực thể bị hạ, chủ mất hết Ấn và nhận 15 Nộ.
+
+| Cấp | Kỹ năng | TL | Hồi chiêu | Hiệu ứng |
+| --- | --- | ---: | ---: | --- |
+| 1 | Khế Ước Ma Kiếm | 20 | 2 lượt | 55% HP, 75% Công của chủ. Ưu tiên mục tiêu đã đánh dấu, tăng 30% sát thương nếu địch dưới 35% HP. Dùng lại để Truy Sát với 130% Công của kiếm. |
+| 3 | Khế Ước Hộ Vệ | 25 | 2 lượt | 90% HP của chủ, khiêu khích, giảm 20% sát thương và phản 25% sát thương trực tiếp. Dùng lại để bật Thiết Bích, giảm 50% sát thương cho cả hai trong 1 lượt. |
+| 5 | Hợp Thể Ma Kiếm Sĩ | 35 | 4 lượt | Tốn 2 Ấn. Trong 3 lượt, thực thể có 100% HP tối đa và 120% Công của chủ. Kiếm cho thêm 25 điểm phần trăm chí mạng. Hộ Vệ giữ khiêu khích và giảm 20% sát thương. Hết hạn trở về dạng trước. |
+| 7 | Hiệu Triệu Quân Đoàn | 45 | 5 lượt | Sân trống gọi Kiếm đầy HP và cho 2 Ấn. Kiếm đánh 5 nhát ngẫu nhiên, mỗi nhát bằng 45% Công chủ. Hộ Vệ tạo khiên 35% HP tối đa cho từng đồng minh. Kiếm Sĩ chém toàn địch với 150% Công chủ và kéo dài hợp thể thêm 1 lượt. |
+
+**Giáng Thế Hư Không** cần 100 Nộ. Khi sân trống, chọn Kiếm hoặc Giáp với 70% HP. Các giá trị dưới đây tính khi QTE đạt 100% hiệu lực.
+
+- **Hỗn Mang Kiếm** tung 7 kiếm vào một địch, tổng 300% Công chủ, xuyên 30% Thủ. Cả đợt tính giáp và QTE phòng thủ một lần. Sau đó Kiếm đánh thường 2 nhát, mỗi nhát bằng 65% Công kiếm.
+- **Giáp Hư Không** hồi 50% HP tối đa cho Hộ Vệ đang có, tạo khiên 30% HP tối đa cho từng đồng minh, bảo vệ chủ khỏi sát thương đơn mục tiêu 2 lượt và phản 40% sát thương trực tiếp. Khiên giữ giá trị cao hơn giữa khiên mới và lượng còn lại.
+- **Hỗn Mang Kiếm Sĩ** chém toàn địch với 250% Công chủ và duy trì hợp thể tới khi bị hạ. Khi đầy thanh Nộ riêng, Kiếm Sĩ dùng Hư Không Trảm với 150% Công của nó lên toàn địch.
+
+Để thử nhanh ở cấp 7, mở bằng **Hiệu Triệu Quân Đoàn → Phòng thủ → Hợp Thể**. Đánh thường để dẫn hướng Kiếm Sĩ rồi dùng Ultimate khi đủ Nộ. Nếu cần che chắn, gọi Hộ Vệ sớm để tích Ấn từ các đòn địch.
+
+### Mô phỏng cân bằng
+
+Sau khi đổi bộ khế ước, chạy `node tools/combat_balance.cjs --trials 160 --seed 918273` cho 38.400 trận. Trong đó 7.680 trận có Triệu Hồi Sư ở bên được đo. Hai bên cùng cấp, đầy HP, không trang bị, vật phẩm hay mảnh La Peace. Tỷ lệ thắng dưới đây là trung bình trước bốn Class còn lại.
+
+| Triệu Hồi Sư | Cấp 1 | Cấp 3 | Cấp 5 | Cấp 8 |
+| --- | ---: | ---: | ---: | ---: |
+| NPC | 36,1% | 63,3% | 62,5% | 68,8% |
+| AUTO chiến thuật | 33,8% | 63,1% | 74,7% | 75,6% |
+| AUTO ưu tiên kỹ năng | 33,9% | 62,5% | 72,5% | 73,1% |
+
+Ở cấp 8, AUTO chiến thuật thắng 160/160 trận trước Đấu Sĩ, 127/160 trước Sát Thủ, 156/160 trước Pháp Sư và 41/160 trước Dược Sư. Cấp 1, 3 và 5 đều thua cả 160 trận trước Dược Sư ở chế độ này. Khi chơi thử, nên so sánh thời điểm gọi Hộ Vệ và chuyển sang Ma Kiếm trước lúc Độc tích đủ tầng.
 
 [Kết quả 64.000 trận mô phỏng trước khi đổi thứ tự AUTO](docs/journey-balance.md) có so sánh các cặp AUTO cấp 1 trước và sau điều chỉnh.
 

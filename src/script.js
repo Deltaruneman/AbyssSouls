@@ -2174,7 +2174,7 @@ function npcChallenge(f){
   if(f.inParty||S.duelDone[f.id])return;
   closeModal(true);
   const win=previewBattlePoints(RPG.duelPoints(f).gain),loss=RPG.duelPoints(RPG.player()).lost;
-  const tips={fighter:'Đừng đánh thường khi đối thủ dùng Phản đòn.',mage:'Màn chắn giảm 30% sát thương trực tiếp ở lượt đầu. Để dành đòn mạnh.',healer:'Đề phòng Độc cộng dồn. Mang Thuốc giải hoặc dùng Phòng thủ nếu là Đấu Sĩ.',assassin:'Đối thủ nhanh và dồn sát thương. Canh Phòng thủ khi thấy Ultimate.',summoner:'Áp sát chủ nhân trước khi Ma Kiếm đạt đủ sức ở lượt 4.'};
+  const tips={fighter:'Đừng đánh thường khi đối thủ dùng Phản đòn.',mage:'Màn chắn giảm 30% sát thương trực tiếp ở lượt đầu. Để dành đòn mạnh.',healer:'Đề phòng Độc cộng dồn. Mang Thuốc giải hoặc dùng Phòng thủ nếu là Đấu Sĩ.',assassin:'Đối thủ nhanh và dồn sát thương. Canh Phòng thủ khi thấy Ultimate.',summoner:'Hạ thực thể để xóa Ấn Khế Ước. Dùng đòn diện rộng để vượt khiêu khích của Hộ Vệ.'};
   const advice=f.trust>=1||S.scouted[f.id]?RPG.CLASSES[f.classId].name+' · '+tips[f.classId]:'Chưa rõ Class. Hãy trò chuyện để tăng Tin tưởng hoặc dùng Máy quay soi.';
   showModal('XÁC NHẬN KHIÊU CHIẾN', '<p>'+escapeTutorialHtml(f.name)+' · Lv'+f.level+' · '+f.drl+' ĐRL</p><div class="caseRecord">Thắng +'+win+' ĐRL · Thua −'+loss+' ĐRL · '+RPG.CFG.BATTLE_MINUTES+' phút</div><p>'+advice+'</p><p>Thắng giảm 1 Tin tưởng. HP được giữ lại, tuần tra và hạn sự cố vẫn tiến lên.</p>', [
     {label:'Bắt đầu trận đấu', primary:true, onClick:()=>{
@@ -2327,8 +2327,8 @@ function startTiuBattle(){
    Hai phe đối đầu chéo; thẻ giữ chỉ số, hệ và ý định. Menu hỗ trợ chuột, phím và cảm ứng.
    Auto gửi lệnh qua cùng submit/commit, không dùng vật phẩm/hội thoại; Ultimate dùng mức bỏ QTE.
    Trận thường tốn 40 phút, mini-boss 55 phút, The TIU 60 phút; HP được giữ lại sau trận. */
-const STATUS_ICON = { burn:'🔥', poison:'☠️', freeze:'❄️', paralyze:'⚡', stun:'💫', stealth:'👁️', immune:'🛡️', reflect:'🔁' };
-const STATUS_NAME = { burn:'Thiêu đốt', poison:'Trúng độc', freeze:'Đóng băng', paralyze:'Tê liệt', stun:'Choáng', stealth:'Ẩn thân', immune:'Miễn nhiễm', reflect:'Phản đòn' };
+const STATUS_ICON = { burn:'🔥', poison:'☠️', freeze:'❄️', paralyze:'⚡', stun:'💫', stealth:'👁️', immune:'🛡️', reflect:'🔁', bastion:'◈',protected:'⛨' };
+const STATUS_NAME = { burn:'Thiêu đốt', poison:'Trúng độc', freeze:'Đóng băng', paralyze:'Tê liệt', stun:'Choáng', stealth:'Ẩn thân', immune:'Miễn nhiễm', reflect:'Phản đòn',bastion:'Thiết Bích',protected:'Giáp Hư Không' };
 const STAT_NAME = { atk:'Công', def:'Thủ', spd:'Tốc độ', hp:'HP', sp:'Thể lực', rage:'Nộ' };
 const SUMMON_GLYPH = { sword:'🗡️', guard:'🛡️', swordsman:'⚔️' };
 const TARGET_LABEL = { self:'Bản thân', single:'1 mục tiêu', aoe:'Toàn bộ địch', summon:'Triệu hồi', none:'' };
@@ -2336,7 +2336,10 @@ const TARGET_LABEL = { self:'Bản thân', single:'1 mục tiêu', aoe:'Toàn b�
 function unitLook(u){
   if(!u.isSummon && u.f && u.f.mob) return { glyph:u.f.minion?(u.f.mobIcon||'👤'):'', bg:'#241a33', meta:{ icon:u.f.minion?'':QuestAssets.image(u.f.mobKind) } };
   if(!u.isSummon && u.f && u.f.tiu) return { glyph:'', bg:'#302043', meta:{ icon:TIU_IMAGE } };
-  if(u.isSummon) return { glyph:SUMMON_GLYPH[u.kind] || '✦', bg:'#4a3a8a' };
+  if(u.isSummon){
+    const id=(u.owner?.voidActive?'void-':'')+u.kind;
+    return { glyph:SUMMON_GLYPH[u.kind] || '✦', bg:'#4a3a8a', meta:{icon:GameAssets.path('summon',id)} };
+  }
   if(u.f.isPlayer) return { glyph:'', bg:'#2a5a8a', meta:{icon:'assets/images/icons/player.png'} };
   const m = NPC_META[u.f.id];
   return { glyph: m ? m.avatarText : RPG.CLASSES[u.f.classId].icon, bg: m ? m.avatarBg : '#555', meta: m };
@@ -2536,14 +2539,35 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BATTLE&&B
 /* ---- Sân đấu: sprite + hộp thông tin HP ---- */
 function ensureUnitView(u){
   const bt = BATTLE;
-  if(bt.sprites[u.uid]) return;
+  const current=bt.sprites[u.uid];
+  const awakened=u.isSummon&&u.owner?.voidActive;
+  const form=awakened?'void':'base';
+  if(current&&(!u.isSummon||current.dataset.form===form&&current.dataset.kind===u.kind))return;
   const enemy = u.side==='E';
   const look = unitLook(u);
+  const label=(enemy?'Địch: ':u.f&&u.f.isPlayer?'Bạn: ':'Đồng đội: ')+u.name;
+  if(current){
+    // Void upgrades keep the same uid, card, HP animation and targeting handlers.
+    current.dataset.form=form;
+    current.dataset.kind=u.kind;
+    current.setAttribute('aria-label',label);
+    current.querySelector('.pkName').textContent=u.name;
+    const art=current.querySelector('.dcArt');
+    art.querySelector('.pkImg')?.remove();
+    art.insertAdjacentHTML('beforeend',iconTag(look.meta,'pkImg'));
+    current.querySelector('.pkRageRow').classList.toggle('hidden',!u.hasRage);
+    bt.disp[u.uid]=u.hp;
+    return;
+  }
   const cdef = u.isSummon ? null : RPG.CLASSES[u.f.classId];
   const card = document.createElement('div');
   card.className = 'duelCard '+(enemy?'enemy':'ally')+(u.isSummon?' summon':'')+(!u.isSummon&&u.f.isPlayer?' player':'')+(!u.isSummon&&u.f.tiu?' tiu':'')+' enter';
   card.style.setProperty('--c', look.bg);
-  card.setAttribute('aria-label',(enemy?'Địch: ':u.f&&u.f.isPlayer?'Bạn: ':'Đồng đội: ')+u.name);
+  if(u.isSummon){
+    card.dataset.form=form;card.dataset.kind=u.kind;
+    bt.disp[u.uid]=u.hp;
+  }
+  card.setAttribute('aria-label',label);
   card.innerHTML = `<div class="dcArt">
       <svg class="dcSeal" aria-hidden="true" viewBox="0 0 200 200"><use href="#pkSeal"/></svg>
       ${look.glyph?'<span class="glyph">'+look.glyph+'</span>':''}${iconTag(look.meta, 'pkImg')}
@@ -2554,7 +2578,9 @@ function ensureUnitView(u){
     <div class="dcText"><span class="dcClass">${cdef ? ((!u.f.tiu&&!u.f.escapedOne?gameIcon('class',u.f.classId,cdef.icon):'')+cdef.name) : 'Triệu hồi'}</span><span class="pkLv"></span></div>
     <div class="dcBars">
       <div class="pkHpRow"><span class="pkHpLbl">HP</span><div class="pkTrack"><div class="pkHpFill"></div></div><span class="pkNum"></span></div>
-      ${u.isSummon && !u.hasRage ? '' : '<div class="pkRageRow"><span class="pkMini">NỘ</span><div class="pkTrack thin"><div class="pkRageFill"></div></div><span class="pkPct">0%</span></div>'}
+      <div class="pkRageRow${u.isSummon&&!u.hasRage?' hidden':''}"><span class="pkMini">NỘ</span><div class="pkTrack thin"><div class="pkRageFill"></div></div><span class="pkPct">0%</span></div>
+      ${u.f?.classId==='summoner'?'<div class="pkSeals"><span>ẤN</span><i></i><i></i><i></i><b></b></div>':''}
+      ${u.pact?'<div class="pkPactInfo"></div>':''}
       ${(u.isSummon || (u.f && u.f.tiu)) ? '' : '<div class="pkRageRow"><span class="pkMini">TL</span><div class="pkTrack thin"><div class="pkSpFill"></div></div><span class="pkSpNum"></span></div>'}
     </div>
     ${enemy&&!u.isSummon?'<div class="dcAffinity"></div>':''}
@@ -2570,7 +2596,19 @@ function pkActive(uid){
 function updateUnitView(u){
   const bt = BATTLE, box = bt.boxes[u.uid], spr = bt.sprites[u.uid];
   if(!box) return;
-  const hp = Math.max(0, bt.disp[u.uid] != null ? bt.disp[u.uid] : u.hp);
+  const hp = u.isSummon&&!u.alive?0:Math.max(0, bt.disp[u.uid] != null ? bt.disp[u.uid] : u.hp);
+  const seals=box.querySelector('.pkSeals');
+  if(seals){
+    const count=u.seals||0;
+    seals.querySelectorAll('i').forEach((gem,i)=>gem.classList.toggle('lit',i<count));
+    seals.querySelector('b').textContent=count+'/3';
+    seals.title='Ấn Khế Ước · +'+count*10+'% sát thương triệu hồi';
+  }
+  if(u.pact){
+    const info=box.querySelector('.pkPactInfo');
+    info.textContent=u.fusionTurns?(u.origin==='guard'?'Thủ':'Công')+' · '+u.fusionTurns+' lượt':
+      u.hasRage?'Hợp thể vĩnh viễn':u.kind==='guard'?'Phản '+(u.owner.voidActive?40:25)+'%':u.owner.voidActive?'Song kích':'Truy sát';
+  }
   const fill = box.querySelector('.pkHpFill');
   HealthBars.update(fill, hp, u.maxHp, { label:box.querySelector('.pkNum'),
     name:'HP '+u.name, shakeTarget:box.querySelector('.pkHpRow'), shake:SETTINGS.shake });
@@ -2593,6 +2631,9 @@ function updateUnitView(u){
   if(!u.isSummon && u.f.darkDetermination) statusParts.push('Dark Determination: +25% sát thương đòn đánh, kỹ năng và triệu hồi (suốt hành trình)');
   if(u.spirit) statusParts.push('Tinh linh đang hoạt động');
   if(u.taunt) statusParts.push('Đang khiêu khích');
+  if(u.barrier)statusParts.push('Khiên còn '+u.barrier+' HP');
+  const marked=bt.B.units.some(x=>x.alive&&x.mark===u.uid);
+  if(marked)statusParts.push('Mục tiêu Khế Ước');
   (u.mods||[]).forEach(mod=>{
     const sign = mod.amount>0?'+':'';
     statusParts.push(`${STAT_NAME[mod.stat]||mod.stat||'Chỉ số'} ${sign}${mod.amount}${mod.turns!=null?`, còn ${mod.turns} lượt`:''}`);
@@ -2602,7 +2643,7 @@ function updateUnitView(u){
     return (STATUS_ICON[k]||'•')+(state&&Number.isFinite(state.turns)?state.turns:'')+(k==='poison'&&state&&state.stacks?'×'+state.stacks:'');
   }).concat(!u.isSummon && u.f.darkDetermination?['🖤']:[],u.spirit?['🌪️']:[],u.taunt?['🎯']:[],(u.mods||[]).length?['✦'+Math.max(...u.mods.map(mod=>Number(mod.turns)||0))]:[]).join(' · ');
   const statusButton=box.querySelector('.pkSt');
-  statusButton.textContent=statusText;
+  statusButton.textContent=[u.barrier?'◇ '+u.barrier:'',marked?'◎':'',statusText].filter(Boolean).join(' · ');
   statusButton.title=statusParts.length?statusParts.join(' · '):'Không có trạng thái';
   statusButton.setAttribute('aria-label',statusButton.title);
   statusButton.onclick=(e)=>{e.stopPropagation();if(BATTLE&&!BATTLE.say)$('pkText').textContent=statusButton.title;};
@@ -2614,6 +2655,7 @@ function updateUnitView(u){
   threat.title=ultReady?'Địch đã tích đủ Nộ để dùng Ultimate. Hãy cân nhắc Phòng thủ.':'';
   const gone = !u.alive;
   if(u.isSummon && gone && hp<=0){
+    if(u.pact)window.BattleFX?.pactBurst(u.uid,'break');
     spr.classList.add('faint');
     setTimeout(()=>{ spr.remove(); box.remove(); }, 500);
     delete bt.sprites[u.uid]; delete bt.boxes[u.uid];
@@ -2632,6 +2674,7 @@ function renderBattle(){
   if(!bt) return;
   bt.B.units.forEach(u=>{ if(u.alive || !u.isSummon) ensureUnitView(u); });
   bt.B.units.forEach(u=>updateUnitView(u));
+  window.BattleFX?.syncPacts(bt.B.units);
   $('pkEnemyLeft').textContent = bt.B.units.filter(u=>u.side==='E' && u.alive).length;
 }
 function snapDisp(){ BATTLE.B.units.forEach(u=>{ BATTLE.disp[u.uid] = u.hp; }); }
@@ -2714,9 +2757,19 @@ function applyEventFx(ev,done){
   if(ev.type==='attack' || ev.type==='cast'){
     const u = RPGCombat.unit(bt.B, ev.src);
     if(window.BattleFX&&u){
-      const def=ev.skill&&(RPG.getSkills(u.f).find(s=>s.id===ev.skill)||RPG.getUltimate(u.f));
+      // The TIU advances its Ultimate rotation before the cast reaches the renderer.
+      const def=ev.skill&&(ev.ultimate?Object.values(RPG.CLASSES).find(c=>c.ultimate.id===ev.skill)?.ultimate:RPG.getSkills(u.f).find(s=>s.id===ev.skill));
       const targets=ev.dst?[ev.dst]:def&&(def.target==='self'||def.target==='summon')?[u.uid]:u.action&&u.action.target?[u.action.target]:RPGCombat.legalTargets(bt.B,u,false).map(t=>t.uid);
-      window.BattleFX.cast(ev,{name:def?def.name:'',style:u.action&&u.action.style,targets});
+      window.BattleFX.cast(ev,{name:ev.skillName||def?.name||'',style:u.action&&u.action.style,targets});
+      if(!ev.failed&&u.f?.classId==='summoner'){
+        const pet=bt.B.units.find(s=>s.alive&&s.owner===u);
+        if(ev.skill==='legion')window.BattleFX.pactBurst(ev.src,'legion',pet?.kind||'sword',u.voidActive);
+        if(ev.skill==='fusion')window.BattleFX.pactBurst(pet?.uid,'fusion','swordsman',u.voidActive);
+        if(ev.skill==='voidSummon')window.BattleFX.pactBurst(ev.src,'veil',ev.form,true);
+      }
+      if(ev.skill==='voidSummon'&&!ev.failed){
+        for(const s of bt.B.units)if(s.alive&&s.isSummon&&s.owner===u)window.BattleFX.classFx(s.uid,ev.skill);
+      }
     }
     if(u&&ev.type==='attack'&&shakeFxAllowed()) sprFx(ev.src, u.side==='A' ? 'lungeA' : 'lungeE', 300);
     if(ev.type==='cast'&&!window.BattleFX){
@@ -2734,9 +2787,8 @@ function applyEventFx(ev,done){
       ({fire:'magic/fire_hit_side',ice:'magic/ice_hit_side',thunder:'magic/lightning_side',poison:'status/poison',void:'combat/explosion_side'}[ev.element]||'combat/hit_side');
     const from=ev.src&&bt.sprites[ev.src],to=bt.sprites[ev.dst];
     const flipSlash=ev.element==='slash'&&from&&to&&from.getBoundingClientRect().left>to.getBoundingClientRect().left;
-    playBattleVfx(ev.dst,impact,{scale:ev.ultimate?2:1.6,loops:ev.element==='poison'?2:1,flip:!!flipSlash});
+    if(!window.BattleFX?.impact(ev,!!flipSlash))playBattleVfx(ev.dst,impact,{scale:ev.ultimate?2:1.6,loops:ev.element==='poison'?2:1,flip:!!flipSlash});
     if(ev.critical) playBattleVfx(ev.dst,'combat/crit',{scale:1.8});
-    if(window.BattleFX)window.BattleFX.impact(ev);
     const popClass=ev.critical?'critical':ev.weak?'weak':ev.resisted?'resist':'';
     pkPop(ev.dst,Math.round(ev.amount).toLocaleString('en-US')+(ev.critical?' ✦':ev.weak?' 💥':''),popClass);
     renderBattle();if(done)done();
@@ -2747,19 +2799,24 @@ function applyEventFx(ev,done){
     const u = RPGCombat.unit(bt.B, ev.dst);
     if(u && D[ev.dst] != null) D[ev.dst] = Math.min(u.maxHp, D[ev.dst] + ev.amount);
     sprFx(ev.dst, 'healfx', 600);
-    playBattleVfx(ev.dst,'magic/heal_side',{scale:1.85});
-    if(window.BattleFX)window.BattleFX.accent(ev.dst,'heal','#91e2bf',{life:650});
+    if(!window.BattleFX?.classFx(ev.dst,ev.skill)){
+      playBattleVfx(ev.dst,'magic/heal_side',{scale:1.85});
+      if(window.BattleFX)window.BattleFX.accent(ev.dst,'heal','#91e2bf',{life:650});
+    }
     pkPop(ev.dst, '+'+ev.amount, 'heal');
   } else if(ev.type==='death'){
     D[ev.dst] = 0;
-    playBattleVfx(ev.dst,'combat/explosion_side',{scale:1.6});
+    if(!RPGCombat.unit(bt.B,ev.dst)?.pact)playBattleVfx(ev.dst,'combat/explosion_side',{scale:1.6});
+  } else if(ev.type==='barrier'){
+    const caster=RPGCombat.unit(bt.B,ev.src);
+    for(const t of bt.B.units)if(t.alive&&t.side===caster.side)playBattleVfx(t.uid,'magic/shield',{scale:1.25});
   } else if(ev.type==='revive'){
     D[ev.dst] = ev.amount;
     sprFx(ev.dst, 'healfx', 900);
     playBattleVfx(ev.dst,'magic/heal_side',{scale:2.1});
   } else if(ev.type==='status'){
     const statusFx={burn:'status/burn',poison:'status/poison',freeze:'magic/ice_hit_side',paralyze:'status/stun',stun:'status/stun',immune:'magic/shield',reflect:'magic/shield',stealth:'status/buff'}[ev.status];
-    if(statusFx) playBattleVfx(ev.dst,statusFx,{scale:1.45,loops:2});
+    if(statusFx&&!window.BattleFX?.classFx(ev.dst,ev.skill)) playBattleVfx(ev.dst,statusFx,{scale:1.45,loops:2});
   } else if(ev.type==='buff' || ev.type==='debuff'){
     playBattleVfx(ev.dst,ev.type==='buff'?'status/buff':'status/debuff',{scale:1.45,loops:2});
   } else if(ev.type==='defend' || ev.type==='parry'){
@@ -2896,7 +2953,7 @@ function showBattleMenu(uid){
   pkMenuSet('main', [
     { label:'CHIẾN ĐẤU', cls:'fgoAtk', sub:'Đòn đánh · Kỹ năng', hint:'Tấn công thường hoặc dùng kỹ năng.', onClick:()=>showFightMenu(uid) },
     { label:'TÚI ĐỒ', cls:'fgoSmall', icon:'🎒', sub:op.items.length?op.items.length+' loại':'Túi trống', hint:'Dùng vật phẩm trong túi. Auto không tự sử dụng vật phẩm.', disabled:!op.items.length, onClick:()=>showBagMenu(uid) },
-    { label:'PHÒNG THỦ', cls:'fgoSmall', action:{type:'defend'}, sub:'+'+RPG.CFG.SP_ON_DEFEND+' TL', hint:(B.distinct&&u.f.classId==='fighter'?'Gỡ 1 tầng Độc để nhận +9 Công trong 2 lượt. ':'')+'Giảm 50% sát thương, nhận 10 Nộ khi bị đánh. Đỡ Ultimate giảm 70% sát thương, nhận 25 Nộ.', onClick:()=>commit(uid,{type:'defend'}) },
+    { label:'PHÒNG THỦ', cls:'fgoSmall', action:{type:'defend'}, sub:'+'+RPG.CFG.SP_ON_DEFEND+' TL', hint:(B.distinct&&u.f.classId==='fighter'?'Gỡ 1 tầng Độc để nhận +9 Công trong 2 lượt. ':u.f.classId==='summoner'?'Thực thể nhận ít hơn 20% sát thương. ':'')+'Giảm 50% sát thương, nhận 10 Nộ khi bị đánh. Đỡ Ultimate giảm 70% sát thương, nhận 25 Nộ.', onClick:()=>commit(uid,{type:'defend'}) },
     { label:'ULTIMATE', cls:'ult fgoNP', icon:'✦', sub:!ult.unlocked?'Chưa mở khóa':ult.ready?'Sẵn sàng':ult.rage+'/'+ult.rageMax+' Nộ', hint:ult.desc+(ult.el?' (Hệ '+RPG.elementLabel(ult.el)+')':'')+(!ult.ready?' · '+(!ult.unlocked?'Chưa mở khóa.':'Cần thêm '+(ult.rageMax-ult.rage)+' Nộ.'):''), disabled:!ult.ready,
       action:{type:'ultimate'},previewName:ult.name,onClick:()=>castWithQte(uid,'ultimate',ult) },
     { label:'NÓI CHUYỆN', cls:'fgoTalk', icon:'💬', sub:scene ? 'Có hội thoại' : 'Chưa có',
@@ -2940,9 +2997,10 @@ function showFightMenu(uid){
       u.f.classId==='fighter' && u.guardReady ? ' · Đòn sau thủ +35%' : '';
     items[0].sub += state;
   }
+  if(u.f.classId==='summoner')items[0].hint+=' Đánh dấu mục tiêu và tích 1 Ấn khi trúng.';
   op.skills.forEach((s,k)=>{
     items.push({ label:s.name, cls:'fgoCmd '+(k%2 ? 'quick' : 'arts'), icon:(k%2 ? '💨' : '✨'),
-      sub: s.unlocked ? (u.cds[s.id]>0?'Hồi '+u.cds[s.id]+' lượt':s.cost>u.sp?'Thiếu '+Math.ceil(s.cost-u.sp)+' TL':(TARGET_LABEL[s.target]||'')+(s.cost?' · '+s.cost+' TL':'')) : 'Mở ở Lv'+s.lvl,
+      sub: s.unlocked ? (u.cds[s.id]>0?'Hồi '+u.cds[s.id]+' lượt':s.blocked|| (s.cost>u.sp?'Thiếu '+Math.ceil(s.cost-u.sp)+' TL':(TARGET_LABEL[s.target]||'')+(s.cost?' · '+s.cost+' TL':''))) : 'Mở ở Lv'+s.lvl,
       hint:s.desc+(s.el?' (Hệ '+RPG.elementLabel(s.el)+')':'')+(s.cost?' · Tốn '+s.cost+' Thể Lực (đang có '+Math.round(u.sp)+')':''), disabled:!s.ready,
       action:{type:'skill',id:s.id},onClick:()=>castWithQte(uid,'skill',s) });
   });
@@ -2980,6 +3038,15 @@ function pickTarget(u, kind, cb, back, el, action){
    Ultimate: vẫn chạy QTE mũi tên (quality = độ chính xác 0..1) như một màn "nhấn nhá" của chiêu cuối. */
 function castWithQte(uid, type, def){
   const u = RPGCombat.unit(BATTLE.B, uid);
+  if(def.choices){
+    pkPrompt('Chọn thực thể Hư Không · xuất hiện với 70% HP.');
+    pkMenuSet('pact',def.choices.map(choice=>({
+      label:choice.name,sub:choice.form==='sword'?'7 kiếm · Xuyên Thủ':'Khiên toàn đội',
+      hint:choice.desc,action:{type,form:choice.form},
+      onClick:()=>castWithQte(uid,type,{...choice,choices:null,el:'void'})
+    })).concat([{label:'◀ Quay lại',cls:'fgoBack',onClick:()=>showBattleMenu(uid)}]));
+    return;
+  }
   const back = ()=> (type==='ultimate' ? showBattleMenu(uid) : showFightMenu(uid));
   pickTarget(u, def.target==='single' ? 'single' : 'none', tgt=>{
     if(type !== 'ultimate'){ commit(uid, {type, id:def.id, target:tgt, quality:1}); return; }
@@ -3002,9 +3069,9 @@ function castWithQte(uid, type, def){
       count, windowMs:profile ? profile.windowMs : 1500-(count-3)*60, feintChance:0,
       parryWidth:profile ? profile.parryWidth : 0.5, sequence:profile?.sequence,
       weightedTiming:distinct, fixedZone:distinct, shake:0, drift:0, allowSkip:true,
-      onDone:(r)=>commit(uid, {type, id:def.id, target:tgt, quality:r.accuracy, skipped:!!r.skipped})
+      onDone:(r)=>commit(uid, {type, id:def.id, form:def.form, target:tgt, quality:r.accuracy, skipped:!!r.skipped})
     });
-  }, back, def.el,{type,id:def.id});
+  }, back, def.el,{type,id:def.id,form:def.form});
 }
 function commit(uid, action){
   if(!BATTLE||BATTLE.closed||BATTLE.B.over||BATTLE.pending[0]!==uid)return;

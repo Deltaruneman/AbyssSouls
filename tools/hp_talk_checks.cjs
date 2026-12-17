@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 module.exports = async function({evaluate,key,waitFor,screenshot,send,sleep,finishDialogue}) {
   const saved = await evaluate(`localStorage.getItem('uit_savegame_v2')`);
   const fixture = JSON.parse(saved);
+  const pact=process.argv.includes('--summoner-only');
   const spot = await evaluate(`(()=>{const m=TD_MAPS.A,free=[];let npc;for(let y=0;y<m.tiles.length;y++)for(let x=0;x<m.tiles[y].length;x++){if(m.tiles[y][x]===2&&!npc)npc=[x,y];if(m.tiles[y][x]===0)free.push([x,y]);}free.sort((a,b)=>Math.hypot(a[0]-m.tiles[0].length/2,a[1]-m.tiles.length/2)-Math.hypot(b[0]-m.tiles[0].length/2,b[1]-m.tiles.length/2));npc=npc||free[2];return free.find(p=>Math.hypot(p[0]-npc[0],p[1]-npc[1])<=1.4).map(v=>v+.5);})()`);
   assert(spot,'Missing NPC interaction square');
   Object.assign(fixture.state,{playerRoom:'A',tdRoom:'A',tdX:spot[0],tdY:spot[1],worldActors:{},tiuOn:false,guardians:{},activeEvents:{},scavenge:{},npcRoom:{WIBU:'A',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'}});
@@ -9,7 +10,16 @@ module.exports = async function({evaluate,key,waitFor,screenshot,send,sleep,fini
   await send('Page.reload');await waitFor(`document.readyState==='complete' && typeof TiuGame!=='undefined' && !document.querySelector('#titleScreen').classList.contains('hidden')`);
   // Capture the public engine and renderer; the game's private UI stays private.
   await evaluate(`window.testCreate=RPGCombat.create;RPGCombat.create=function(opts){
+    if(${pact}){
+      const me=opts.allies[0];me.classId='summoner';RPG.forceLevel(me,8);me.hp=me.maxHp;
+      opts.rng=()=>.99;
+    }
     window.testBattle=testCreate(opts);const foe=testBattle.units.find(u=>u.side==='E');
+    if(${pact}){
+      testBattle.playerUnit.rage=100;
+      const begin=RPGCombat.beginRound;
+      RPGCombat.beginRound=B=>{const info=begin(B);foe.action={type:'defend'};return info;};
+    }
     foe.hp=foe.maxHp=10000;foe.base.atk=1;return testBattle;};
     window.testHpUpdate=HealthBars.update;window.hpCalls=new Map();
     HealthBars.update=function(fill,hp,max,opts){hpCalls.set(fill,{hp,max,opts});testHpUpdate(fill,hp,max,opts);};
@@ -23,6 +33,7 @@ module.exports = async function({evaluate,key,waitFor,screenshot,send,sleep,fini
     await key('Enter');
   }
   await waitFor(`document.querySelector('#pkMenu').dataset.mode==='main'`);
+  if(pact)return require('./summoner_browser_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep});
   assert(await evaluate(`document.querySelector('.fgoTalk').disabled`),'Talk opened too early');
   await evaluate(`Array.from(document.querySelectorAll('#pkMenu button')).find(b=>b.textContent.includes('PHÒNG THỦ')).click()`);
   await waitFor(`testBattle.round===2 && document.querySelector('#pkMenu').dataset.mode==='main'`);

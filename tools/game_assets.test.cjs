@@ -13,6 +13,20 @@ test('all classes and consumables resolve to real native 16x16 RGBA assets',()=>
   const atlas=fs.readFileSync(path.join(__dirname,'../assets/images/pixel/atlas.png'));
   assert.equal(atlas.readUInt32BE(16),64);assert.equal(atlas.readUInt32BE(20),64);
 });
+test('each Summoner unit has a separate transparent 64px base and Void portrait',()=>{
+  const summons=require('../assets/images/pixel/summons/manifest.json');
+  assert.deepEqual(summons.sprites,Assets.ids.summon);
+  for(const kind of ['sword','guard','swordsman']){
+    const [base,upgraded]=[kind,'void-'+kind].map(id=>{
+      const file=Assets.path('summon',id);
+      const data=fs.readFileSync(path.join(__dirname,'..',file));
+      assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20),data[25]],[64,64,6],id);
+      return data;
+    });
+    assert(!base.equals(upgraded),kind);
+  }
+  assert.equal(Assets.path('summon','../missing'),null);
+});
 test('asset renderer rejects unknown paths and keeps escaped fallback and empty alt text',()=>{
   assert.equal(Assets.path('__proto__','fighter'),null);assert.equal(Assets.path('item','../missing'),null);
   assert.equal(Assets.html('item','missing','<label>'),'&lt;label&gt;');
