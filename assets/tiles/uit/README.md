@@ -1,6 +1,8 @@
 # UIT — tile và nội thất
 
-Game tải bốn atlas 4 × 4 cho 10 khu. Mỗi atlas có 16 ô, đánh số từ 0 theo từng hàng từ trái sang phải.
+Tòa A dùng `a-auditorium.png` và ghế hướng bắc trong `seating-north.png`. Tòa C dùng `c-tech-lab.png`. Hai tòa dùng chung nền `terrain.png` và ánh sáng của bản cũ.
+
+Tám khu còn lại dùng bốn atlas 4 × 4 dưới đây. Mỗi atlas có 16 ô, đánh số từ 0 theo từng hàng từ trái sang phải.
 
 | Tệp | Nội dung |
 | --- | --- |
@@ -9,7 +11,7 @@ Game tải bốn atlas 4 × 4 cho 10 khu. Mỗi atlas có 16 ô, đánh số t�
 | `night-fixtures.png` | Thang máy, vách kính, cửa, thiết bị tương tác, đèn, cửa sổ và cây |
 | `night-materials.png` | Vật liệu sàn, tường, thảm và mặt sân |
 
-ImageGen tích hợp tạo bốn atlas và ảnh cận cảnh `assets/vfx/tiu-contact.png` của The TIU. [night-prompts.json](night-prompts.json) lưu prompt, thứ tự tile và ảnh tham chiếu. Bộ 12 atlas cũ vẫn có trong manifest để tra cứu.
+ImageGen tích hợp tạo bốn atlas và ảnh cận cảnh `assets/vfx/tiu-contact.png` của The TIU. [night-prompts.json](night-prompts.json) lưu prompt, thứ tự tile và ảnh tham chiếu. Manifest cũng lưu thông tin cả 12 atlas cũ.
 
 `tools/build_tile_atlases.cjs` đọc vùng có độ đục đủ lớn trên mỗi ô RGBA. Vật liệu RGB phủ kín từng ô nên công cụ cắt lùi 4 pixel để tránh lẫn màu ở mép. Tọa độ được lưu trong `manifest.json` và `manifest.js` để dùng được cả khi mở trực tiếp bằng `file://`.
 

@@ -18,7 +18,12 @@ test('all solid furniture outside the stage and elevators has an explicit valid 
  }
 });
 test('auditorium seats use one upright model while workstations, partitions, shelves and parking rows face their aisles',()=>{
- assert.equal(tiles.decorAt(maps.A,'A',5,7).atlas,'SCHOOL');assert.equal(tiles.decorAt(maps.A,'A',5,7).sprite,0);assert.equal(tiles.decorAt(maps.A,'A',5,7).facing,'north');assert.equal(tiles.decorAt(maps.A,'A',5,7).turn,0);
+ assert.equal(tiles.decorAt(maps.A,'A',5,7).atlas,'SEATING');assert.equal(tiles.decorAt(maps.A,'A',5,7).sprite,0);assert.equal(tiles.decorAt(maps.A,'A',5,7).facing,'north');assert.equal(tiles.decorAt(maps.A,'A',5,7).turn,0);
+ for(const [x,y,sprite] of [[6,2,0],[6,3,2],[12,2,2],[12,3,0],[2,4,3],[2,7,4]]){
+  const d=tiles.decorAt(maps.C,'C',x,y);
+  assert.equal(d.atlas,'C');assert.equal(d.sprite,sprite);
+ }
+ assert.equal(tiles.decorAt(maps.C,'C',2,7).turn,Math.PI);
  assert.equal(tiles.decorAt(maps.C,'C',6,3).facing,'west');
  assert.equal(tiles.decorAt(maps.C,'C',7,3).facing,'east');
  assert.equal(tiles.decorAt(maps.E,'E',12,8).facing,'east');

@@ -35,7 +35,7 @@ test('study desks and chairs form matching upright pairs and auditorium seats us
    if(row!==y){assert.equal(z.atlas,'SCHOOL');assert.equal(z.sourceFacing,'north');}
   }
  }
- assert.equal(maps.A.decor.length,1);assert.deepEqual(Array.from(maps.A.decor[0].sprites),[0]);assert.equal(maps.A.decor[0].atlas,'SCHOOL');assert.equal(maps.A.decor[0].facing,'north');assert.equal(maps.A.decor[0].sourceFacing,'north');
+ assert.equal(maps.A.decor.length,1);assert.deepEqual(Array.from(maps.A.decor[0].sprites),[0]);assert.equal(maps.A.decor[0].atlas,'SEATING');assert.equal(maps.A.decor[0].facing,'north');assert.equal(maps.A.decor[0].sourceFacing,'north');
 });
 test('both elevators occupy solid footprints at the lower center with an open front aisle',()=>{
  const m=maps.E,f=m.fixtures;assert.equal(f.length,2);
@@ -72,8 +72,9 @@ test('all four night sheets use the expected format and furniture references val
    assert(r.y>=Math.round(row*a.height/4)&&r.y+r.h<=Math.round((row+1)*a.height/4));
   }
  }
- for(const m of Object.values(maps))for(const z of m.decor){
-  assert(['SCHOOL','CAMPUS','FITTINGS'].includes(z.atlas));
+ for(const [id,m] of Object.entries(maps))for(const z of m.decor){
+  const expected=id==='A'?['SEATING']:id==='C'?['C']:['SCHOOL','CAMPUS','FITTINGS'];
+  assert(expected.includes(z.atlas));
   assert(z.sprites.length&&z.sprites.every(i=>areas[z.atlas].sprites[i]));
  }
 });

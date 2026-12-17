@@ -229,18 +229,18 @@ function furniture(x,y,w,h,atlas,sprites,facing='south',sourceFacing=facing){
   return {x,y,w,h,atlas,sprites,facing,sourceFacing};
 }
 const TD_DECOR_LAYOUTS = {
-  A:[furniture(3,5,14,5,'SCHOOL',[0],'north')],
+  A:[furniture(3,5,14,5,'SEATING',[0],'north')],
   B:[
     furniture(1,1,18,3,'SCHOOL',[4,5,4,6,5]),
     furniture(1,9,18,2,'SCHOOL',[5,4,6,4],'north'),
   ],
   C:[
     ...[6,12].flatMap(x=>[
-      furniture(x,2,1,8,'SCHOOL',[8,8,9],'west','south'),
-      furniture(x+1,2,1,8,'SCHOOL',[8,8,8],'east','south')
+      furniture(x,2,1,8,'C',x===6?[0,2]:[2,0],'west','south'),
+      furniture(x+1,2,1,8,'C',x===6?[0,2]:[2,0],'east','south')
     ]),
-    furniture(2,4,16,1,'SCHOOL',[10,11,10]),
-    furniture(2,7,16,1,'SCHOOL',[11,10,10],'north')
+    furniture(2,4,16,1,'C',[3]),
+    furniture(2,7,16,1,'C',[4],'north','south')
   ],
   D:[4,7].flatMap(y=>[
     furniture(3,y,13,1,'SCHOOL',[13,12,13,13,12]),
