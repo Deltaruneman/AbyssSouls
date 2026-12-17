@@ -12,6 +12,19 @@ function fixture(){
   const world=NPC.create({RPG,Combat,maps,rooms,rng:()=>.7});world.ensure(s);return {s,world};
 }
 function step(f,minutes=4){f.s.gameMinutes+=minutes;f.world.advance(f.s,minutes);}
+test('betrayal halves the former ally’s current HP once without the incident debuff',()=>{
+  fixture();
+  const me=RPG.player(),foe=RPG.get('WIBU'),ally=RPG.get('LINH');
+  for(const hp of [52,53,2,1]){
+    foe.hp=hp;
+    const battle=Combat.create({allies:[me,ally],enemies:[foe],betrayAlly:true});
+    const unit=battle.units.find(u=>u.f===foe);
+    assert.equal(unit.hp,Math.max(1,Math.floor(hp/2)));
+    assert.equal(foe.hp,hp);
+    assert(!unit.mods.some(m=>['atk','def'].includes(m.stat)&&m.amount<0));
+    for(const u of battle.units.filter(u=>u.side==='A'&&!u.isSummon))assert.equal(u.hp,u.f.hp);
+  }
+});
 test('all fresh fighters start Lv1 and EXP depends on actual opponent level without encounter scaling',()=>{
   fixture();for(const f of Object.values(RPG.getState().fighters)){assert.equal(f.level,1);assert.equal(f.exp,0);}
   const p=RPG.player(),e=RPG.get('WIBU');assert.equal(RPG.expForWin(p,e),30);

@@ -5,25 +5,14 @@ function target(goal,list){
   if(!goal)return null;
   const next=goal.route?.[1];
   if(next)return list.find(it=>it.kind==='exit'&&it.to===next);
-  return list.find(it=>it.kind===goal.kind&&(goal.kind!=='npc'||it.meta?.id===goal.npc));
+  return list.find(it=>it.kind===goal.kind&&(goal.kind!=='npc'||it.meta?.id===goal.questId));
 }
-function escapeDoor(s,m,player,path,safe){
-  const hunter=s.worldActors?.TIU;
-  let best=null,bestScore=Infinity;
-  for(const e of m.exits){
-    const steps=path(s.playerRoom,player,{x:e.x+.5,y:e.y+.5});
-    if(!steps)continue;
-    let score=steps.length;
-    if(s.tiuChase.rooms&&s.prevRoom===e.to)score+=100;
-    if(safe(e.to))score-=3;
-    if(hunter?.room===s.playerRoom){
-      // Prefer a longer aisle over one that takes the player through the hunter.
-      const clearance=p=>Math.hypot(p.x-hunter.x,p.y-hunter.y);
-      if(steps.some(p=>clearance(p)<Math.min(1.65,clearance(player))))score+=30;
-    }else if(hunter?.room===e.to)score+=30;
-    if(score<bestScore){best=e.to;bestScore=score;}
-  }
-  return best;
+function questRoute(s,me,goal,path){
+  if(!goal.questId||!goal.kind||!goal.room||s.tiuChase?.active||s.escapedRooftop)return [];
+  const quest=me.quests?.[goal.questId];
+  // Older saves only record the step. A reported step implies the quest was started.
+  if(!(quest?.accepted||quest?.step>0)||me.bonds?.[goal.questId])return [];
+  return path(s.playerRoom,goal.room,false)||[];
 }
 function onRoute(route,a,b){
   const i=route.indexOf(a);
@@ -82,7 +71,28 @@ function draw(ctx,it,view,path){
   }
   ctx.restore();
 }
-const api={target,escapeDoor,onRoute,draw};
+// A single pointer near the player. It never changes the personal quest trail.
+function drawIncident(ctx,it,{x,y,tp,ox,oy,W,H,t}){
+  const dx=it.pos[0]+.5-x,dy=it.pos[1]+.5-y;
+  const distance=Math.hypot(dx,dy);
+  const size=Math.max(9,Math.min(16,tp*.29));
+  const angle=distance<.6?Math.PI/2:Math.atan2(dy,dx);
+  const radius=distance<.6?-Math.max(22,tp*.9):Math.max(size*2.2,tp*.95)+Math.sin(t*4)*2;
+  const pos=(center,dir,limit)=>Math.max(size+3,Math.min(limit-size-3,Math.round(center+dir*radius)));
+  ctx.save();
+  ctx.translate(pos(ox+x*tp,Math.cos(angle),W),pos(oy+y*tp,Math.sin(angle),H));
+  ctx.rotate(angle);
+  ctx.lineJoin='round';
+  ctx.beginPath();
+  ctx.moveTo(size,0);ctx.lineTo(-size*.2,-size*.82);ctx.lineTo(-size*.2,-size*.34);
+  ctx.lineTo(-size,-size*.34);ctx.lineTo(-size,size*.34);ctx.lineTo(-size*.2,size*.34);
+  ctx.lineTo(-size*.2,size*.82);ctx.closePath();
+  ctx.lineWidth=5;ctx.strokeStyle='#2b0710';ctx.stroke();
+  ctx.fillStyle='#ff3045';ctx.fill();
+  ctx.lineWidth=1.3;ctx.strokeStyle='#ffb2ab';ctx.stroke();
+  ctx.restore();
+}
+const api={target,questRoute,onRoute,draw,drawIncident};
 root.FieldGuide=api;
 if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

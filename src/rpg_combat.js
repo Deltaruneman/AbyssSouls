@@ -86,9 +86,13 @@
     B.distinct = opts.distinctCombat !== false && !opts.final && !opts.escapedOne &&
       !(opts.chapter === 2 && opts.night === 2) && !opts.enemies.some(f => f.escapedOne);
     B.dialogues = {}; B.promises = [];
-    if(opts.playerSneak)applyPlayerSneak(B);
+    if(opts.betrayAlly){
+      const target=B.units.find(u=>u.side==='E'&&!u.isSummon);
+      if(target)target.hp=betrayalHP(target.hp);
+    }else if(opts.playerSneak)applyPlayerSneak(B);
     return B;
   }
+  function betrayalHP(hp){return Math.max(1,Math.floor(hp/2));}
   function applyPlayerSneak(B){
     for(const u of B.units.filter(u=>u.side==='E'&&!u.isSummon)){
       u.hp=Math.max(1,u.hp-Math.ceil(u.hp*.25));
@@ -619,7 +623,7 @@
       {id:'provoke', label:'Khiêu khích', desc:'Địch +20% Công, −15% Thủ trong 2 lượt hành động.'},
       {id:'read', label:'Chỉ ra sơ hở', desc:B.known[foe.id] ? 'Đã hiểu hệ đối thủ: giảm 15% Công trong 2 lượt.' : 'Chưa hiểu hệ đối thủ: đối thủ cảnh giác, +15% Công trong 2 lượt.'}
     ];
-    if (social&&!B.opts.playerSneak) choices.push({id:'promise', label:'Cam kết đấu công bằng', desc:vows[foe.id] +
+    if (social&&!B.opts.playerSneak&&!B.opts.betrayAlly) choices.push({id:'promise', label:'Cam kết đấu công bằng', desc:vows[foe.id] +
       (B.opts.challenge?' Địch +10% Công trong 3 lượt. Khiêu chiến không thưởng Tin tưởng; thắng trận: −1 Tin tưởng.':
       ' Địch +10% Công trong 3 lượt. Giữ lời: +1 Tin tưởng một lần; phá lời: −1. Thắng còn ≤35% HP, không bỏ QTE: thêm +1 một lần.')});
     choices.push({id:'silent', label:'Giữ im lặng', desc:'Giữ nguyên trạng thái, không đổi Tin tưởng.'});
@@ -1644,7 +1648,7 @@
 
   const api = {
     attackChoices: attackChoices, previewAction, pactChoice, dialogue: dialogue, chooseDialogue: chooseDialogue,
-    CC: CC, create: create, unit: unit, options: options, beginRound: beginRound, submit: submit,
+    CC: CC, create: create, betrayalHP: betrayalHP, unit: unit, options: options, beginRound: beginRound, submit: submit,
     roundGen: roundGen, runRound: runRound, autoBattle: autoBattle, settle: settle, surrender, surrenderLoss, rescueFriend,
     aiChoose: aiChoose, legalTargets: legalTargets, calcDamage: calcDamage, eff: eff, snapshot, restore, carryEnemies,
     setRng: function (fn) { rng = fn || Math.random; }

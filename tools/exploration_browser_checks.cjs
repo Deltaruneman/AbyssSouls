@@ -45,7 +45,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,key}){
   await screenshot('exploration-compact');
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await sleep(100);
   await evaluate(`RPG.player().hp=8;S.tiuOn=true;S.invulnUntil=99999;S.lastSeenRoom='C';S.lastSeenAt=S.gameMinutes-12;S.mod=null;S.activeEvents={[S.playerRoom]:{deadline:S.gameMinutes+7}};`);
-  await waitFor(`document.querySelector('#staminaOuter').classList.contains('hp-critical')&&document.querySelector('#tiuLastSeen').textContent.includes('12 phút trước')&&document.querySelector('#nightBrief').classList.contains('urgent')`);
+  await waitFor(`document.querySelector('#staminaOuter').classList.contains('hp-critical')&&document.querySelector('#tiuLastSeen').textContent.includes('12 phút trước')&&document.querySelector('#incidentStatus').classList.contains('urgent')`);
   await screenshot('exploration-critical');
   await tap('#nightBrief button');
   assert(await evaluate(`document.querySelector('.journalNight').textContent.includes('Sự cố gần nhất')&&!document.querySelector('.journalNight .darkDetermination')`),'First-night journal must keep objectives without revealing the secret quest');

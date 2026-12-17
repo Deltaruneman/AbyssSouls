@@ -54,6 +54,20 @@ test('exhaustion warnings use arrival time at both canteen windows and exact clo
   }
   const ctx=travelFixture(115);ctx.movePlayer('CANTEEN',true);assert(ctx.traveled);
 });
+test('normal nights take 7m30 or 5m, preserving curfew and fixed game-time costs',()=>{
+  const ctx={SETTINGS:{storyPace:true}};
+  vm.createContext(ctx);
+  vm.runInContext(source.match(/const GAME_MINUTES_TOTAL = [^;]+;/)[0]+
+    source.slice(source.indexOf('function realMsPerGameMin()'),source.indexOf('/* ---- Căn tin:'))+
+    'globalThis.normal=GAME_MINUTES_TOTAL; globalThis.travel=BASE_MOVE_COST_MIN;',ctx);
+  assert.equal(ctx.normal,450);
+  assert.equal(ctx.travel,10);
+  for(const [slow,normal,curfew] of [[true,450000,360000],[false,300000,240000]]){
+    ctx.SETTINGS.storyPace=slow;
+    assert.equal(Math.round(ctx.normal*ctx.realMsPerGameMin()),normal);
+    assert.equal(Math.round(360*ctx.realMsPerGameMin()),curfew);
+  }
+});
 test('transition frames do not advance the clock beyond the fixed travel cost',()=>{
   const ctx={S:{running:true,paused:false,lastTick:0,gameMinutes:55},TRAVEL:{busy:true},
     document:{hidden:false},tdLoop(){},requestAnimationFrame:()=>1};

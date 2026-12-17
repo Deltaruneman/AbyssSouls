@@ -789,6 +789,24 @@ window.DLG = {
     ]
   },
 
+  BETRAY_ALLY: {
+    WIBU: [
+      say(W,"Tôi cứ tưởng được vào đội cậu là lần đầu mình có bạn."),
+      say(W,"Hóa ra cậu chỉ cần tôi quay lưng lại.")
+    ],
+    LINH: [
+      say(L,"Ta canh phía trước, giao phía sau cho ngươi…"),
+      say(L,"Được. Giờ thì nhìn thẳng vào mắt Quỷ Vương mà đánh!")
+    ],
+    TRONG: [
+      say(T,"Cậu vừa bảo tôi chỉnh lại cổ áo mà."),
+      say(T,"Hay thật. Chỉ để tôi cúi đầu xuống đúng một giây.")
+    ],
+    TOBY: [
+      say(B,"Khoan… cậu đánh mình thật à?"),
+      say(B,"Mình cứ nghĩ hai đứa sẽ cùng ra khỏi đây chứ.")
+    ]
+  },
   CHALLENGE: {
     WIBU:  [
       say(W,"Cậu hứa là sẽ không bỏ tôi mà...",{when:'promised_WIBU'}),

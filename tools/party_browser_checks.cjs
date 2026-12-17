@@ -57,6 +57,31 @@ module.exports=async function({evaluate,key,click,waitFor,screenshot,send,finish
   const summary=await evaluate("document.querySelector('#mgBody').textContent");
   assert.match(summary,/\+4 ĐRL.*\+15 EXP.*Phần của .*\+3 ĐRL · \+15 EXP/);
   await screenshot('party-rewards');
+  fixture.rpg.fighters.WIBU.inParty=true;
+  fixture.rpg.fighters.WIBU.hp=53;
+  await load(JSON.stringify(fixture));
+  await waitFor("TiuGame.touchState().interaction.includes('Đồng đội')");
+  await key('e','KeyE');await screenshot('betray-menu');
+  await click('[data-npc-action="betray"]');await screenshot('betray-confirm');
+  await key('Escape');
+  assert(await evaluate("RPG.get('WIBU').inParty&&document.querySelector('[data-npc-action=betray]')!==null"));
+  await click('[data-npc-action="betray"]');
+  const hp=await evaluate("RPG.get('WIBU').hp");
+  await evaluate("window.origCombat=RPGCombat.create;RPGCombat.create=o=>window.betrayFight=origCombat(o)");
+  await click('#mgFooter .danger');
+  await waitFor("document.querySelector('#vnText').innerText.includes('có bạn')&&!document.querySelector('#vnText .vnGhost')");
+  await screenshot('betray-dialogue');await finishDialogue();
+  await waitFor('window.betrayFight&&isBattleActive()');
+  assert(await evaluate(`!RPG.get('WIBU').inParty&&betrayFight.opts.betrayAlly&&betrayFight.units.filter(u=>u.f.id==='WIBU').length===1
+    &&betrayFight.units.some(u=>u.side==='E'&&u.f.id==='WIBU'&&u.hp===${Math.max(1,Math.floor(hp/2))})
+    &&RPG.get('WIBU').npcMemory.attacked===1&&JSON.parse(localStorage.getItem('uit_savegame_v2')).rpg.fighters.WIBU.inParty`));
+  await screenshot('betray-battle');
+  await evaluate("betrayFight.over=true;betrayFight.winner='A';betrayFight.units.find(u=>u.side==='E').hp=0");
+  for(let i=0;i<12&&await evaluate('isBattleActive()');i++)await key('Enter');
+  await waitFor("!isBattleActive()&&!document.querySelector('#mgModal').classList.contains('hidden')");
+  await click('#mgFooter button');await finishDialogue();
+  await waitFor("TiuGame.canExplore()&&!JSON.parse(localStorage.getItem('uit_savegame_v2')).rpg.fighters.WIBU.inParty");
+  console.log('PASS: cancelled and confirmed betrayal, NPC dialogue, half current HP, pre-battle checkpoint and party removal.');
   await load(saved);
   console.log('PASS: recruit, repeat dialogue, movement, purple vision, door priority, save, restore and shared victory.');
 };

@@ -35,13 +35,10 @@
 }
 .firstSight p{margin:12px 0 6px}
 .firstSight strong{color:#ffbbb2}
-.firstSight .sightRoute{margin-top:16px;padding:8px 12px;color:#88ffd4;background:#112a2a;border-left:3px solid #77edbf;font:700 14px var(--font-mono)}
 .firstSight small{color:#c4b9c7}
-.firstSight .sightTouch,.touch-ui .firstSight .sightKeys{display:none}
-.touch-ui .firstSight .sightTouch{display:inline}
 @media(max-height:490px){
  .firstSight .sightArt{display:none}
- .firstSight{font-size:13px}.firstSight .sightRoute,.firstSight p{margin-top:5px}
+ .firstSight{font-size:13px}.firstSight p{margin-top:5px}
 }
 :root{--explore-hud-height:64px;--explore-rail:0px;}
 .mobileActionRow{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:6px;}
@@ -154,6 +151,19 @@ body.tiu-chase-shake #tdCanvas{animation:tiuChaseShake .28s linear infinite;}
 #nightBrief button{flex-shrink:0;min-width:27px;min-height:27px;border:1px solid #4d5663;background:none;border-radius:4px;color:#b6c0ce;font-size:11px;cursor:pointer;}
 #nightBrief.urgent{border-color:#d07674;}#nightBrief.urgent strong{color:#ffc0b6;}
 #explorePanelButtons{display:flex;gap:6px;}
+#incidentStatus{display:flex;align-items:center;align-self:center;gap:7px;min-height:32px;padding:4px 10px;background:#311b24;border:1px solid #8d3e49;border-radius:4px;color:#ffb8ba;font:600 12px/1.15 Roboto,sans-serif;white-space:nowrap}
+#incidentStatus>span{display:flex;align-items:center;gap:6px}
+#incidentStatus>span::before{content:'';width:7px;height:7px;background:#ff4858;transform:rotate(45deg);box-shadow:0 0 6px #ff485866}
+#incidentStatus strong{color:#fff0ec;font-size:13px}
+#incidentStatus small{color:#ffbec2;font:600 11px var(--font-mono)}
+#incidentStatus.urgent{border-color:#ff6470;background:#511923}
+.touch-ui #incidentStatus{flex-direction:column;justify-content:center;gap:2px;min-height:34px;padding:3px 5px;font-size:10px}
+.touch-ui #incidentStatus strong{font-size:10px}
+.touch-ui #incidentStatus small{display:none}
+@media(max-width:440px){
+ .touch-ui #incidentStatus{padding-inline:3px;max-width:60px;text-align:center;white-space:normal}
+ .touch-ui #incidentStatus strong{font-size:9px}
+}
 #explorePanelButtons .panelToggleBtn{position:static;display:flex;align-items:center;justify-content:center;width:auto;min-width:72px;min-height:32px;margin:0;padding:5px 10px;gap:5px;font-size:11px;line-height:1.2;border:1px solid #3b4553;border-radius:4px;background:#151d27;color:#aeb9c9;}
 #explorePanelButtons .panelToggleBtn.active{color:#e5cc95;border-color:#9c8251;background:#282619;}
 .td-mode:has(#miniMapWrap.panel-open){--explore-rail:224px;}
