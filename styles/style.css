@@ -333,8 +333,10 @@ html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-famil
 #titleCarousel{position:relative;flex:1 1 52%;min-width:260px;overflow:hidden;background:#050403;}
 #carouselTrack{position:absolute;inset:0;}
 .carouselSlide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;
-  filter:grayscale(0.35) contrast(1.2) brightness(0.5);transition:opacity 1.6s ease-in-out;}
-.carouselSlide.active{opacity:1;}
+  filter:brightness(1.14) saturate(.92);transition:opacity 0s 1.2s;}
+/* Keep the outgoing photo visible under the new slide throughout the fade. */
+.carouselSlide.active{opacity:1;z-index:1;transition:opacity 1.2s ease-in-out;}
+#carouselTrack{isolation:isolate;}
 #carouselVhsBand{position:absolute;left:0;right:0;top:38%;height:14px;background:rgba(217,210,196,0.14);
   mix-blend-mode:overlay;pointer-events:none;animation:vhsDrift 9s ease-in-out infinite;}
 #carouselLabel{position:absolute;left:22px;bottom:22px;z-index:2;font-family:var(--font-disp);font-weight:900;
@@ -1010,8 +1012,6 @@ body.mod-midterm #nightBadge{color:var(--amber);}
   #pkMenu .pkBtn{gap:7px;padding:6px 9px;min-height:40px;font-size:15px;}
   #pkMenu .pkBtnSub{font-size:11px;}
   #pkMenu:not(:empty)::after{padding:4px 9px;font-size:10px;}
-  #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox{left:8px;right:8px;top:52%;bottom:auto;transform:none;width:auto;max-height:8vh;min-height:0;padding:4px 24px 4px 8px;font-size:14px;background:rgba(10,12,18,.84);}
-  #battleOverlay:not(:has(#pkMenu:not(:empty))) #pkTextBox{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;transform:none;max-height:16vh;padding:8px 30px 8px 10px;font-size:15px;background:rgba(10,12,18,.86);}
   #dodgeOverlay{gap:5px;padding:8px 0;}
   #dodgeHint{padding:0 10px;text-align:center;font-size:11px;}
   #dodgeBox{width:96vw;height:min(420px,58vh);}
@@ -1025,7 +1025,6 @@ body.mod-midterm #nightBadge{color:var(--amber);}
   #pkAllyZone{top:43%;}
   .duelCard{--w:clamp(58px,12vw,84px);}
   .duelCard.summon{--w:clamp(42px,9vw,62px);}
-  #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox{display:block;top:50%;max-height:7vh;min-height:0;padding:3px 22px 3px 8px;font-size:11px;line-height:1.25;background:rgba(10,12,18,.9);}
   #pkMenu{max-height:42vh;}
   #dodgeBox{height:72vh;}
   #qteHost #qteArrow{font-size:48px!important;min-height:50px!important;}
@@ -1055,8 +1054,8 @@ kbd{display:inline-block;padding:2px 5px;border:1px solid #686050;border-bottom-
 .saveSummary{font-size:12px;color:#c1b299;line-height:1.7;margin-top:18px;max-width:380px;}
 .titleNote{margin-top:24px;color:#d1aa66;letter-spacing:2px;font-size:10px;line-height:2;}
 .titleNote span{color:var(--text-dim);letter-spacing:.5px;}
-#titleCarousel:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#100f0f,transparent 35%),linear-gradient(0deg,rgba(0,0,0,.7),transparent 45%);pointer-events:none;}
-#carouselLabel{z-index:2;}
+#titleCarousel:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#100f0f,transparent 19%),linear-gradient(0deg,#05060bd9,transparent 19%);pointer-events:none;}
+#carouselLabel{color:#ffcf7e;text-shadow:0 2px 5px #000;}
 #settingsScreen{overflow-y:auto;justify-content:flex-start;padding:32px 20px;}
 #settingsWrap{width:min(720px,100%);}
 .settingRow{gap:20px;padding:16px 4px;}

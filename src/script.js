@@ -2544,16 +2544,21 @@ function ensureUnitView(u){
   card.className = 'duelCard '+(enemy?'enemy':'ally')+(u.isSummon?' summon':'')+(!u.isSummon&&u.f.isPlayer?' player':'')+(!u.isSummon&&u.f.tiu?' tiu':'')+' enter';
   card.style.setProperty('--c', look.bg);
   card.setAttribute('aria-label',(enemy?'Địch: ':u.f&&u.f.isPlayer?'Bạn: ':'Đồng đội: ')+u.name);
-  card.innerHTML = `<div class="dcName"><span class="pkName">${escapeTutorialHtml(u.name)}</span><span class="dcSide">${enemy?'ĐỊCH':u.isSummon?'TRIỆU HỒI':u.f.isPlayer?'BẠN':'ĐỒNG ĐỘI'}</span></div>
-    <div class="dcArt">${look.glyph?'<span class="glyph">'+look.glyph+'</span>':''}${iconTag(look.meta, 'pkImg')}</div>
+  card.innerHTML = `<div class="dcArt">
+      <svg class="dcSeal" aria-hidden="true" viewBox="0 0 200 200"><use href="#pkSeal"/></svg>
+      ${look.glyph?'<span class="glyph">'+look.glyph+'</span>':''}${iconTag(look.meta, 'pkImg')}
+    </div>
     <button type="button" class="pkSt" aria-label="Xem trạng thái"></button><span class="pkThreat"></span>
+    <div class="dcInfo">
+    <div class="dcName"><span class="pkName">${escapeTutorialHtml(u.name)}</span><span class="dcSide">${enemy?'ĐỊCH':u.isSummon?'TRIỆU HỒI':u.f.isPlayer?'BẠN':'ĐỒNG ĐỘI'}</span></div>
     <div class="dcText"><span class="dcClass">${cdef ? ((!u.f.tiu&&!u.f.escapedOne?gameIcon('class',u.f.classId,cdef.icon):'')+cdef.name) : 'Triệu hồi'}</span><span class="pkLv"></span></div>
     <div class="dcBars">
       <div class="pkHpRow"><span class="pkHpLbl">HP</span><div class="pkTrack"><div class="pkHpFill"></div></div><span class="pkNum"></span></div>
       ${u.isSummon && !u.hasRage ? '' : '<div class="pkRageRow"><span class="pkMini">NỘ</span><div class="pkTrack thin"><div class="pkRageFill"></div></div><span class="pkPct">0%</span></div>'}
-      ${(u.isSummon || (u.f && u.f.tiu)) ? '' : '<div class="pkRageRow"><span class="pkMini">TL</span><div class="pkTrack thin"><div class="pkTrack" style="background:transparent"><div class="pkSpFill"></div></div></div><span class="pkSpNum"></span></div>'}
+      ${(u.isSummon || (u.f && u.f.tiu)) ? '' : '<div class="pkRageRow"><span class="pkMini">TL</span><div class="pkTrack thin"><div class="pkSpFill"></div></div><span class="pkSpNum"></span></div>'}
     </div>
-    ${enemy&&!u.isSummon?'<div class="dcAffinity"></div>':''}`;
+    ${enemy&&!u.isSummon?'<div class="dcAffinity"></div>':''}
+    </div>`;
   (enemy ? $('pkEnemySprites') : $('pkAllySprites')).appendChild(card);
   bt.sprites[u.uid] = card; bt.boxes[u.uid] = card;
   setTimeout(()=>card.classList.remove('enter'), 450);
@@ -2789,6 +2794,16 @@ function pkMenuSet(mode, items){
   $('pkAuto').disabled=mode==='surrender';
   m.innerHTML = '';
   m.dataset.mode = mode;
+  const titles={main:'Lệnh chiến đấu',fight:'Đòn đánh & kỹ năng',bag:'Túi đồ',target:'Mục tiêu',dialogue:'Hội thoại'};
+  if(titles[mode]){
+    const heading=document.createElement('div');
+    heading.className='pkMenuHeading';
+    heading.textContent=titles[mode];
+    const location=document.createElement('span');
+    location.textContent=BATTLE.opts.escapedOne?'Sân thượng':ROOM_DEF[S.playerRoom]?.name||'';
+    heading.appendChild(location);
+    m.appendChild(heading);
+  }
   const nCmd = items.filter(x=>/fgoCmd/.test(x.cls||'')).length;
   items.forEach((it,i)=>{
     const b = document.createElement('button');
@@ -5410,17 +5425,17 @@ function ensureTravelDom(){
   st.textContent = `
   #travelLoading{position:fixed;inset:0;z-index:70;background:#030304;opacity:0;pointer-events:none;transition:opacity .28s ease;display:flex;align-items:center;justify-content:center;overflow:hidden}
   #travelLoading.on{opacity:1;pointer-events:auto}
-  #travelLoading .tlBg{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:brightness(.5) saturate(.8) blur(1.5px);transform:scale(1.04)}
+  #travelLoading .tlBg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(1.14) saturate(.92)}
   #travelLoading.on .tlBg{animation:tlDrift ${TD_TRAVEL_TOTAL_MS}ms linear forwards}
-  #travelLoading::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 30%,rgba(0,0,0,.88) 100%)}
-  #travelLoading .tlBox{position:relative;z-index:1;text-align:center;font-family:var(--font-disp,'Roboto Condensed',sans-serif)}
-  #travelLoading .tlSmall{font-size:12px;letter-spacing:6px;color:var(--text-dim,#a89f8c);margin-bottom:6px}
-  #travelLoading .tlName{font-size:40px;letter-spacing:5px;color:var(--amber,#e0a63a);text-shadow:0 2px 14px #000}
-  #travelLoading .tlBar{width:220px;height:2px;margin:16px auto 0;background:rgba(255,255,255,.12);overflow:hidden}
-  #travelLoading .tlBar i{display:block;height:100%;width:0;background:var(--amber,#e0a63a)}
+  #travelLoading::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,transparent 52%,#04061259)}
+  #travelLoading .tlBox{position:relative;z-index:1;text-align:center;font-family:var(--font-disp,'Roboto Condensed',sans-serif);width:100%;padding:56px 12px;background:radial-gradient(ellipse closest-side,#05070bed,transparent);text-shadow:0 2px 6px #000}
+  #travelLoading .tlSmall{font-size:12px;font-weight:700;letter-spacing:5px;color:#f3eee5;margin-bottom:6px}
+  #travelLoading .tlName{font-size:clamp(24px,7vw,42px);font-weight:700;letter-spacing:4px;color:#ffcf7e}
+  #travelLoading .tlBar{width:220px;height:3px;margin:16px auto 0;background:#ffffff47;overflow:hidden}
+  #travelLoading .tlBar i{display:block;height:100%;width:0;background:#ffcf7e}
   #travelLoading.on .tlBar i{animation:tlFill ${TD_TRAVEL_TOTAL_MS}ms linear forwards}
   @keyframes tlFill{to{width:100%}}
-  @keyframes tlDrift{from{transform:scale(1.04) translateX(0)}to{transform:scale(1.1) translateX(-1.5%)}}`;
+  @keyframes tlDrift{from{transform:scale(1)}to{transform:scale(1.045) translateX(-1%)}}`;
   document.head.appendChild(st);
   const el = document.createElement('div');
   el.id = 'travelLoading';
@@ -5462,9 +5477,7 @@ function startTravel(dest){
   if(TD && TD.keys) TD.keys = {};
   const img = travelImageFor(dest);
   const bg = el.querySelector('.tlBg');
-  bg.style.backgroundImage = img ? `url('${img}')` : '';
-  bg.style.background = img ? '' : (ROOM_FALLBACK_GRADIENT[dest] || '#111');
-  if(img) bg.style.backgroundImage = `url('${img}')`;
+  bg.style.backgroundImage = img ? `url('${img}')` : (ROOM_FALLBACK_GRADIENT[dest] || 'none');
   el.querySelector('.tlName').textContent = ROOM_DEF[dest].name;
   // khởi động lại animation thanh tiến trình mỗi lần
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');

@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Condensed:wght@400;700;900&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles/style.css">
+<link rel="stylesheet" href="styles/style.css?v=2">
 <link rel="stylesheet" href="styles/exploration.css?v=3">
-<link rel="stylesheet" href="styles/battle.css?v=5">
+<link rel="stylesheet" href="styles/battle.css?v=6">
 <link rel="stylesheet" href="styles/menus.css">
 <link rel="stylesheet" href="styles/game_assets.css">
 <link rel="stylesheet" href="styles/class_picker.css">
@@ -230,6 +230,26 @@
 </div>
 
 <div id="battleOverlay" class="hidden">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <path id="pkDiamond" d="M100 0l6 10-6 10-6-10Z"/>
+      <symbol id="pkSeal" viewBox="0 0 200 200">
+        <g fill="none" stroke="currentColor">
+          <circle cx="100" cy="100" r="91" opacity=".45"/>
+          <circle cx="100" cy="100" r="87" stroke-width="3" stroke-dasharray="1 4" opacity=".65"/>
+          <circle cx="100" cy="100" r="82" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="95" pathLength="360" stroke-dasharray="36 54" stroke-dashoffset="-27" stroke-width="2"/>
+          <path d="M100 5 195 100 100 195 5 100Z" opacity=".4"/>
+        </g>
+        <g fill="currentColor">
+          <use href="#pkDiamond"/>
+          <use href="#pkDiamond" transform="rotate(90 100 100)"/>
+          <use href="#pkDiamond" transform="rotate(180 100 100)"/>
+          <use href="#pkDiamond" transform="rotate(270 100 100)"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
   <div id="pkField">
     <div id="battleBg"></div>
     <div id="pkEnemyZone"><div class="pkPlat"></div><div id="pkEnemySprites" class="pkSprites"></div></div>
@@ -281,7 +301,7 @@
 <script src="src/class_picker.js"></script>
 <script src="src/journey.js"></script>
 <script src="src/quest_assets.js"></script>
-<script src="src/script.js?v=10"></script>
+<script src="src/script.js?v=11"></script>
 <script src="src/kbnav.js"></script>
 <script src="src/tutorial.js?v=2"></script>
 <script src="src/mobile_controls.js"></script>

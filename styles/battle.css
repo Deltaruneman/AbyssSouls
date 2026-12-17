@@ -1,6 +1,5 @@
 /* Combat layout: one source of fighter information, diagonal teams, fixed commands. */
-.duelCard.tiu .dcArt{background:radial-gradient(ellipse at 50% 55%,#46305e,#141021 78%);}
-.duelCard.tiu .dcArt .pkImg{object-fit:cover;object-position:50% 45%;image-rendering:auto;}
+.duelCard.tiu .dcArt .pkImg{object-fit:cover;object-position:50% 45%;image-rendering:auto;filter:brightness(1.45);}
 #battleFxLayer{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;contain:layout style;}
 .pkFxSprite{position:absolute;pointer-events:none;background-repeat:no-repeat;will-change:background-position,opacity;filter:drop-shadow(0 0 3px #0008);}
 .pkFxAccent{position:absolute;pointer-events:none;transform-origin:center;will-change:transform,opacity;color:var(--fx-color);}
@@ -26,39 +25,78 @@
 .pkFxCastTitle{position:absolute;box-sizing:border-box;width:280px;max-width:calc(100vw - 24px);padding:7px 12px;border:1px solid var(--fx-color);border-left:3px solid var(--fx-color);border-radius:5px;background:#111724ed;color:var(--fx-color);font-size:12px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 16px #0006;}
 @keyframes battleLunge{0%,100%{transform:none}45%{transform:translate(var(--strike-x,16px),var(--strike-y,-12px))}}
 .duelCard.lungeA,.duelCard.lungeE{animation:battleLunge .3s ease-in-out;}
-#battleOverlay{--menu-width:340px;--battle-edge:max(28px,calc((100vw - 1440px)/2));--dim:#b2bacb;--line:rgba(183,196,218,.24);--panel:rgba(13,18,28,.96);}
-#pkField{background:radial-gradient(ellipse at 45% 40%,#222c3b,#0c111c 75%);}
-#battleBg{opacity:.42;filter:grayscale(.48) brightness(.76);}
-#pkField::after{background:linear-gradient(180deg,rgba(7,11,18,.55),transparent 24%,transparent 70%,rgba(7,11,18,.8));}
+#battleOverlay{
+  --menu-width:clamp(340px,26vw,388px);--battle-edge:max(28px,calc((100vw - 1520px)/2));
+  --dim:#bdc6d7;--line:#acbed03b;--panel:#0d1421f7;--accent:#ffd18a;
+}
+#pkField{background:radial-gradient(ellipse at 45% 40%,#283348,#101522 75%);}
+#battleBg{opacity:.78;filter:saturate(.86) brightness(1.08);}
+#pkField::after{
+  background:radial-gradient(ellipse at 44% 46%,transparent 24%,#0509128c 88%),
+    linear-gradient(180deg,#080f1a99,transparent 20%,transparent 75%,#080f1ac9);
+}
 #pkEnemyZone,#pkAllyZone{height:auto;bottom:auto;align-items:flex-start;}
-#pkEnemyZone{top:max(100px,calc(50dvh - 340px));left:calc(var(--battle-edge) + 280px);right:calc(var(--battle-edge) + var(--menu-width) + 28px);justify-content:flex-end;}
-#pkAllyZone{top:auto;bottom:max(132px,calc(50dvh - 300px));left:calc(var(--battle-edge) + 80px);right:calc(var(--battle-edge) + var(--menu-width) + 28px);justify-content:flex-start;}
+#pkEnemyZone{justify-content:flex-end;}
+#pkAllyZone{top:auto;justify-content:flex-start;}
 #pkEnemyZone::after{display:none;}
-.pkSprites{max-width:100%;justify-content:flex-start;align-items:flex-start;gap:14px;padding:20px 5px 8px;overflow-x:auto;overflow-y:visible;scrollbar-width:thin;}
-.duelCard{--w:clamp(154px,16vw,224px);width:var(--w);aspect-ratio:auto;padding:12px;gap:8px;font-size:14px;line-height:1.3;border:1px solid #647b98;border-top:3px solid #7f9fc1;border-radius:10px;background:linear-gradient(155deg,#263346,#151e2d);box-shadow:0 12px 36px #0008;}
-.duelCard.enemy{background:linear-gradient(155deg,#38282c,#221b24);border-color:#8e656a;border-top-color:#cf8585;}
-.duelCard.player{border-color:#b69a60;border-top-color:#e2b65c;}
-.duelCard.summon{--w:110px;padding:8px;gap:6px;}
-.dcName{border:0;background:none;padding:0;gap:8px;}
+.pkSprites{max-width:100%;justify-content:flex-start;align-items:flex-start;gap:14px;padding:22px 5px 8px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d9c29e70 transparent;}
+#pkField .duelCard{
+  --team:#99d6ff;--pad:clamp(6px, .85vw, 14px);
+  width:var(--w);aspect-ratio:auto;align-items:center;padding:0;gap:0;background:none;border:0;
+  box-shadow:none;font-size:14px;line-height:1.3;
+}
+#pkField .enemy{--team:#ff9081}
+#pkField .player{--team:#ffd18a}
+.duelCard.summon{--w:110px;}
+.dcInfo{
+  width:100%;min-width:0;align-self:center;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--team) 9%,#0d1421),#0b101bf5 80%);
+  border:1px solid color-mix(in srgb,var(--team) 40%,transparent);border-top:2px solid var(--team);
+  border-radius:4px 4px 12px 4px;box-shadow:0 5px 14px #0006;
+}
+.dcName,.dcText,.dcBars,.dcAffinity{padding:4px var(--pad)}
+.dcName{color:var(--team);border:0;gap:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--team) 14%,transparent),transparent)}
 .pkName{font-size:16px;min-width:0;}
-.dcSide{font-size:9px;font-weight:700;letter-spacing:1px;color:#1b1e25;background:#a9bbd0;border-radius:3px;padding:3px 5px;white-space:nowrap;}
-.enemy .dcSide{background:#d99b9b;}.player .dcSide{background:#e2b65c;}
-.dcArt{flex:none;height:clamp(100px,14vh,152px);border:1px solid #ffffff1f;border-radius:6px;background:radial-gradient(ellipse at 50% 95%,var(--c),#121b29 85%);}
-.dcArt .pkImg{object-fit:contain;object-position:center bottom;}
-.duelCard.summon .dcArt{height:76px;}
+.dcSide{font-size:9px;font-weight:700;letter-spacing:.7px;color:#171b23;background:var(--team);border-radius:2px;padding:2px 4px;white-space:nowrap;}
+#pkField .summon{--pad:4px}
+.summon .dcSide{display:none}
+.summon .pkName{font-size:12px}
+#pkField .dcArt{
+  --size:var(--portrait,100px);
+  flex:none;align-self:center;width:min(100%,var(--size));height:auto;aspect-ratio:1;
+  border:0;border-radius:50%;color:var(--team);
+  background:radial-gradient(circle,color-mix(in srgb,var(--team) 45%,#0b101b),#0b101bf2 57%,#060b1699 58%,transparent 72%);
+}
+.dcSeal{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dcArt .pkImg{object-fit:contain;object-position:center bottom;clip-path:circle(41%);image-rendering:pixelated;}
+.duelCard:not(.tiu) .dcArt .pkImg{padding:6% 4% 2%}
+#pkField .summon .dcArt{--size:90px}
+#pkField .active .dcArt,#pkField .targeted .dcArt,#pkField .threat-ready .dcArt{
+  filter:drop-shadow(0 0 9px color-mix(in srgb,var(--team) 55%,transparent));
+}
+#pkField :is(.active,.targeted,.threat-ready) .dcInfo{border-color:var(--team)}
 #battleOverlay .summon .pkHpRow{
   display:grid;grid-template-columns:auto 1fr;gap:3px 2px;
 }
 #battleOverlay .summon .pkHpLbl{width:auto}
 #battleOverlay .summon .pkTrack{grid-area:2 / 1 / 3 / -1}
 #battleOverlay .summon .pkNum{text-align:right;font-size:clamp(9px,1vw,11px)}
-.dcText{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0;border:0;background:none;font-size:11px;color:#c5cddb;}
+.dcText{display:flex;align-items:center;justify-content:space-between;gap:4px;border:0;background:none;font-size:11px;color:#c5cddb;}
 .dcClass{min-width:0;overflow:hidden;text-overflow:ellipsis;}
 .pkLv{font-size:11px;color:#e2b65c;flex-shrink:0;}.pkLv:not(:empty)::before{content:'';}
-.dcBars{gap:7px;}.pkHpRow,.pkRageRow{gap:6px;min-height:13px;}
+.dcBars{gap:7px;padding-bottom:8px}
+.dcAffinity{border-top:1px solid #ffffff17;color:#d2dbea;font-size:10px;line-height:1.35;overflow-wrap:anywhere;}
+.pkRageRow:has(.pkRageFill) :is(.pkMini,.pkPct){color:#ffcf84}
+.pkRageRow:has(.pkSpFill) .pkMini{color:#91cfff}
+#pkField .pkTrack{border-radius:2px;background:#040914;box-shadow:0 0 0 1px #ffffff18}
+.pkHpFill{box-shadow:inset 0 2px 0 #ffffff38}
+.pkHpRow .pkTrack::after{content:'';position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#0005 calc(25% - 1px) 25%);}
+#pkField .pkSpFill{background:linear-gradient(90deg,#418cd7,#83d9ff)}
+#pkField .pkNum{color:#fff;font-variant-numeric:tabular-nums}
+.pkHpRow,.pkRageRow{gap:6px;min-height:13px;}
 .pkHpLbl,.pkMini{font-size:10px;width:21px;flex-shrink:0;}
 .pkNum{font-size:12px;}.pkPct,.pkSpNum{font-size:10px;min-width:28px;}
-.pkTrack{height:7px;border-radius:3px;background:#b6c4df21;}.pkTrack.thin{height:5px;}
+.pkTrack{height:7px;}.pkTrack.thin{height:5px;}
 .pkRageFill{background:linear-gradient(90deg,#aa7533,#f6d283);}
 .npReady .pkRageRow:has(.pkRageFill){color:#f6d283;}.npReady .pkRageFill{box-shadow:0 0 8px #e2b65c80;}
 .duelCard.npReady::before{content:'ULT SẴN SÀNG';top:-15px;font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:4px;white-space:nowrap;}
@@ -67,24 +105,29 @@
   top:-18px;left:0;transform:none;font-size:9px;line-height:12px;
   padding:2px 4px;letter-spacing:0;border-radius:3px;
 }
-#pkField .pkSt{top:-18px;right:0;min-height:0;min-width:0;line-height:12px;padding:2px 3px;z-index:4}
+#pkField .pkSt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;top:-18px;right:0;min-height:0;min-width:0;line-height:12px;padding:2px 3px;z-index:4}
 #pkField .pkSt:empty{display:none}
-#pkField .pkSprites{padding-top:22px}
+
 @media(max-width:760px),(max-height:500px){
   #pkField .duelCard.npReady::before,#pkField .pkThreat{font-size:8px;padding-inline:2px}
   #pkField :is(.npReady,.threat-ready) .pkSt{max-width:50%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 }
 @media(max-width:365px){
-  #battleOverlay #pkMenu[data-mode=main] .pkBtnIco{display:none}
-  #battleOverlay #pkMenu[data-mode=main] .pkBtn{gap:4px}
+  #battleOverlay #pkMenu[data-mode=main] .pkBtn{gap:2px 4px;padding-inline:5px}
+  #battleOverlay #pkMenu[data-mode=main] .pkBtnSub{font-size:9px}
 }
 .dcAffinity[hidden]{display:none;}
-.dcAffinity{font-size:10px;line-height:1.35;color:#c1c9d4;overflow-wrap:anywhere;}
 .duelCard.targeted{outline:2px solid #f1c976;outline-offset:3px;}.duelCard.targeted::after{font-size:20px;top:-23px;}
 #pkTurn{top:22px;left:28px;right:auto;width:auto;display:flex;gap:18px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;font-size:12px;background:#0d121bd9;}
 .pkTr{gap:6px;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pkTk{font-size:10px;min-width:0;letter-spacing:.6px;}.pkTr b{font-size:15px;}
 #battleTurnNum,#pkBattleDrl{color:#ffda90}
+#pkEnemyLeft{color:#ff9d90}
+#pkTurn .pkTr:first-child{color:#ffda90;border-right:1px solid #ffffff29;padding-right:12px}
+#pkTurn .pkTr:first-child .pkTk{color:inherit}
+#battleTurnNum{font-size:1.45em;line-height:1}
+#pkTurn,#battleControls button{font-weight:700;box-shadow:0 3px 12px #0004}
+#battleControls button:hover{border-color:var(--accent)}
 #pkBattleNo{padding-left:14px;border-left:1px solid #ffffff29;font-size:12px;color:#c7d2e6}
 #battleControls{position:absolute;right:28px;top:22px;z-index:60;display:flex;gap:8px;}
 #battleControls button{position:static;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 13px;margin:0;border:1px solid #aeb9ce50;border-radius:6px;background:#101724ed;color:#d2d9e5;font-size:12px;letter-spacing:.5px;cursor:pointer;}
@@ -94,9 +137,9 @@
 #battleControls button:focus-visible{outline:2px solid #f1ce82;outline-offset:3px;}
 #pkSB{top:73px;right:28px;font-size:10px;max-width:var(--menu-width);}
 #battleOverlay.auto-on #pkMenu{border-color:#d6ae61;}
-#pkMenu{left:auto;right:var(--battle-edge);top:50%;bottom:auto;transform:translateY(-50%);width:var(--menu-width);max-height:calc(100dvh - 180px);border:1px solid #aeb9ce40;border-radius:10px;box-shadow:0 12px 38px #0006;overflow:auto;}
+#pkMenu{left:auto;right:var(--battle-edge);top:50%;bottom:auto;transform:translateY(-50%);width:var(--menu-width);max-height:calc(100dvh - 180px);border:1px solid #c6af8066;border-radius:5px 5px 16px 5px;box-shadow:0 12px 38px #0008;overflow:auto;scrollbar-width:thin;scrollbar-color:#d9c29e70 transparent;}
 #pkMenu .pkBtn{min-height:56px;padding:12px 14px;gap:12px;font-size:15px;line-height:1.35;flex-shrink:0;}
-#pkMenu .pkBtn:disabled{opacity:.58;}.pkBtnIco{display:grid;place-items:center;width:24px;color:#b2bfd1;}
+#pkMenu .pkBtn:disabled{opacity:.65;}.pkBtnIco{display:grid;place-items:center;width:24px;color:#b2bfd1;}
 .pkBtnIco svg{width:21px;height:21px;stroke-width:1.7;}
 .pkBtn.kb:not(:disabled) .pkBtnIco,.pkBtn:hover:not(:disabled) .pkBtnIco{color:#f1ce82;}
 .pkBtnSub{font-size:11px;max-width:115px;line-height:1.4;}.pkBtnLbl{letter-spacing:.3px;}
@@ -127,10 +170,36 @@
   #pkPreview .previewHead strong,#pkPreview .damage{font-size:14px}
   #pkPreview .previewRow{margin-top:4px;padding-top:4px}
 }
-#pkMenu:not(:empty)::after{font-size:10px;padding:8px 14px;color:#9da8bb;letter-spacing:.3px;}
-#pkMenu .pkBtn.kb{outline:0;box-shadow:inset 0 -1px 0 #e2b65c60;}
+.pkMenuHeading{
+  display:flex;align-items:center;gap:10px;flex:none;grid-column:1/-1;
+  padding:14px 18px;text-transform:uppercase;letter-spacing:1.5px;color:#ffe1ac;
+  font-size:13px;font-weight:700;background:linear-gradient(105deg,#342b22,#131b29);
+  border-bottom:1px solid #ffd59645;
+}
+.pkMenuHeading::before{content:'';width:8px;height:8px;transform:rotate(45deg);background:#ffd18a;box-shadow:0 0 9px #ffb54a99;}
+.pkMenuHeading span{margin-left:auto;font-size:11px;color:#c3cbd8;letter-spacing:1px}
+#pkMenu:not(:empty)::after{font-size:11px;padding:10px 14px;text-align:center;color:#c3cbd8;letter-spacing:.3px;}
+#pkMenu .pkBtn.kb{outline:0}
+#pkMenu .pkBtn.kb:disabled{box-shadow:inset 3px 0 #baa7cd;background:#b8b3cf1a}
 #pkMenu .pkBtn kbd{display:none}
-#pkMenu[data-mode=main]{background:linear-gradient(135deg,#192436fa,#0a101dfc)}
+#pkMenu[data-mode=main]{background:linear-gradient(135deg,#1c2738fa,#0a101dfc)}
+#pkMenu .pkBtn{border-left:0}
+@media(min-width:981px) and (min-height:501px){
+  #pkMenu .pkBtnSub{font-size:12px}
+  #pkMenu[data-mode=main] .pkBtnIco{width:30px}
+  #pkMenu[data-mode=main] .pkBtnIco svg{width:24px;height:24px}
+}
+#pkMenu .pkBtn.kb:enabled:not(.pkSurrender){
+  background:linear-gradient(110deg,#ffe4ac,#e7af5c);
+  color:#1c1820;box-shadow:inset 4px 0 #fff2d7;
+}
+#pkMenu .pkBtn.kb:enabled:not(.pkSurrender) :is(.pkBtnIco,.pkBtnLbl,.pkBtnSub,.pkTouchHint){color:inherit}
+#pkMenu .fgoNP:enabled{background:linear-gradient(90deg,#69491e66,transparent)}
+#pkMenu .fgoNP:enabled .pkBtnIco{color:#ffdb8c;filter:drop-shadow(0 0 5px #ffb950)}
+#pkMenu .fgoTalk:enabled .pkBtnIco{color:#8de0b6}
+@media(max-height:600px),(max-width:760px){
+  .pkMenuHeading{display:none}
+}
 #pkMenu .pkSurrender{background:#57252d42;border-top:1px solid #eb8b8045}
 #pkMenu .pkSurrender :is(.pkBtnIco,.pkBtnLbl,.pkBtnSub){color:#ffafa2}
 #battleOverlay #pkMenu .pkSurrender.kb{background:linear-gradient(100deg,#652c33,#2e1925);box-shadow:inset 4px 0 #ff9383}
@@ -152,69 +221,39 @@
     display:grid;place-items:center;flex:0 0 21px;height:21px;border-radius:4px;
     font:600 11px monospace;color:#c8d5e9;border:1px solid #a9bdd552;background:#0b1220aa
   }
-  body:not(.touch-ui) #pkMenu[data-mode=main] .kb kbd{color:#ffda90;border-color:#f4c56585}
+  body:not(.touch-ui) #pkMenu[data-mode=main] .kb kbd{color:#fff1d9;border-color:#352410;background:#362b22}
   #pkMenu[data-mode=main] .pkBtn{gap:8px}
 }
 @media(min-width:761px) and (min-height:501px){
   #pkMenu[data-mode=main] .pkBtn{min-height:clamp(39px,6.6dvh,58px);padding-block:7px}
 }
-#battleOverlay #pkTextBox{top:auto;left:28px;right:28px;bottom:20px;transform:none;width:auto;max-height:88px;min-height:42px;padding:13px 34px 13px 18px;background:#0d1420e8;border:1px solid #aeb9ce26;border-radius:8px;text-align:left;font-size:15px;line-height:1.5;}
+#battleOverlay #pkTextBox{top:auto;left:28px;right:28px;bottom:20px;transform:none;width:auto;max-height:88px;min-height:42px;padding:13px 34px 13px 18px;background:linear-gradient(105deg,#1c293af7,#0b1220ed);border:1px solid #aeb9ce40;border-left:3px solid var(--accent);border-radius:4px 4px 12px 4px;text-align:left;font-size:15px;line-height:1.5;}
 #pkText{overflow-wrap:anywhere;}
-/* The portrait stays the FX anchor in both stacked and horizontal layouts. */
-#battleOverlay .duelCard{--team:#91cafa}
-#battleOverlay .duelCard.enemy{--team:#ff9588}
-#battleOverlay .duelCard.player{--team:#ffd17a}
-#battleOverlay .pkTrack{background:#030812c9;box-shadow:0 0 0 1px #ffffff14}
-#battleOverlay .pkNum{font-variant-numeric:tabular-nums;color:#fff}
-#battleOverlay #pkMenu .pkBtn.kb{background:linear-gradient(100deg,#604627,#29232a);box-shadow:inset 4px 0 #ffd580;color:#fff0cf}
-#battleOverlay #pkMenu .pkBtn.kb .pkBtnIco{color:#ffd580}
-#battleOverlay #pkTextBox{border-left:3px solid #d9ad69;background:linear-gradient(100deg,#182335fa,#0b101bf5)}
-#pkField .duelCard{
-  --pad:clamp(5px, .75vw, 12px);
-  padding:0;gap:0;background:none;border:0;box-shadow:none;
-}
-#pkField .dcArt{
-  order:-1;width:100%;background:radial-gradient(ellipse at 50% 95%,color-mix(in srgb,var(--team) 38%,transparent),transparent 70%);
-  border:0;border-bottom:2px solid var(--team);border-radius:0 0 45% 45%;margin-bottom:5px;
-}
-#pkField .dcArt .pkImg{filter:drop-shadow(0 4px 5px #0009)}
-#pkField :is(.dcName,.dcText,.dcBars,.dcAffinity){background:#0b1321f2;padding:3px var(--pad)}
-#pkField .dcName{border-top:2px solid var(--team);border-radius:6px 6px 0 0;color:var(--team);gap:4px}
-#pkField .dcBars{padding-bottom:6px}
-#pkField .dcAffinity{color:#dae2f0}
-#pkField .summon .dcName{padding-inline:3px}
-#pkField .summon .dcSide{display:none}
-#pkField .summon .dcBars{padding-inline:4px}
-#pkField .active .dcName{background:#313346}
-#pkField .targeted{outline-offset:1px}
+/* Keep the portrait as the FX anchor while the info panel swaps sides. */
 @media(min-width:761px) and (min-height:501px){
   #pkField{
-    --portrait:clamp(96px,min(15vw,23vh),252px);
-    --stats:clamp(177px,17vw,264px);
+    --portrait:clamp(104px,min(18vw,27dvh),300px);
+    --stats:clamp(184px,18vw,292px);
     --spacing:clamp(6px,1vw,16px);
   }
-  #pkField #pkEnemyZone,#pkField #pkAllyZone{left:var(--battle-edge);right:calc(var(--battle-edge) + var(--menu-width) + 16px)}
-  #pkField #pkEnemyZone{top:max(58px,calc(50dvh - 350px))}
-  #pkField #pkAllyZone{bottom:max(88px,calc(50dvh - 310px))}
+  #pkEnemyZone,#pkAllyZone{left:var(--battle-edge);right:calc(var(--battle-edge) + var(--menu-width) + 20px)}
+  #pkEnemyZone{top:max(54px,calc(50dvh - min(37dvh,390px)))}
+  #pkAllyZone{bottom:max(80px,calc(50dvh - min(35dvh,370px)))}
   #pkField .pkSprites:has(.duelCard ~ .duelCard){
-    --portrait:clamp(85px,min(11vw,19vh),185px);
-    --stats:clamp(164px,14vw,210px);
+    --portrait:clamp(90px,min(13vw,22dvh),220px);
+    --stats:clamp(170px,15vw,220px);
     gap:12px;
   }
   #pkField .duelCard:not(.summon){
     --w:calc(var(--stats) + var(--portrait) + var(--spacing));
-    display:grid;grid-template-columns:var(--stats) var(--portrait);
-    grid-template-rows:1fr auto auto 1fr;align-content:center;column-gap:var(--spacing);
+    flex-direction:row-reverse;gap:var(--spacing);
   }
-  #pkField .duelCard.enemy:not(.summon){grid-template-columns:var(--portrait) var(--stats)}
-  #pkField .duelCard:not(.summon) .dcArt{grid-area:1 / 2 / 5 / 3;height:var(--portrait);align-self:center;margin:0}
-  #pkField .duelCard.enemy:not(.summon) .dcArt{grid-column:1}
-  #pkField .dcName{align-self:end}
-  #pkField .dcAffinity{align-self:start;font-size:11px}
+  #pkField .duelCard.enemy:not(.summon){flex-direction:row}
+  #pkField .dcAffinity{font-size:11px}
   #pkField .duelCard:not(.summon) :is(.dcText,.pkNum){font-size:13px}
   #pkField :is(.pkMini,.pkHpLbl,.pkPct,.pkSpNum,.pkLv){font-size:11px}
-  #pkField .pkTrack{height:8px}
-  #pkField .pkTrack.thin{height:5px}
+  #pkField .pkTrack{height:9px}
+  #pkField .pkTrack.thin{height:6px}
   #pkTextBox #pkText{font-size:15px}
 }
 @media(min-width:761px) and (max-width:980px) and (min-height:501px){
@@ -227,8 +266,8 @@
   #pkField .duelCard:not(.summon) .pkNum{font-size:14px}
 }
 @media(min-width:761px) and (max-height:700px){
- .duelCard{--w:160px;padding:8px;gap:5px;font-size:12px;}.dcArt{height:84px;}.pkName{font-size:13px;}.dcAffinity{font-size:9px;}.dcBars{gap:5px;}
- #pkEnemyZone{top:70px;}#pkAllyZone{bottom:108px;}#pkTurn{top:14px;}#battleControls{top:14px;}#pkSB{top:60px;}
+ .pkName{font-size:13px;}.dcAffinity{font-size:9px;}.dcBars{gap:5px;}
+ #pkEnemyZone{top:54px;}#pkAllyZone{bottom:76px;}#pkTurn{top:14px;}#battleControls{top:14px;}#pkSB{top:60px;}
  #pkMenu{max-height:calc(100dvh - 145px);}#pkMenu .pkBtn{min-height:45px;padding:8px 12px;font-size:14px;}
 }
 @media(max-width:760px){
@@ -236,12 +275,15 @@
  #pkTurn{top:12px;left:10px;padding:6px 8px;gap:8px;font-size:10px;}.pkTk{font-size:8px;}.pkTr b{font-size:12px;}.pkTr:nth-child(2){display:none;}
  #battleControls{right:10px;top:10px;gap:5px;}#battleControls button{min-height:36px;padding:6px 9px;font-size:10px;}#battleControls button span[aria-hidden]{font-size:16px;}
  #pkSB{top:53px;right:10px;font-size:8px;max-width:75vw;}
- #pkEnemyZone{top:72px;left:51%;right:10px;justify-content:flex-end;}#pkAllyZone{top:112px;bottom:auto;left:10px;right:51%;justify-content:flex-start;}
- .pkSprites{padding:14px 3px 6px;gap:8px;max-width:100%;}.duelCard{--w:clamp(128px,40vw,176px);padding:8px;gap:6px;font-size:12px;border-radius:7px;}
- .duelCard.summon{--w:92px;padding:6px;}.dcArt{height:88px;}.duelCard.summon .dcArt{height:54px;}
+ #pkEnemyZone{top:72px;left:51%;right:10px;justify-content:flex-end;}#pkAllyZone{top:72px;bottom:auto;left:10px;right:51%;justify-content:flex-start;}
+ .pkSprites{padding:22px 3px 6px;gap:8px;}
+ .duelCard{--w:clamp(128px,44vw,220px);--portrait:clamp(88px,18dvh,172px)}
+ #pkField .duelCard{gap:5px}
+ #pkField .pkSt{font-size:10px}
+ .duelCard.summon{--w:92px;}#pkField .summon .dcArt{--size:62px}
  .pkName{font-size:13px;}.dcSide{font-size:8px;padding:2px 4px;letter-spacing:.2px;}.dcText,.pkLv{font-size:10px;}.pkHpLbl,.pkMini{font-size:9px;width:17px;}.pkNum{font-size:10px;}.pkPct,.pkSpNum{font-size:9px;min-width:22px;}.dcBars{gap:5px;}
  .dcAffinity{font-size:9px;}.pkSt{font-size:10px;}
- #pkMenu{display:flex;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;width:auto;max-height:36dvh;border-radius:8px;}
+ #pkMenu{display:flex;max-height:36dvh;border-radius:8px;}
  #pkTurn .pkTr:last-child{display:none}
  #pkMenu[data-mode=main]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;}
  #pkMenu[data-mode=main] .pkBtn{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-content:center;min-height:clamp(46px,8dvh,68px)}
@@ -256,24 +298,49 @@
  .pkBtnIco{width:20px;}.pkBtnIco svg{width:18px;height:18px;}.pkBtnSub{font-size:9px;max-width:78px;}
  #pkMenu:not(:empty)::after{grid-column:1/-1;font-size:9px;padding:6px 10px;}
  .touch-ui #pkMenu:not([data-mode=main]) .pkTouchHint{font-size:10px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
- #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox{display:block;top:49dvh;left:10px;right:10px;bottom:auto;transform:none;width:auto;max-height:10dvh;min-height:0;padding:8px 26px 8px 10px;font-size:12px;line-height:1.4;}
- #battleOverlay:not(:has(#pkMenu:not(:empty))) #pkTextBox{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:10px;right:10px;transform:none;width:auto;max-height:18dvh;min-height:0;padding:10px 28px 10px 12px;font-size:13px;}
+}
+@media(max-width:519px),(max-width:760px) and (min-height:501px){
+ #pkBottom{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+ #pkBottom #pkMenu,#battleOverlay #pkBottom #pkTextBox{position:relative;inset:auto;width:100%;transform:none}
+ #battleOverlay #pkBottom #pkTextBox{min-height:0;max-height:18dvh;padding:10px 26px 10px 12px;font-size:13px;line-height:1.4}
+ #battleOverlay #pkBottom:has(#pkMenu:not(:empty)) #pkTextBox{max-height:10dvh}
+}
+@media(max-width:760px) and (min-height:700px){
+ #pkMenu[data-mode=main] .pkMenuHeading{display:flex;padding:10px 12px;font-size:11px}
+ #pkMenu[data-mode=main] .pkBtn{font-size:13px}
+ #pkMenu[data-mode=main] .pkBtnSub{font-size:11px}
 }
 @media(max-width:760px) and (max-height:650px){
- #pkEnemyZone{top:60px;}#pkAllyZone{top:82px;}.dcArt{height:62px;}.duelCard{padding:6px;gap:4px;}.dcBars{gap:3px;}.dcAffinity{font-size:8px;}
+ #pkEnemyZone{top:60px;}#pkAllyZone{top:60px;}.duelCard{--portrait:64px}
+ #pkField .dcInfo>*{padding-block:2px}
+ .dcBars{gap:3px;}.dcAffinity{font-size:8px;}
  #pkMenu{max-height:34dvh;}#pkMenu .pkBtn{min-height:39px;padding:5px 8px;font-size:11px;}.touch-ui #pkMenu[data-mode=main] .pkTouchHint{display:none;}
- #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox{top:51dvh;max-height:9dvh;padding:5px 24px 5px 8px;font-size:11px;}
+ #battleOverlay #pkBottom #pkTextBox{padding:5px 24px 5px 8px;font-size:11px;}
 }
-@media(min-width:600px) and (max-height:500px){
+@media(min-width:520px) and (max-height:500px){
  #battleOverlay .summon .pkHpLbl{position:absolute;clip-path:inset(50%)}
  #battleOverlay .summon .pkNum{grid-column:1 / -1;text-align:center}
- #battleOverlay{--menu-width:285px;}
+ #battleOverlay{--menu-width:min(40vw,285px);--commands-space:calc(var(--menu-width) + 28px)}
  #pkTurn{left:12px;top:10px;padding:5px 8px;gap:12px;}#battleControls{top:8px;right:12px;}#battleControls button{min-height:34px;padding:5px 10px;font-size:10px;}#pkSB{top:47px;right:12px;font-size:8px;}
- #pkEnemyZone{top:60px;left:calc((100% - 320px)/2);right:320px;justify-content:flex-end;}#pkAllyZone{top:72px;bottom:auto;left:12px;right:calc(320px + (100% - 320px)/2);justify-content:flex-start;}
- .duelCard{--w:128px;padding:6px;gap:4px;}.duelCard.summon{--w:78px;}.dcArt{height:58px;}.pkName{font-size:12px;}.dcBars{gap:3px;}.pkHpLbl,.pkMini,.pkPct,.pkSpNum{font-size:9px;}.pkNum{font-size:10px;}.dcAffinity{font-size:8px;}
- #pkMenu,#pkMenu[data-mode=main]{display:flex;left:auto;right:12px;top:62px;bottom:12px;width:285px;max-height:none;transform:none;}
+ #pkField .dcInfo>*{padding-block:2px}
+ #pkField .duelCard{--pad:5px}
+ #pkEnemyZone{top:50px;left:calc((100% - var(--commands-space))/2);right:var(--commands-space);justify-content:flex-end;}
+ #pkAllyZone{top:50px;bottom:auto;left:12px;right:calc((100% + var(--commands-space))/2);justify-content:flex-start;}
+ .duelCard{--w:clamp(124px,21vw,200px);--portrait:clamp(56px,23dvh,112px)}
+ .duelCard.summon{--w:78px;}
+ #pkField .pkSprites:has(.duelCard ~ .duelCard){--portrait:clamp(56px,19dvh,98px)}
+ #pkField .pkSprites:has(.duelCard ~ .duelCard) .duelCard:not(.summon){--w:140px}
+ #pkField .summon .dcArt{--size:60px}
+ .pkName{font-size:12px;}.dcBars{gap:3px;}.pkHpLbl,.pkMini,.pkPct,.pkSpNum{font-size:9px;}.pkNum{font-size:10px;}.dcAffinity{font-size:8px;}
+ #pkMenu[data-mode=main] .pkBtn{flex:1 0 auto}
+ #pkMenu,#pkMenu[data-mode=main]{display:flex;left:auto;right:12px;top:62px;bottom:12px;width:var(--menu-width);max-height:none;transform:none;}
  #pkMenu .pkBtn,#pkMenu[data-mode=main] .pkBtn{display:flex;min-height:38px;padding:6px 10px;font-size:12px;}.touch-ui #pkMenu:not([data-mode=main]) .pkTouchHint{display:none;}
  #pkMenu[data-mode=main]:not(:empty)::after{display:none}
  #pkTurn .pkTr:last-child{display:none}
- #battleOverlay:has(#pkMenu:not(:empty)) #pkTextBox,#battleOverlay:not(:has(#pkMenu:not(:empty))) #pkTextBox{top:auto;bottom:10px;left:12px;right:320px;width:auto;max-height:54px;padding:6px 24px 6px 9px;font-size:11px;min-height:0;}
+ #battleOverlay #pkBottom #pkTextBox{top:auto;bottom:10px;left:12px;right:var(--commands-space);max-height:54px;padding:6px 24px 6px 9px;font-size:11px;min-height:0;}
+}
+@media(min-width:520px) and (max-height:350px){
+ #pkField .duelCard{--portrait:54px;gap:2px}
+ #pkMenu[data-mode=main] .pkBtn{padding:4px 6px;font-size:11px;gap:5px}
+ #battleOverlay #pkBottom #pkTextBox{max-height:42px}
 }

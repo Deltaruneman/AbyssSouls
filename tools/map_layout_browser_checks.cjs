@@ -21,7 +21,18 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,key}){
  for(let i=0;i<route.length-1;i++){
   const from=route[i],to=route[i+1];
   await evaluate("(()=>{const m=TD_MAPS["+JSON.stringify(from)+"],e=m.exits.find(e=>e.to==="+JSON.stringify(to)+");const p=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>[e.x+x,e.y+y]).find(([x,y])=>[0,2,4,9].includes(m.tiles[y]?.[x]));if(!p)throw Error('Blocked approach');S.tdX=p[0]+.5;S.tdY=p[1]+.5;})()");
-  await sleep(140);await key('e','KeyE');await waitFor('S.playerRoom==='+JSON.stringify(to));await waitFor('TiuGame.canExplore()');
+  await sleep(140);await key('e','KeyE');
+  await waitFor("document.querySelector('#travelLoading.on .tlBg')");
+  assert(await evaluate(`(async()=>{
+    const bg=document.querySelector('#travelLoading .tlBg');
+    const img=new Image();
+    img.src=getComputedStyle(bg).backgroundImage.slice(5,-2);
+    await img.decode();
+    return [...document.querySelectorAll('.carouselSlide')].some(slide=>
+      getComputedStyle(slide).backgroundImage===getComputedStyle(bg).backgroundImage);
+  })()`),'Missing travel or carousel artwork for '+to);
+  if(to==='PARK'||to==='A'){await sleep(300);await screenshot('travel-'+to.toLowerCase());}
+  await waitFor('S.playerRoom==='+JSON.stringify(to));await waitFor('TiuGame.canExplore()');
   assert(await evaluate("(()=>{const e=TD_MAPS["+JSON.stringify(to)+"].exits.find(e=>e.to==="+JSON.stringify(from)+");return Math.hypot(S.tdX-e.x-.5,S.tdY-e.y-.5)<=1.1;})()"),'Arrival did not use reciprocal portal '+from+' -> '+to);
   if(to==='A'||to==='D'){await sleep(140);await screenshot('layout-'+to.toLowerCase());}
  }

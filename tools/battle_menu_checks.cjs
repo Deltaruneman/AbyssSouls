@@ -30,7 +30,7 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
  await hover('#pkMenu .fgoNP');
  await screenshot('ultimate-preview');
  await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:5,y:5});
- for(const [name,width,height]of [['desktop',1440,900],['laptop',1366,640],['large',2560,1440],['portrait',390,844],['small',320,568],['landscape',844,390],['tablet',1024,768]]){
+ for(const [name,width,height]of [['desktop',1440,900],['laptop',1366,640],['large',2560,1440],['portrait',390,844],['small',320,568],['compact',568,320],['landscape',844,390],['tablet',1024,768]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1100});await sleep(100);
   // Exercise wide HP values even when this run did not roll a summoner.
   assert(await evaluate(`(()=>{
@@ -47,6 +47,16 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   for(const [part,r]of Object.entries(layout)){assert(r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1,name+' clips '+part+': '+JSON.stringify(r));}
   assert(layout.player.right<=layout.menu.x+1||layout.player.bottom<=layout.menu.y+1,name+' menu covers player');
   assert(layout.enemy.right<=layout.menu.x+1||layout.enemy.bottom<=layout.menu.y+1,name+' menu covers enemy');
+  assert(await evaluate(`(()=>{
+    const prompt=document.querySelector('#pkTextBox').getBoundingClientRect();
+    if(prompt.height<1 || prompt.bottom>innerHeight+1 || prompt.left<0 || prompt.right>innerWidth+1)return false;
+    return [...document.querySelectorAll('.duelCard:not(.summon)')].every(card=>{
+      const bounds=card.getBoundingClientRect(),seal=card.querySelector('.dcSeal').getBoundingClientRect();
+      const status=card.querySelector('.pkSt').getBoundingClientRect();
+      return seal.width>0 && Math.abs(seal.width-seal.height)<1 && bounds.bottom<=prompt.top+1 &&
+        (!status.height || status.top>=card.parentNode.getBoundingClientRect().top-1);
+    });
+  })()`),name+' clipped status, portrait or prompt');
   assert(await evaluate(`[...document.querySelectorAll('.duelCard:not(.summon)')].every(card=>{
     const art=card.querySelector('.dcArt').getBoundingClientRect(),bars=card.querySelector('.dcBars').getBoundingClientRect();
     return innerWidth>760&&innerHeight>500 ? art.right<=bars.left+1||bars.right<=art.left+1 : art.bottom<=bars.top+1;
@@ -76,5 +86,5 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
  await evaluate(`testBattle.dodge=false;testBattle.playerUnit.base.atk=100000;testBattle.playerUnit.rage=0;testBattle.playerUnit.sp=100;RPG.getSkills(testBattle.playerUnit.f).forEach(s=>testBattle.playerUnit.cds[s.id]=99);testBattle.units.filter(u=>u.side==='E').forEach(u=>{u.hp=1;u.rage=0;u.action={type:'defend'};});window.autoSettles=0;window.autoSettle=RPGCombat.settle;RPGCombat.settle=function(B){if(B===testBattle)autoSettles++;return autoSettle(B);};document.querySelector('#pkAuto').click()`);
  await waitFor(`document.querySelector('#battleOverlay').classList.contains('hidden')`,20000);
  assert(await evaluate(`autoSettles===1 && document.querySelector('#pkAuto').getAttribute('aria-pressed')==='false' && !document.querySelector('#battleOverlay').classList.contains('auto-on')`),'Auto did not clean up after battle');
- console.log('PASS: battle layout at six viewport sizes, native icons/hints, Auto toggle/cancel/manual override, multiple rounds, inventory preservation, Ultimate/defensive QTE, end-of-battle cleanup.');
+ console.log('PASS: battle layout at eight viewport sizes, native icons/hints, Auto toggle/cancel/manual override, multiple rounds, inventory preservation, Ultimate/defensive QTE, end-of-battle cleanup.');
 };
