@@ -252,6 +252,7 @@
   </svg>
   <div id="pkField">
     <div id="battleBg"></div>
+    <div id="pkLocation"></div>
     <div id="pkEnemyZone"><div class="pkPlat"></div><div id="pkEnemySprites" class="pkSprites"></div></div>
     <div id="pkAllyZone"><div class="pkPlat"></div><div id="pkAllySprites" class="pkSprites"></div></div>
     <div id="pkSB" class="hidden">✦ SPELL BREAKER</div>
@@ -268,6 +269,11 @@
   </div>
   <div id="pkBottom">
     <div id="pkTextBox"><div id="pkText"></div><div id="pkArrow">▼</div></div>
+    <div id="pkCommander" aria-hidden="true">
+      <svg viewBox="0 0 200 200"><use href="#pkSeal"/></svg>
+      <img alt="" draggable="false">
+      <strong></strong>
+    </div>
     <div id="pkMenu" role="group" aria-label="Lệnh chiến đấu"></div>
     <aside id="pkPreview" role="tooltip" hidden></aside>
   </div>
@@ -281,15 +287,15 @@
 </div>
 
 
-<script src="src/dialogue.js"></script>
+<script src="src/dialogue.js?v=2"></script>
 <script src="src/map.js"></script>
 <script src="src/tiu_hunt.js?v=2"></script>
-<script src="src/world_actors.js?v=3"></script>
+<script src="src/world_actors.js?v=4"></script>
 <script src="src/rpg_core.js?v=6"></script>
 <script src="src/game_assets.js?v=3"></script>
 <script src="src/rpg_combat.js?v=6"></script>
-<script src="src/battle_preview.js"></script>
-<script src="src/npc_world.js?v=2"></script>
+<script src="src/battle_preview.js?v=2"></script>
+<script src="src/npc_world.js?v=3"></script>
 <script src="src/battle_auto.js?v=2"></script>
 <script src="src/battle_fx.js?v=3"></script>
 <script src="src/save_store.js?v=2"></script>

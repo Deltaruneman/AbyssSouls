@@ -1530,6 +1530,26 @@
     B.winner='E';
     return true;
   }
+  // Resume the same encounter before settlement. Enemy HP, cooldowns and summons stay intact.
+  function rescueFriend(B,toby) {
+    if(!B.opts.protectFriend || !B.over || B.winner!=='E' || B.surrendered || B.settled ||
+       B.rescued || !toby?.alive || toby.id!=='TOBY' || !B.units.some(u=>u.side==='E' && u.f?.mob && u.alive))return false;
+    let mate=B.units.find(u=>u.side==='A' && u.f===toby);
+    if(!mate){
+      mate=makeUnit(B,toby,'A');
+      B.opts.allies=[...B.opts.allies,toby];
+    }
+    for(const u of [B.playerUnit,mate]){
+      u.alive=true;
+      u.hp=Math.max(u.hp,Math.ceil(u.maxHp/2));
+      cleanse(u);
+    }
+    B.rescued=true;
+    B.over=false;
+    B.winner=null;
+    B.opts.maxRounds=Math.max(B.opts.maxRounds,B.round+10);
+    return true;
+  }
   // Điểm mỗi đối thủ được tính bằng RPG.resolveDuel.
   function settle(B) {
     if (!B.over || B.settled) return null;
@@ -1625,7 +1645,7 @@
   const api = {
     attackChoices: attackChoices, previewAction, pactChoice, dialogue: dialogue, chooseDialogue: chooseDialogue,
     CC: CC, create: create, unit: unit, options: options, beginRound: beginRound, submit: submit,
-    roundGen: roundGen, runRound: runRound, autoBattle: autoBattle, settle: settle, surrender, surrenderLoss,
+    roundGen: roundGen, runRound: runRound, autoBattle: autoBattle, settle: settle, surrender, surrenderLoss, rescueFriend,
     aiChoose: aiChoose, legalTargets: legalTargets, calcDamage: calcDamage, eff: eff, snapshot, restore, carryEnemies,
     setRng: function (fn) { rng = fn || Math.random; }
   };

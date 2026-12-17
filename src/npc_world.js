@@ -304,11 +304,11 @@
       addHistory(s,{kind:'incident',ids:eligible.map(f=>f.id),room,text:'🔧 '+eligible.map(f=>f.name).join(' và ')+' xử lý sự cố tại '+rooms[room].name+' · tổng +'+reward+' ĐRL, +12 EXP.'},log);
       return true;
     }
-    function interrupt(s,fightId,log=()=>{}){
+    function interrupt(s,fightId,log=()=>{},reason){
       const w=ensure(s),fight=w.battles.find(b=>b.id===fightId);if(!fight)return null;
       syncFighters(Combat.restore(fight.snapshot));w.battles=w.battles.filter(b=>b.id!==fightId);
       fight.ids.forEach(id=>{w.cooldowns[id]=s.gameMinutes+45;delete w.tasks[id];});
-      addHistory(s,{kind:'interrupted',ids:fight.ids.slice(),room:fight.room,text:'🗡 '+RPG.player().name+' úp sọt '+fight.ids.map(id=>RPG.get(id).name).join(' và ')+'. Trận tay đôi bị ngắt.'},log);
+      addHistory(s,{kind:'interrupted',ids:fight.ids.slice(),room:fight.room,text:reason||'🗡 '+RPG.player().name+' úp sọt '+fight.ids.map(id=>RPG.get(id).name).join(' và ')+'. Trận tay đôi bị ngắt.'},log);
       return clone(fight);
     }
     function release(s,ids){ids.forEach(id=>{delete ensure(s).tasks[id];});}

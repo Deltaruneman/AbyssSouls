@@ -1,5 +1,36 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const RPG=require('../src/rpg_core.js'),Assets=require('../src/quest_assets.js');
+const Combat=require('../src/rpg_combat.js');
+
+test('Toby rescues a fallen player only once without restarting the field fight',()=>{
+  RPG.init({playerClass:'fighter'});
+  const me=RPG.player(),toby=RPG.get('TOBY'),before=me.drl;
+  const b=Combat.create({allies:[me],enemies:RPG.makeMobGroup('janitor',1),protectFriend:true});
+  const boss=b.units[1];
+  boss.hp=47;boss.rage=75;boss.cds.test=2;
+  b.playerUnit.hp=0;b.playerUnit.alive=false;b.playerUnit.st.poison={turns:2,stacks:1};
+  b.round=3;b.over=true;b.winner='E';
+  assert(Combat.rescueFriend(b,toby));
+  assert(!b.over&&!b.settled&&b.playerUnit.alive&&!b.playerUnit.st.poison);
+  assert.equal(b.playerUnit.hp,Math.ceil(me.maxHp/2));
+  assert.deepEqual([boss.hp,boss.rage,boss.cds.test,me.drl],[47,75,2,before]);
+  assert.equal(Combat.beginRound(b).round,4);
+  assert(b.units.some(u=>u.f===toby&&u.side==='A'&&u.controller==='ai'&&u.action));
+  b.over=true;b.winner='E';
+  assert(!Combat.rescueFriend(b,toby));
+  assert.equal(Combat.settle(b).duels[0].lost,3);
+  assert.equal(Combat.settle(b),null);
+});
+test('no duplicate Toby, no rescue on surrender or ordinary encounters',()=>{
+  RPG.init({playerClass:'fighter'});
+  const toby=RPG.get('TOBY');
+  for(const [protectFriend,surrendered,expected] of [[false,false,false],[true,true,false],[true,false,true]]){
+    const b=Combat.create({allies:[RPG.player(),toby],enemies:RPG.makeMobGroup('janitor',1),protectFriend});
+    Object.assign(b,{over:true,winner:'E',surrendered});
+    assert.equal(Combat.rescueFriend(b,toby),expected);
+    assert.equal(b.units.filter(u=>u.f===toby).length,1);
+  }
+});
 test('each optional encounter has one mini-boss with its existing reward and no minions',()=>{
   for(const kind of Object.keys(RPG.MOB_KINDS))for(const level of [1,5,10]){
     const group=RPG.makeMobGroup(kind,level);

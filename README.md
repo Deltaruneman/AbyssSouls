@@ -238,7 +238,11 @@ Tin tưởng nằm trong khoảng 0–3. Chọn phản hồi tích cực có th�
 
 Khi đạt **1 điểm**, nhiệm vụ riêng của NPC tự xuất hiện trong **Nhật ký (Q)**, kể cả khi tải bản lưu cũ đã đủ điểm. Tiến độ được giữ nếu Tin tưởng giảm. Gặp NPC và chọn **Nhiệm vụ riêng** để báo cáo từng bước. Nếu đã mời họ vào đội (cần **2 điểm**), bấm **Báo cáo** trên bảng Nhiệm vụ hoặc chọn tên họ trong Nhật ký.
 
-Riêng **Chú chó đi lạc** của Toby, đến **Sân bóng** rồi đến **Chỗ gửi xe**. Manh mối tự cập nhật khi vào mỗi khu. Nếu chưa thắng mini-boss nào, đến một điểm **Thử thách** trên bảng Nhiệm vụ và tương tác với **Màn sương**. Sau khi thắng, bấm **Báo cáo · Toby** hoặc mở **Q** và chọn **Toby** để nhận quà, kể cả khi Toby chưa vào đội.
+Với nhiệm vụ **Chú chó đi lạc** của Toby, đến gần Iggy ngay tại **Sân bóng**. Lao công bóng đêm sẽ xuất hiện và đuổi theo bạn. Nhấn **E** hoặc chạm **Tương tác** khi ở gần để bảo vệ Iggy. Nếu nó bắt kịp bạn, trận đấu tự bắt đầu.
+
+- Hạ mini-boss này để Toby chạy đến cảm ơn. Bạn tự nhận quà, +1 Tin tưởng và Gắn bó. Các trận ở Màn sương vẫn độc lập.
+- Lần đầu bạn thua trong trận, Toby vào tiếp viện. Cả hai hồi lên ít nhất 50% HP, còn mini-boss giữ nguyên HP. Toby gia nhập đội và sẽ đi cùng bạn sau trận, thay đồng đội cũ nếu đội đã đầy. Cả trận chỉ tính thời gian một lần.
+- Nếu đầu hàng hoặc thua sau khi được cứu, bạn có thể trở lại sân bóng để thử lại.
 
 NPC có nhiệm vụ đang mở và còn ít nhất 1 điểm Tin tưởng sẽ tránh phục kích khi bạn yếu hoặc kiệt sức, trừ khi bạn từng đánh lén họ nhiều lần hơn số lần giúp họ xử lý sự cố. NPC đã Gắn bó hoặc có ít nhất 2 điểm Tin tưởng luôn tránh hai kiểu phục kích này.
 

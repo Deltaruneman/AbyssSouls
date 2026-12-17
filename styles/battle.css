@@ -1,4 +1,4 @@
-/* Combat layout: one source of fighter information, diagonal teams, fixed commands. */
+/* Combat layout: one source of fighter information, opposing columns, bottom commands. */
 .duelCard.tiu .dcArt .pkImg{object-fit:cover;object-position:50% 45%;image-rendering:auto;filter:brightness(1.45);}
 #battleFxLayer{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;contain:layout style;}
 .pkFxSprite{position:absolute;pointer-events:none;background-repeat:no-repeat;will-change:background-position,opacity;filter:drop-shadow(0 0 3px #0008);}
@@ -249,47 +249,6 @@
 }
 #battleOverlay #pkTextBox{top:auto;left:28px;right:28px;bottom:20px;transform:none;width:auto;max-height:88px;min-height:42px;padding:13px 34px 13px 18px;background:linear-gradient(105deg,#1c293af7,#0b1220ed);border:1px solid #aeb9ce40;border-left:3px solid var(--accent);border-radius:4px 4px 12px 4px;text-align:left;font-size:15px;line-height:1.5;}
 #pkText{overflow-wrap:anywhere;}
-/* Keep the portrait as the FX anchor while the info panel swaps sides. */
-@media(min-width:761px) and (min-height:501px){
-  #pkField{
-    --portrait:clamp(104px,min(18vw,27dvh),300px);
-    --stats:clamp(184px,18vw,292px);
-    --spacing:clamp(6px,1vw,16px);
-  }
-  #pkEnemyZone,#pkAllyZone{left:var(--battle-edge);right:calc(var(--battle-edge) + var(--menu-width) + 20px)}
-  #pkEnemyZone{top:max(54px,calc(50dvh - min(37dvh,390px)))}
-  #pkAllyZone{bottom:max(80px,calc(50dvh - min(35dvh,370px)))}
-  #pkField .pkSprites:has(.duelCard ~ .duelCard){
-    --portrait:clamp(90px,min(13vw,22dvh),220px);
-    --stats:clamp(170px,15vw,220px);
-    gap:12px;
-  }
-  #pkField .duelCard:not(.summon){
-    --w:calc(var(--stats) + var(--portrait) + var(--spacing));
-    flex-direction:row-reverse;gap:var(--spacing);
-  }
-  #pkField .duelCard.enemy:not(.summon){flex-direction:row}
-  #pkField .dcAffinity{font-size:11px}
-  #pkField .duelCard:not(.summon) :is(.dcText,.pkNum){font-size:13px}
-  #pkField :is(.pkMini,.pkHpLbl,.pkPct,.pkSpNum,.pkLv){font-size:11px}
-  #pkField .pkTrack{height:9px}
-  #pkField .pkTrack.thin{height:6px}
-  #pkTextBox #pkText{font-size:15px}
-}
-@media(min-width:761px) and (max-width:980px) and (min-height:501px){
-  #battleOverlay{--menu-width:270px;--battle-edge:14px}
-}
-@media(min-width:1000px) and (min-height:720px){
-  #pkField :is(.dcName,.dcText,.dcBars,.dcAffinity){padding-block:6px}
-  #pkField .dcBars{gap:9px;padding-bottom:12px}
-  #pkField .dcAffinity{font-size:12px}
-  #pkField .duelCard:not(.summon) .pkNum{font-size:14px}
-}
-@media(min-width:761px) and (max-height:700px){
- .pkName{font-size:13px;}.dcAffinity{font-size:9px;}.dcBars{gap:5px;}
- #pkEnemyZone{top:54px;}#pkAllyZone{bottom:76px;}#pkTurn{top:14px;}#battleControls{top:14px;}#pkSB{top:60px;}
- #pkMenu{max-height:calc(100dvh - 145px);}#pkMenu .pkBtn{min-height:45px;padding:8px 12px;font-size:14px;}
-}
 @media(max-width:760px){
  #battleOverlay{--menu-width:calc(100vw - 20px);}
  #pkTurn{top:12px;left:10px;padding:6px 8px;gap:8px;font-size:10px;}.pkTk{font-size:8px;}.pkTr b{font-size:12px;}.pkTr:nth-child(2){display:none;}
@@ -353,7 +312,7 @@
  #pkMenu{max-height:34dvh;}#pkMenu .pkBtn{min-height:39px;padding:5px 8px;font-size:11px;}.touch-ui #pkMenu[data-mode=main] .pkTouchHint{display:none;}
  #battleOverlay #pkBottom #pkTextBox{padding:5px 24px 5px 8px;font-size:11px;}
 }
-@media(min-width:520px) and (max-height:500px){
+@media(min-width:520px) and (max-width:760px) and (max-height:500px), (min-width:761px) and (max-height:359px){
  #battleOverlay .summon .pkHpLbl{position:absolute;clip-path:inset(50%)}
  #battleOverlay .summon .pkNum{grid-column:1 / -1;text-align:center}
  #battleOverlay{--menu-width:min(40vw,285px);--commands-space:calc(var(--menu-width) + 28px)}
@@ -379,4 +338,174 @@
  #pkField .duelCard{--portrait:54px;gap:2px}
  #pkMenu[data-mode=main] .pkBtn{padding:4px 6px;font-size:11px;gap:5px}
  #battleOverlay #pkBottom #pkTextBox{max-height:42px}
+}
+#pkCommander,#pkLocation{display:none}
+@media(min-width:761px) and (min-height:360px){
+  #battleOverlay{
+    --edge:clamp(16px,3vw,72px);
+    --dock-gap:clamp(10px,3dvh,32px);
+    --dock:clamp(168px,32dvh,310px);
+    --caption:clamp(32px,5.5dvh,52px);
+    --inset:clamp(8px,1.6dvh,16px);
+    --field-top:clamp(58px,9dvh,100px);
+    --field-height:calc(100dvh - var(--field-top) - var(--dock) - var(--dock-gap) - 6px);
+    --gold-line:#dfb77273;
+  }
+  #pkLocation{
+    display:flex;align-items:center;gap:14px;position:absolute;left:50%;top:42px;
+    transform:translate(-50%,-50%);z-index:3;font-size:13px;font-weight:700;
+    text-transform:uppercase;letter-spacing:3px;color:#ffe4b2;text-shadow:0 2px 5px #000;
+  }
+  #pkLocation::before,#pkLocation::after{content:'';width:5vw;height:1px;background:linear-gradient(90deg,transparent,#ffda91)}
+  #pkLocation::after{transform:scaleX(-1)}
+  #pkField.escapedArena::before{display:none}
+  #pkTurn{left:var(--edge)}
+  #battleControls{right:var(--edge)}
+  #pkSB{top:68px;right:50%;transform:translateX(50%);max-width:36vw}
+  /* The two columns share the space above the command panel. */
+  #pkAllyZone,#pkEnemyZone{
+    top:var(--field-top);height:var(--field-height);
+    align-items:center;width:clamp(300px,30vw,470px);max-width:40vw;
+  }
+  #pkAllyZone{left:var(--edge);right:auto}
+  #pkEnemyZone{right:var(--edge);left:auto}
+  #pkField .pkSprites{
+    flex-direction:column;width:100%;max-height:100%;gap:clamp(22px,3dvh,38px);
+    padding:24px 6px 10px;overflow-y:auto;overflow-x:hidden;
+    --portrait:min(11vw,18dvh,186px);
+  }
+  #pkField .duelCard{
+    --w:100%;--pad:clamp(7px,1vw,16px);flex-direction:row-reverse;align-items:stretch;
+    background:linear-gradient(110deg,#0e1727f7 35%,color-mix(in srgb,var(--team) 17%,#101727));
+    border:1px solid color-mix(in srgb,var(--team) 50%,transparent);
+    border-inline-start:3px solid var(--team);border-radius:5px;
+    box-shadow:0 5px 12px #0006,inset 0 0 0 3px #070b1380;
+  }
+  #pkField .enemy{flex-direction:row;border-inline-width:1px 3px}
+  #pkField .duelCard:is(.active,.targeted,.threat-ready){
+    border-color:var(--team);box-shadow:0 0 14px color-mix(in srgb,var(--team) 18%,transparent),inset 0 0 0 3px #070b1380;
+  }
+  #pkField .dcInfo{flex:1;background:none;border:none;box-shadow:none}
+  #pkField .dcArt{margin:5px;max-width:40%;border-radius:0;overflow:visible}
+  #pkField .dcArt .glyph{font-size:calc(var(--size)*.38)}
+  #pkField .dcName{background:none;padding-block:8px 5px}
+  #pkField .pkName{font-size:clamp(14px,1.2vw,20px)}
+  #pkField .dcText{font-size:13px}
+  #pkField .dcBars{gap:7px;padding-block:7px 10px}
+  #pkField .pkTrack{height:9px}
+  #pkField .pkTrack.thin{height:6px}
+  #pkField .pkNum{font-size:13px}
+  #pkField .dcAffinity{font-size:11px;padding-block:5px}
+  #pkField .summon .dcArt{--size:min(80px,var(--portrait,80px))}
+  #pkField .summon{--pad:12px}
+  #pkField .pkSprites:has(.duelCard:nth-child(3)){
+    --portrait:clamp(62px,(var(--field-height) - 116px)/3,154px);
+    gap:21px;
+  }
+  #pkField .pkSprites:has(.duelCard:nth-child(3)) .dcInfo>*{padding-block:3px}
+  /* Keep a stable footprint across commands, skills, target choices and the bag. */
+  #pkBottom{
+    position:absolute;inset:auto 0 var(--dock-gap);margin:auto;width:clamp(800px,70vw,1080px);
+    max-width:calc(100% - 32px);height:var(--dock);display:grid;
+    grid-template:var(--caption) minmax(0,1fr) / min(26%,var(--dock) - var(--caption)) minmax(0,1fr);
+    border:1px solid var(--gold-line);border-radius:7px;
+    background:linear-gradient(110deg,#202a3afc,#0b101bfa 56%);box-shadow:0 12px 35px #0009,inset 0 0 0 4px #080c1570;
+  }
+  #battleOverlay #pkBottom #pkTextBox{
+    position:relative;inset:auto;grid-column:1/-1;min-height:0;max-height:none;width:100%;
+    border:0;border-bottom:1px solid var(--gold-line);border-radius:6px 6px 0 0;
+    background:linear-gradient(90deg,#422f22a1,#84613740 45%,#191e2c);
+    padding:0 30px;display:grid;align-items:safe center;text-align:center;
+    color:#ffe7bf;font-size:clamp(13px,1.1vw,17px);line-height:1.35;
+  }
+  #pkBottom:has(#pkMenu:empty){
+    display:block;height:auto;bottom:calc(var(--dock-gap) + 16px);
+  }
+  #battleOverlay #pkBottom:has(#pkMenu:empty) #pkTextBox{
+    padding:18px 32px;min-height:60px;max-height:28dvh;font-size:clamp(14px,1.3vw,19px);
+  }
+  #pkBottom:has(#pkMenu:not(:empty)) #pkCommander{
+    display:grid;position:relative;margin:var(--inset);margin-right:0;overflow:hidden;
+    place-items:center;isolation:isolate;pointer-events:none;color:#f9ce87;
+    background:radial-gradient(ellipse at 50% 58%,#896e46,#352e29 60%,#131621);
+    border:1px solid var(--gold-line);border-radius:4px;
+  }
+  #pkCommander svg{position:absolute;width:96%;height:96%;opacity:.6}
+  #pkCommander img{position:absolute;bottom:4%;height:90%;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 6px #0009)}
+  #pkCommander strong{
+    position:absolute;bottom:0;width:100%;padding:18px 6px 8px;text-align:center;
+    background:linear-gradient(transparent,#080e1aed 65%);font-size:clamp(12px,1.1vw,17px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #pkBottom #pkMenu:not(:empty){
+    position:relative;inset:auto;transform:none;width:auto;min-height:0;max-height:none;
+    margin:var(--inset);background:none;border:0;border-radius:0;box-shadow:none;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,1.1dvh,11px);
+    align-content:start;grid-auto-rows:auto;
+  }
+  #pkBottom #pkMenu[data-mode=main]:not(:empty){grid-template-rows:1fr 1fr .72fr;align-content:stretch;grid-auto-rows:auto}
+  #pkBottom #pkMenu[data-mode=dialogue]:not(:empty){display:flex}
+  #pkBottom #pkMenu::after,#pkBottom .pkMenuHeading{display:none}
+  #pkMenu .pkLossPreview{grid-column:1/-1;padding:6px 12px}
+  #pkMenu .pkBtn{
+    min-width:0;min-height:42px;border:1px solid #abbdd33b;border-radius:4px;
+    background-color:#26344a66;padding:6px clamp(8px,1vw,16px);gap:9px;
+    font-size:clamp(13px,1.12vw,17px);overflow-wrap:anywhere;
+  }
+  #pkMenu[data-mode=main] .pkBtn{min-height:0;padding-block:2px}
+  #pkMenu:not([data-mode=main]) .pkBtnSub{max-width:52%}
+  #pkMenu[data-mode=dialogue] .pkBtnSub{max-width:none}
+  #pkMenu .pkBtn:enabled:hover{border-color:#f3cf8d}
+  #pkMenu .pkBtn.kb:enabled:not(.pkSurrender){border-color:#ffdfa1}
+  #pkMenu[data-mode=main] :is(.fgoTalk,.pkSurrender){font-size:clamp(12px,1vw,15px)}
+  #pkMenu[data-mode=main] :is(.fgoTalk,.pkSurrender) svg{width:19px}
+  #pkMenu[data-mode=main] .pkBtnSub{max-width:40%}
+  #pkMenu[data-mode=main] .pkBtnLbl{white-space:nowrap}
+  #pkMenu[data-mode=surrender] .fgoBack{order:0}
+  #pkMenu .pkBtnSub{font-size:clamp(11px,.9vw,13px)}
+  #pkMenu[data-mode=dialogue] .pkBtn{min-height:42px}
+}
+@media(min-width:761px) and (min-height:360px) and (max-height:760px){
+  #battleOverlay{--dock-gap:10px;--inset:8px;--edge:20px}
+  #pkTurn,#battleControls{top:10px}
+  #pkLocation{top:30px}
+  #pkSB{top:48px}
+  #pkField .pkSprites{--portrait:min(11vw,17dvh);gap:20px}
+  #pkField .pkSprites:has(.duelCard:nth-child(3)) .dcInfo>*{padding-block:1px}
+  #pkField .pkSprites:has(.duelCard:nth-child(3)) .dcBars{gap:2px}
+  #pkField .pkSprites:has(.duelCard:nth-child(3)) :is(.pkHpRow,.pkRageRow){min-height:10px;line-height:1}
+  #pkField .dcInfo>*{padding-block:3px}
+  #pkField .dcBars{gap:3px;padding-bottom:6px}
+  #pkField .dcText,#pkField .pkNum{font-size:11px}
+  #pkField .dcAffinity{font-size:10px}
+  #pkField .pkName{font-size:14px}
+  #pkMenu .pkBtn{min-height:36px;font-size:13px;gap:6px}
+  #pkMenu .pkBtnSub{font-size:11px}
+  #pkMenu[data-mode=main] .pkBtnIco svg{width:18px;height:18px}
+}
+@media(min-width:761px) and (max-width:1060px){
+  #pkLocation{display:none}
+  #pkField .dcSide{display:none}
+  #pkMenu[data-mode=main] .pkBtn{gap:5px;font-size:12px}
+  #pkMenu .pkBtnSub{font-size:10px}
+  #pkMenu[data-mode=main] .pkBtnIco{width:20px}
+  #pkMenu[data-mode=main] .pkBtnIco svg{width:18px;height:18px}
+}
+@media(min-width:761px) and (min-height:360px) and (max-height:500px){
+  #battleOverlay{--dock:150px;--caption:24px;--inset:5px;--dock-gap:6px;--edge:12px}
+  #pkTurn,#battleControls{top:5px}
+  #pkTurn{padding:5px 8px}
+  #battleControls button{min-height:32px;padding:4px 10px}
+  #battleOverlay{--field-top:38px}
+  #pkField .pkSprites{padding-block:23px 4px}
+  #pkField .dcInfo>*{padding-block:1px}
+  #pkField .dcBars{gap:2px;padding-bottom:3px}
+  #pkField .pkHpRow,#pkField .pkRageRow{min-height:10px}
+  #pkField .dcAffinity{font-size:9px}
+  #pkBottom #pkMenu:not(:empty){gap:4px}
+  #pkMenu .pkBtn{padding:3px 7px}
+  #pkMenu .pkLossPreview{gap:2px 12px;font-size:11px}
+  #pkMenu .pkLossPreview strong{font-size:13px}
+  #pkCommander strong{padding-bottom:3px}
+  #battleOverlay #pkBottom #pkTextBox{font-size:11px}
 }

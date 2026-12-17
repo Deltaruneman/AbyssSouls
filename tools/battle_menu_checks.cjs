@@ -18,7 +18,7 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
  };
  const height=await evaluate("document.querySelector('#pkMenu').offsetHeight");
  await hover('#pkMenu .buster');
- assert(await evaluate(`!!document.querySelector('#pkPreview .damage')&&document.querySelector('#pkPreview').getBoundingClientRect().right<document.querySelector('#pkMenu').getBoundingClientRect().left`));
+ assert(await evaluate(`!!document.querySelector('#pkPreview .damage')&&document.querySelector('#pkPreview').getBoundingClientRect().bottom<document.querySelector('#pkBottom').getBoundingClientRect().top`));
  await key('ArrowDown');
  assert(await evaluate("document.querySelector('#pkMenu .kb').getAttribute('aria-describedby')==='pkPreview'"));
  await screenshot('skill-preview');
@@ -45,6 +45,15 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   })()`),name+' summon HP overflow');
   const layout=await evaluate(`(()=>{const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height};};return {menu:rect(document.querySelector('#pkMenu')),auto:rect(document.querySelector('#pkAuto')),player:rect(document.querySelector('.duelCard.player')),enemy:rect(document.querySelector('.duelCard.enemy'))};})()`);
   for(const [part,r]of Object.entries(layout)){assert(r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1,name+' clips '+part+': '+JSON.stringify(r));}
+  if(width>760 && height>=360){
+    assert(layout.player.right<layout.enemy.x,name+' teams should face each other');
+    assert(await evaluate(`(()=>{
+      const portrait=document.querySelector('#pkCommander img'),[attack,bag,guard,ult]=[...document.querySelectorAll('#pkMenu button')].map(b=>b.getBoundingClientRect());
+      const p=portrait.getBoundingClientRect();
+      return portrait.naturalWidth>0 && p.width>0 && p.right<attack.left && attack.top===bag.top &&
+        attack.bottom<guard.top && guard.top===ult.top && guard.left===attack.left && ult.left===bag.left;
+    })()`),name+' portrait and four primary actions');
+  }
   assert(layout.player.right<=layout.menu.x+1||layout.player.bottom<=layout.menu.y+1,name+' menu covers player');
   assert(layout.enemy.right<=layout.menu.x+1||layout.enemy.bottom<=layout.menu.y+1,name+' menu covers enemy');
   assert(await evaluate(`(()=>{
@@ -59,7 +68,7 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   })()`),name+' clipped status, portrait or prompt');
   assert(await evaluate(`[...document.querySelectorAll('.duelCard:not(.summon)')].every(card=>{
     const art=card.querySelector('.dcArt').getBoundingClientRect(),bars=card.querySelector('.dcBars').getBoundingClientRect();
-    return innerWidth>760&&innerHeight>500 ? art.right<=bars.left+1||bars.right<=art.left+1 : art.bottom<=bars.top+1;
+    return innerWidth>760&&innerHeight>=360 ? (card.classList.contains('enemy')?art.right<=bars.left+1:bars.right<=art.left+1) : art.bottom<=bars.top+1;
   })`),name+' portrait overlaps stats');
   await screenshot('battle-menu-'+name);
  }

@@ -18,7 +18,7 @@
    ========================================================================= */
 (function(){
 
-const LT="LOA TRƯỜNG", W="WIBU VIỆT NHẬT", L="CHÀNG LÍNH NGU LAM", T="TRỌNG", B="TOBY", D="CHÓ CỦA TOBY", ME="{P}", TIU="{TIU}";
+const LT="LOA TRƯỜNG", W="WIBU VIỆT NHẬT", L="CHÀNG LÍNH NGU LAM", T="TRỌNG", B="TOBY", D="IGGY", ME="{P}", TIU="{TIU}";
 const say  = (spk,text,extra)=>Object.assign({spk,text},extra||{});
 const nar  = (text,extra)=>say("",text,extra);
 const ask  = (spk,text,choices,extra)=>Object.assign({spk,text,choices},extra||{});
@@ -577,7 +577,7 @@ window.DLG = {
       [
         say(B,"Mình kể cậu nghe chuyện này nhé. Con chó này không phải của mình."),
         say(B,"Nó là chú chó hoang ở ngõ trước ký túc xá. Ngày đầu mình đến đây, nó là sinh vật đầu tiên chịu chạy lại với mình."),
-        say(B,"Mình đặt tên nó là 'Friend'. Nhưng mọi người gọi nó là 'cái con chó của thằng Tây'."),
+        say(B,"Mình đặt tên nó là 'Iggy'. Nhưng mọi người gọi nó là 'cái con chó của thằng Tây'."),
         say(D,"Gâu."),
         ask(B,"Cậu là người bạn thứ hai của mình ở đây. Cuối cùng chỉ có một suất tốt nghiệp... cậu có bỏ mình lại không?",[
           opt("Mình hứa. Dù thế nào, mình cũng sẽ nhớ cậu.",{trust:1,set:{promised_TOBY:true}},[

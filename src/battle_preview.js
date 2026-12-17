@@ -54,12 +54,15 @@
     if(!anchor)return;
     const m=menu.getBoundingClientRect(),b=anchor.getBoundingClientRect();
     if(!anchor.isConnected||b.bottom<=m.top||b.top>=m.bottom)return hide();
-    const side=m.left>=300,gap=10;
+    const dock=document.getElementById('pkBottom'),gap=10;
+    const docked=getComputedStyle(dock).display==='grid';
+    const side=!docked&&m.left>=300;
+    const ceiling=docked?dock.getBoundingClientRect().top:m.top;
     panel.style.width=Math.min(356,(side?m.left:innerWidth)-gap*2)+'px';
-    panel.style.maxHeight=((side?innerHeight:m.top)-gap*2)+'px';
+    panel.style.maxHeight=((side?innerHeight:ceiling)-gap*2)+'px';
     const {width,height}=panel.getBoundingClientRect();
     const left=side?m.left-width-gap:(innerWidth-width)/2;
-    let top=m.top-height-gap;
+    let top=ceiling-height-gap;
     if(side){
       const bottom=innerHeight-height-gap;
       top=Math.max(gap,Math.min((b.top+b.bottom-height)/2,bottom));

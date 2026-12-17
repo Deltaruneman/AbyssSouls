@@ -386,7 +386,7 @@
       const a=s.worldActors?.TIU;
       return !!(s.tiuOn&&Hunt.canDetect(s)&&s.tiuChase?.active&&a&&a.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&Math.hypot(a.x-player.x,a.y-player.y)<.7);
     }
-    return {ensure,plan,patrol,update,follow,touching,path,roomStep,detect,playerMoved,visible,sightOutline,sightRadius};
+    return {ensure,plan,patrol,update,follow,move,touching,path,roomStep,detect,playerMoved,visible,sightOutline,sightRadius};
   }
   root.WorldActors={create};
   if(typeof module!=='undefined')module.exports=root.WorldActors;
