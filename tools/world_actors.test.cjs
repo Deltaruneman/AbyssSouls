@@ -15,10 +15,11 @@ test('the opening head start suspends movement and contact, including a nearby N
   Object.assign(s,{firstSight:'armed',tiuOn:true,monsterRoom:'A'});
   const hunter=s.worldActors.TIU;
   Object.assign(hunter,{room:'A',x:18,y:4.5,faceX:1,faceY:0});
-  Object.assign(s.worldActors.WIBU,{x:18,y:4.5});
+  Object.assign(s.worldActors.WIBU,{x:17.4,y:4.5});
   const tick=()=>engine.update(s,.05,{ids:['WIBU'],player,onNpcCaught:()=>assert.fail('caught a student during the head start')});
   tick();assert(s.tiuChase.active);
   s.firstSight='running';s.tiuChase.headStart=2.5;
+  s.worldActors.WIBU.x=18;
   for(let i=0;i<50;i++){
     assert(!engine.touching(s,player));tick();assert.equal(hunter.x,18);
   }
@@ -240,10 +241,70 @@ test('the hunter can investigate a known position around obstacles in every camp
   }
 });
 
+test('TIU switches between the player and the closest visible student without locking on',()=>{
+  const {s,engine,player}=fixture();
+  s.tiuOn=true;s.monsterRoom='A';s.npcRoom.LINH='A';
+  const ids=['WIBU','LINH'],a=engine.ensure(s,ids),hunter=a.TIU;
+  Object.assign(hunter,{x:4.5,y:4.5,faceX:1,faceY:0});
+  Object.assign(a.WIBU,{x:9.5,y:4.5});
+  Object.assign(a.LINH,{x:11.5,y:4.5});
+  player.x=8.5;
+  assert(engine.detect(s,player));
+  player.x=12;
+  // The nearest NPC is five tiles away, outside the old interception radius.
+  assert(!engine.detect(s,player));assert.equal(hunter.prey,'WIBU');
+  assert(!s.tiuChase.active);assert.equal(s.tiuHunt.focus,null);
+  hunter.preyUntil=999;
+  a.LINH.x=8.5;
+  assert(!engine.detect(s,player));assert.equal(hunter.prey,'LINH');
+  player.x=6.5;
+  assert(engine.detect(s,player));assert(!hunter.prey&&s.tiuChase.active);
+  assert.equal(s.tiuHunt.focus.x,6.5);
+});
+test('an unseen or ineligible NPC cannot pull TIU away from a visible player',()=>{
+  const {s,engine,player}=fixture();
+  s.tiuOn=true;s.monsterRoom='A';player.x=10.5;
+  const a=engine.ensure(s,['WIBU']),hunter=a.TIU;
+  Object.assign(hunter,{x:4.5,y:4.5,faceX:1,faceY:0});
+  Object.assign(a.WIBU,{x:6.5,y:4.5});
+  assert(!engine.detect(s,player));assert.equal(hunter.prey,'WIBU');
+  a.WIBU.y=6.5; // Across the row of seats.
+  assert(engine.detect(s,player));assert(!hunter.prey);
+  a.WIBU.y=4.5;a.WIBU.caughtUntil=100;
+  assert(engine.detect(s,player));
+  delete a.WIBU.caughtUntil;
+  assert(engine.detect(s,player,()=>false,[])); // No independent NPCs in the room.
+  s.npcRoom.WIBU='FIELD';
+  assert(engine.detect(s,player)); // Stale sprite before ensure() must not break a chase.
+  s.npcRoom.WIBU='A';
+  s.invulnUntil=100;
+  assert(!engine.detect(s,player));assert.equal(hunter.prey,'WIBU');
+  a.WIBU.room='B';
+  assert(!engine.detect(s,player));assert(!hunter.prey);
+});
+test('contact range cannot see or catch through two solid corners',()=>{
+  const engine=Actors.create({maps:{A:{tiles:[[0,1],[1,0]]}},rooms:{A:{connects:[]}}});
+  const s={tiuOn:true,gameMinutes:1,invulnUntil:0,tiuChase:{active:true},worldActors:{TIU:{room:'A',x:.8,y:.8}}};
+  const player={room:'A',x:1.2,y:1.2};
+  assert(!engine.detect(s,player));assert(!engine.touching(s,player));
+});
+test('contact resolves against the nearest visible target even when several overlap',()=>{
+  const {s,engine,player}=fixture();
+  s.tiuOn=true;s.monsterRoom='A';s.npcRoom.LINH='A';
+  const ids=['WIBU','LINH'],a=engine.ensure(s,ids),caught=[];
+  Object.assign(a.TIU,{x:4.5,y:4.5});
+  Object.assign(a.WIBU,{x:5.1,y:4.5});
+  Object.assign(a.LINH,{x:4.8,y:4.5});
+  player.x=4.6;
+  const tick=()=>engine.update(s,0,{ids,player,onNpcCaught:id=>caught.push(id)});
+  tick();assert(engine.touching(s,player));assert.deepEqual(caught,[]);
+  player.x=5;tick();assert.deepEqual(caught,['LINH']);
+});
 test('intercepting a nearby student ends the player chase immediately',()=>{
   const {s,engine,player}=fixture();s.tiuOn=true;s.monsterRoom=player.room;
   const a=engine.ensure(s,['WIBU']);Object.assign(a.TIU,{x:4.5,y:4.5,faceX:1,faceY:0});player.x=10.5;
   Object.assign(a.WIBU,{x:3.5,y:4.5});
+  assert(engine.detect(s,player,()=>false,[]));
   const caught=[];
   for(let i=0;i<200&&!engine.touching(s,player);i++){
     engine.update(s,.05,{ids:['WIBU'],player,onNpcCaught:id=>caught.push(id)});

@@ -4,7 +4,7 @@ module.exports=async function({evaluate,waitFor,send,sleep,screenshot,key}){
  const clone=x=>JSON.parse(JSON.stringify(x));
  function fixture(night=1){
   const d=clone(base);Object.assign(d.state,{chapter:1,night,playerRoom:'A',tdRoom:'A',tdX:6.5,tdY:4.5,gameMinutes:20,introPending:false,escapedRooftop:false,tiuOn:false,monsterRoom:'E',invulnUntil:0,
-   activeEvents:{},guardians:{},guardianPending:null,scavenge:{},npcApproach:undefined,tiuHunt:undefined,tiuChase:{active:false,rooms:0,cooldownUntil:0},
+   activeEvents:{},guardians:{},guardianPending:null,scavenge:{},npcApproach:undefined,tiuHunt:undefined,firstSight:'done',tiuChase:{active:false,rooms:0,cooldownUntil:0},
    nextMonsterMoveAt:9999,nextEventAt:9999,npcRoom:{WIBU:'FIELD',LINH:'A',TRONG:'FIELD',TOBY:'FIELD'},
    worldActors:{LINH:{room:'A',x:5.5,y:4.5,to:null,idle:99}},
    npcWorld:{v:1,nextId:1,nextThink:9999,battles:[],tasks:{},cooldowns:{WIBU:9999,LINH:9999,TRONG:9999,TOBY:9999},pairs:{},history:[]}});
@@ -64,6 +64,7 @@ module.exports=async function({evaluate,waitFor,send,sleep,screenshot,key}){
  // A remote map click cannot bypass pursuit. Move the fixture to each
  // actual doorway, then use the same controls as ordinary map travel.
  const chase=fixture(3);chase.state.tiuOn=true;chase.state.monsterRoom='A';
+ chase.state.npcRoom.LINH='FIELD';
  chase.state.worldActors.TIU={room:'A',x:1.5,y:4.5,to:null,idle:0};chase.state.tiuChase={active:true,rooms:0,cooldownUntil:0};
  await load(chase);await waitFor("document.querySelector('#tiuLastSeen').textContent.includes('3 lần')");
  await key('m','KeyM');await waitFor("S.paused&&document.querySelector('#mapTravelHint').textContent.includes('cửa')");

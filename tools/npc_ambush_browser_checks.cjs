@@ -8,7 +8,7 @@ module.exports=async function({evaluate,key,click,waitFor,screenshot,send,sleep,
     await send('Page.reload');await waitFor(`typeof TiuGame!=='undefined'`);await click('#continueBtn');await waitFor(`TiuGame.canExplore()&&RoomTiles.status().lastRoom==='A'`);await sleep(100);
   }
   await load(fixture);
-  assert(await evaluate('RPG.player().quests?.WIBU?.step===0'),'Existing save should unlock the quest');
+  assert(await evaluate('!RPG.player().quests?.WIBU'),'Trust alone must not start a quest after loading');
   const positions=await evaluate(`(()=>{const probe=NPCWorld.create({RPG,Combat:RPGCombat,maps:TD_MAPS,rooms:{}}),g=probe.eventGoal('A'),p=[[0,1],[0,-1],[1,0],[-1,0]].map(([x,y])=>[g.x+x,g.y+y]).find(([x,y])=>[0,2,4,9].includes(TD_MAPS.A.tiles[Math.floor(y)]?.[Math.floor(x)]));return {g,p};})()`);
   const working=structuredClone(fixture);working.state.activeEvents.A={start:20,deadline:1000};working.state.npcWorld.tasks.WIBU={room:'A',progress:0};working.state.duelDone.WIBU=true;
   Object.assign(working.state.worldActors.WIBU,positions.g);[working.state.tdX,working.state.tdY]=positions.p;
@@ -37,8 +37,13 @@ module.exports=async function({evaluate,key,click,waitFor,screenshot,send,sleep,
   await load(conversation);
   assert(await evaluate('!RPG.player().quests?.WIBU'),'No quest at zero trust');
   await key('e','KeyE');await click('#mgFooter button.primary');await finishDialogue();await waitFor('TiuGame.canExplore()');
-  assert(await evaluate("RPG.player().quests.WIBU.step===0&&!RPG.canRecruit(RPG.get('WIBU')).ok"));
+  assert(await evaluate("!RPG.player().quests?.WIBU&&!RPG.canRecruit(RPG.get('WIBU')).ok"));
   assert(await evaluate(`RPG.get('WIBU').trust===1&&RPG.get('WIBU').dialogueTrustStages['1']===true`),'First conversation did not award trust');
+  await key('q','KeyQ');
+  assert(await evaluate("!document.querySelector('#mgBody').textContent.includes('Chiếc máy chơi game hỏng')&&!document.querySelector('#pinnedTaskBody').textContent.includes('Chiếc máy chơi game hỏng')"));
+  await key('Escape');await key('e','KeyE');await click('[data-npc-action="quest"]');
+  await waitFor("RPG.player().quests.WIBU.accepted && document.querySelector('#mgTitle').textContent.includes('1/2')");
+  await key('Escape');await waitFor('TiuGame.canExplore()');
   await key('Escape');await click('#pauseSaveBtn');const talked=await evaluate(`JSON.parse(localStorage.getItem('uit_savegame_v2'))`);assert.equal(talked.rpg.fighters.WIBU.trust,1);assert(talked.rpg.fighters.WIBU.dialogueTrustStages['1']);
   assert.equal(talked.rpg.fighters.PLAYER.quests.WIBU.step,0);
   await load(talked);

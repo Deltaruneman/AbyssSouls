@@ -9,16 +9,24 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep,click}
   await screenshot('guide-toby');
   await evaluate("S.talked.TOBY=true;S.scavenge={A:'wire'}");
   await waitFor("targets.includes('pickup-')");
-  await evaluate("RPG.player().quests={TOBY:{step:0}}");
+  await evaluate("RPG.get('TOBY').trust=1;Object.assign(S.worldActors.TOBY,{x:S.tdX,y:S.tdY-1,to:null,idle:999})");
+  await waitFor("TiuGame.touchState().interaction.includes('TOBY')");
+  await key('e','KeyE');
+  await waitFor("document.querySelector('[data-npc-action=quest]:enabled')");
+  assert(await evaluate("!RPG.player().quests?.TOBY&&!document.querySelector('#mgFooter').textContent.includes('Chú chó đi lạc')"));
+  await click('[data-npc-action=quest]');
+  await waitFor("RPG.player().quests.TOBY.accepted&&document.querySelector('#mgTitle').textContent.includes('Chú chó đi lạc')");
+  await click('#mgFooter button');
   await waitFor("document.querySelector('#nightBrief').textContent.includes('Iggy')&&document.querySelector('#modal-node-FIELD.guide-end')");
   await evaluate("delete RPG.player().quests.TOBY;S.activeEvents={C:{start:S.gameMinutes,deadline:S.gameMinutes+100}}");
   await waitFor("document.querySelectorAll('#miniMapSvgWrap .guide-edge').length===2&&document.querySelector('#modal-node-C.guide-end')&&targets.includes('exit-E')");
   await screenshot('guide-route');
   await key('m','KeyM');await screenshot('guide-map');await key('Escape');
   await waitFor("TiuGame.canExplore()");
-  await evaluate(`S.activeEvents={};S.tiuOn=true;S.invulnUntil=0;
+  await evaluate(`S.activeEvents={};S.tiuOn=true;S.invulnUntil=0;S.npcRoom.TOBY='FIELD';
     S.monsterRoom='A';S.worldActors.TIU={room:'A',x:9.5,y:5.5,faceX:0,faceY:1,to:null,idle:0};`);
   await waitFor("S.paused&&S.firstSight==='warning'&&document.querySelector('.firstSight')");
+  await evaluate('targets.length=0');
   const time=await evaluate('S.gameMinutes');
   await sleep(1400);assert.equal(await evaluate('S.gameMinutes'),time);
   await screenshot('guide-sight');
@@ -31,12 +39,12 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep,click}
   await waitFor("S.firstSight==='running'&&S.tiuChase.headStart>0&&TiuGame.canExplore()");
   const pos=await evaluate("S.worldActors.TIU.x");
   await sleep(300);assert.equal(await evaluate("S.worldActors.TIU.x"),pos);
-  assert(await evaluate("document.querySelector('#miniMapSvgWrap.escape-route .guide-next')"));
+  assert(await evaluate("!document.querySelector('.guide-next,.guide-end,.guide-edge')&&!targets.length"));
   await screenshot('guide-escape');
   const running=await evaluate("localStorage.getItem('uit_savegame_v2')");
   assert.equal(JSON.parse(running).state.firstSight,'running');
   for(let count=1;count<=2;count++){
-    const dest=await evaluate("document.querySelector('#miniMapSvgWrap .guide-next').dataset.room");
+    const dest=count===1?'E':'B';
     assert.notEqual(dest,await evaluate('S.prevRoom'));
     const oldInteraction=await evaluate("TiuGame.touchState().interaction");
     await require('./stage_at_exit.cjs')({evaluate,waitFor},dest);
@@ -44,7 +52,10 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep,click}
     await key('e','KeyE');
     await waitFor(`S.playerRoom==='${dest}'&&TiuGame.canExplore()&&S.tiuChase.rooms===${count}`);
   }
-  await waitFor("S.firstSight==='done'&&!S.tiuChase.active&&!document.querySelector('#miniMapSvgWrap.escape-route')");
+  await waitFor("S.firstSight==='done'&&!S.tiuChase.active");
+  await evaluate("S.activeEvents={C:{start:S.gameMinutes,deadline:S.gameMinutes+100}}");
+  await waitFor("document.querySelector('#nightBrief').textContent.includes('TÒA C')");
+  assert(await evaluate("!document.querySelector('.guide-next,.guide-end,.guide-edge')&&!targets.length"));
   await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(running)})`);
   await send('Page.reload');await waitFor("typeof TiuGame!=='undefined'");
   await click('#continueBtn');await waitFor("TiuGame.canExplore()&&S.firstSight==='running'");
@@ -54,8 +65,15 @@ module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep,click}
   assert.deepEqual(await evaluate("[RPG.player().drl,RPG.player().hp]"),stats);
   await click('#mgFooter button');
   await waitFor("JSON.parse(localStorage.getItem('uit_savegame_v2')).state.firstSight==='done'");
+  // A pre-update save could include a step-zero quest created solely by gaining trust.
+  await evaluate(`S.running=false;const legacy=JSON.parse(localStorage.getItem('uit_savegame_v2'));
+    legacy.rpg.fighters.PLAYER.quests={TOBY:{step:0},WIBU:{step:0,accepted:true}};
+    legacy.rpg.fighters.WIBU.trust=0;
+    localStorage.setItem('uit_savegame_v2',JSON.stringify(legacy))`);
   await send('Page.reload');await waitFor("typeof TiuGame!=='undefined'");
   await click('#continueBtn');await waitFor("TiuGame.canExplore()&&S.firstSight==='done'");
+  assert(await evaluate("!RPG.player().quests.TOBY&&RPG.player().quests.WIBU.accepted&&!document.querySelector('#pinnedTaskBody').textContent.includes('Iggy')"));
+  assert(await evaluate("!document.querySelector('.guide-next,.guide-end,.guide-edge')&&!document.querySelector('#nightBrief').textContent.includes('Nhặt')"));
   await evaluate("S.invulnUntil=0;Object.assign(S.worldActors.TIU,{x:S.tdX+.3,y:S.tdY})");
   await waitFor("!document.querySelector('#jumpscareOverlay').classList.contains('hidden')");
   console.log('PASS: first objective, pickup, Iggy quest, cross-room route, frozen introduction, head start, two exits, reload, one rescue and normal contact.');

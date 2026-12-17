@@ -50,7 +50,7 @@ Các nút hành động trên giao diện máy tính cũng có thể bấm trự
 
 Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, thể lực và dấu vết The TIU kèm số phút từ lần nhìn thấy. HP dưới hoặc bằng 25% được đánh dấu nguy cấp. Bấm **Nhiệm vụ** để ghim hoặc thu gọn tiến độ nhiệm vụ, thứ hạng, thời tiết, vị trí mini-boss, mảnh La Peace và các nhóm sinh viên. Có thể trả lời tin nhắn, luyện kỹ năng và báo cáo với đồng đội từ bảng này. Trong lúc bị truy đuổi, bảng tạm ẩn để bạn nhìn rõ đường chạy. Sơ đồ nhỏ và bản phóng to dùng chung các nút tòa nhà, đường nối và hướng xoay 90° theo chiều kim đồng hồ. Cổng của từng phòng nằm về phía khu đích trên sơ đồ; có thể đóng để mở rộng phòng. **Ca trực** mặc định đóng, chỉ mở một bảng phụ mỗi lần; thông báo quan trọng tự ẩn sau 4,5 giây. Nhãn tương tác nằm ở đáy phòng để không che NPC.
 
-**Theo dấu vàng** từ nhân vật đến NPC, vật phẩm hoặc cửa dẫn sang khu vực tiếp theo. Dấu **!** đánh dấu người cần gặp. Khi mục tiêu nằm ngoài màn hình, mũi tên ở rìa phòng chỉ hướng. Cả hai sơ đồ đều tô đường đi, cửa kế tiếp và điểm đến. Đến gần rồi nhấn **E** hoặc chạm **Tương tác**. Khi The TIU truy đuổi, dấu xanh thay cho dấu vàng và dẫn tới lối thoát.
+**Theo dấu vàng** từ nhân vật đến NPC, vật phẩm hoặc cửa dẫn sang khu vực tiếp theo. Dấu **!** đánh dấu người cần gặp. Khi mục tiêu nằm ngoài màn hình, mũi tên ở rìa phòng chỉ hướng. Cả hai sơ đồ đều tô đường đi, cửa kế tiếp và điểm đến. Đến gần rồi nhấn **E** hoặc chạm **Tương tác**. Chỉ dẫn tự động kết thúc khi The TIU phát hiện bạn lần đầu. Bạn vẫn có thể xem nhiệm vụ đã nhận trong Nhật ký.
 
 ## Vòng chơi
 
@@ -91,7 +91,7 @@ Menu chính lưu kỷ lục, thành tựu, hồ sơ sinh viên, ký ức và cá
 - **Đêm 3 – Chặn đường** giữ nhịp 14–24 phút, nghe thêm tiếng cửa và ưu tiên mai phục trên đường bạn thường đi trong 12 lần đổi phòng gần nhất, kể cả từ đêm trước. HUD, Nhật ký và bản đồ cảnh báo trước ít nhất 12 phút game. The TIU phải tự đi đến cửa. Mai phục hết hạn sau 60 phút, hai kế hoạch cách nhau ít nhất 90 phút. Khi bước vào phòng mai phục, bạn có hai phút game để phản ứng. Cắt đuôi sau ba lần đổi phòng.
 - **Ẩn nấp**. Vùng tím trên sàn cho biết tầm nhìn của The TIU. Nó nhìn xa theo hướng mũi tên, thấy cả phía sau ở cự ly gần và nhìn xa hơn về mọi phía khi truy đuổi. Bàn ghế và tường che tầm nhìn. Khi bị đuổi, khuất tầm mắt liên tục 3 giây để cắt đuôi. The TIU sẽ lục tìm ở chỗ vừa thấy bạn thêm 6 giây. Từ đêm 2, chạy thêm 2 ô trong cùng phòng sẽ để lộ vị trí.
 - **Thoát qua cửa**. Khi bị đuổi, hãy đến gần cửa và bấm E hoặc chọn phòng tương ứng trên bản đồ. Bản đồ lớn vẫn tạm dừng để bạn xem đường. Quay ngược qua cửa vừa dùng trong cuộc đuổi bắt không tăng số lần cắt đuôi.
-- Khi nhìn thấy bạn hoặc NPC, The TIU lao tới với tốc độ 8,6 ô/giây ở đêm đầu và 9,5 ô/giây ở đêm 3, nhanh hơn chạy nước rút. Tường và đồ đạc che tầm nhìn. NPC bỏ dở công việc hoặc trận đấu để chạy về cửa. The TIU có thể chuyển sang bắt một NPC ở gần trong lúc đuổi bạn. Căn tin trong giờ an toàn vẫn được bảo vệ.
+- The TIU đuổi người gần nhất trong tầm nhìn, có thể đổi mục tiêu giữa bạn và các NPC đang đi riêng. Tường và đồ đạc che tầm nhìn. Nó chạy 8,6 ô/giây ở đêm đầu và 9,5 ô/giây ở đêm 3, nhanh hơn chạy nước rút. NPC bỏ dở công việc hoặc trận đấu để chạy về cửa. Căn tin trong giờ an toàn vẫn được bảo vệ.
 - Khi bắt NPC, game tự xử lý trận đấu và ghi kết quả vào Nhật ký. NPC thua mất tối đa 5 ĐRL, thắng nhận EXP và ĐRL vấy bẩn. Sau một trận với NPC hoặc người chơi, dù thắng hay thua, The TIU tan biến và ngừng tuần tra trong **120 phút game**. Thời gian chờ tính từ khi kết thúc trận, được lưu cùng hành trình và hiển thị trên HUD. The TIU hồi sinh ở phòng khác, ưu tiên phòng trống. Nếu hết ca trước đó, nó không trở lại trong đêm này.
 
 - Khi The TIU bắt được bạn, đồng hồ và di chuyển tạm dừng. Cảnh The TIU lao tới kéo dài 0,9 giây rồi hiện **Đối đầu** và **Bỏ cuộc · Bad Ending**. Chọn **Đối đầu** để vào trận. Bạn vẫn có thể đầu hàng trong lượt chọn lệnh. Chế độ giảm chuyển động thay bằng ảnh tĩnh trong 0,45 giây. Âm lượng, tắt tiếng, rung và chớp đỏ theo cài đặt của bạn.
@@ -109,14 +109,14 @@ Thanh thời gian chuyển đỏ khi còn 5 giây. Ở các thử thách ngoài 
 | Tòa E | Nhập chuỗi hướng từ trái sang phải. Nếu sai, tiếp tục tại ô sáng. |
 | Thư viện | Xếp sách từ số 1 theo thứ tự tăng dần. Số sách tăng theo đêm. |
 
-Hướng dẫn tự động chỉ hiện một lần cho mỗi chủ đề trên trình duyệt này. Đóng bằng Esc cũng được ghi nhớ qua lần tải lại và hành trình mới. Dùng **H / Hướng dẫn** để chủ động xem lại, hoặc **Đặt lại tất cả** để bật lại các bài tự động.
+Hướng dẫn tự động chỉ hiện trước lần đầu gặp The TIU, mỗi chủ đề một lần trên trình duyệt này. Đóng bằng Esc cũng được ghi nhớ qua lần tải lại và hành trình mới. Dùng **H / Hướng dẫn** để chủ động xem lại bất cứ lúc nào.
 
 The TIU có thể gây sự cố ở một số phòng. Hãy đến nơi được báo trong mục tiêu đêm và hoàn thành mini-game trước khi hết hạn để nhận ĐRL. Thử thách có thể yêu cầu tìm hình khác biệt, chỉnh đèn, nối dây, trả lời câu hỏi, nhập chuỗi phím hoặc sắp xếp số. Đêm đầu cho người chơi thêm thời gian làm quen: The TIU tuần tra chậm hơn, các sự cố xuất hiện muộn hơn, thời hạn xử lý dài hơn và sự cố không lan dây chuyền. Từ các đêm sau, nhịp đe dọa tăng dần. Trong mini-game, đồng hồ thế giới tạm dừng; thử thách vẫn có bộ đếm riêng. Các ô hình, đèn, đầu dây, đáp án và sách đều điều khiển được bằng Tab/mũi tên và Enter. Chuỗi hướng nhận cả WASD; Esc bỏ cuộc. Mini-boss là thử thách tùy chọn. Đến phòng được ghi trên bảng **Nhiệm vụ**, tìm cổng **Màn sương** rồi đến gần và nhấn **E** (hoặc nút tương tác trên điện thoại). Xem tên và hình mini-boss rồi chọn **Bước vào màn sương** hoặc **Bỏ qua**. Mỗi trận có một mini-boss, không kèm hai tay sai. Thắng nhận ĐRL, EXP và linh kiện, còn thua có thể mất tối đa 3 ĐRL.
 
 ### NPC và đồng đội
 
 - **Wibu thận trọng** ưu tiên La Peace, đồ nhặt và tránh nguy hiểm. **Lính bảo vệ** dùng Bim bim đang sở hữu để giúp người bị thương. **Trọng hiếu chiến** tìm đối thủ mạnh khi đủ HP. **Toby cơ hội** săn đối thủ yếu và có thể lần theo người chơi yếu máu chưa đủ Tin tưởng. NPC bị thương nặng hoặc gặp The TIU sẽ rút lui. Hợp tác và đánh lén để lại ký ức, ảnh hưởng quyết định sau đó. Xem quy tắc cụ thể trong [P2 hành vi NPC và săn đuổi](docs/p2-behavior.md).
-- NPC có thể di chuyển giữa các phòng. Chọn phản hồi tích cực để tăng Tin tưởng. Nhiệm vụ riêng tự mở ở **1 điểm**, còn mời vào đội cần **2 điểm**.
+- NPC có thể di chuyển giữa các phòng. Chọn phản hồi tích cực để tăng Tin tưởng. Bạn có thể chọn **Nhiệm vụ riêng** từ **1 điểm** hoặc mời NPC vào đội từ **2 điểm**.
 - Người chơi và toàn bộ NPC bắt đầu **Lv1, EXP0** ở hành trình mới. NPC giữ cấp đã kiếm; không tăng cấp theo đêm hoặc bị đặt lại cấp ngẫu nhiên trước trận. Thắng đối thủ mạnh nhận nhiều EXP hơn, thắng đối thủ yếu nhận ít hơn. Sự cố cho tổng 12 EXP và 6/8/10 ĐRL theo đêm.
 - Từ đêm 2 của Chapter 1, Wibu có thể đi cùng Lính, Trọng có thể đi cùng Toby nếu cả hai còn thi đấu và chưa gia nhập đội bạn. Họ có thể di chuyển cùng nhau, chia điểm sự cố và tiếp viện khi phục kích nếu cùng phòng và chưa đủ thân với bạn. Các cặp ngừng hợp tác khi một người bị loại hoặc theo bạn.
 - Đối thủ càng về sau càng biết phòng thủ trước Ultimate, tập trung kết liễu mục tiêu ít HP và hồi phục lúc nguy cấp. Các trận NPC tự đấu cũng tăng độ khó theo đêm.
@@ -240,7 +240,7 @@ Từ lượt 2 (hoặc khi đối thủ còn nửa HP), tab **NÓI CHUYỆN** tr
 
 Tin tưởng nằm trong khoảng 0–3. Chọn phản hồi tích cực có thể nhận +1 ngay từ cuộc hội thoại đầu tiên. Mỗi cuộc hội thoại chỉ cộng một lần, kể cả khi tải lại. Chỉ bấm Nói chuyện chưa tự cộng điểm. Phản hồi tiêu cực có thể làm giảm Tin tưởng.
 
-Khi đạt **1 điểm**, nhiệm vụ riêng của NPC tự xuất hiện trong **Nhật ký (Q)**, kể cả khi tải bản lưu cũ đã đủ điểm. Tiến độ được giữ nếu Tin tưởng giảm. Gặp NPC và chọn **Nhiệm vụ riêng** để báo cáo từng bước. Nếu đã mời họ vào đội (cần **2 điểm**), bấm **Báo cáo** trên bảng Nhiệm vụ hoặc chọn tên họ trong Nhật ký.
+Khi đạt **1 điểm Tin tưởng**, gặp NPC và bấm **Nhiệm vụ riêng** để nhận nhiệm vụ. Lúc đó nhiệm vụ mới xuất hiện trong **Nhật ký (Q)** và bảng Nhiệm vụ. Tiến độ được giữ nếu Tin tưởng giảm. Gặp lại NPC để báo cáo từng bước. Nếu đã mời họ vào đội (cần **2 điểm**), bấm **Báo cáo** trên bảng Nhiệm vụ hoặc chọn tên họ trong Nhật ký.
 
 Với nhiệm vụ **Chú chó đi lạc** của Toby, đến gần Iggy ngay tại **Sân bóng**. Lao công bóng đêm sẽ xuất hiện và đuổi theo bạn. Nhấn **E** hoặc chạm **Tương tác** khi ở gần để bảo vệ Iggy. Nếu nó bắt kịp bạn, trận đấu tự bắt đầu.
 

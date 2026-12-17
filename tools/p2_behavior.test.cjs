@@ -106,7 +106,7 @@ test('last seen point survives cover and reload, sprint gives it away, search en
  const a=engine.ensure(s,[]).TIU;
  Object.assign(a,{x:3.5,y:4.5,faceX:1,faceY:0});
  const player={room:'A',x:6.5,y:4.5};
- assert(engine.detect(s,player));player.y=6.5;
+ assert(engine.detect(s,player,()=>false,[]));player.y=6.5;
  for(let i=0;i<40;i++)engine.update(s,.05,{ids:[],player});
  assert.equal(s.tiuHunt.focus.y,4.5);assert(s.tiuChase.active);
  assert(Saves.valid(save(s)));
@@ -115,7 +115,7 @@ test('last seen point survives cover and reload, sprint gives it away, search en
  const hidden=clone(s);
  for(let i=0;i<25;i++)engine.update(hidden,.05,{ids:[],player});
  assert.equal(hidden.tiuChase.active,false);assert.equal(hidden.tiuHunt.focus.kind,'search');
- const back=clone(hidden);assert(engine.detect(back,{...player,y:4.5}));assert(back.tiuChase.active);
+ const back=clone(hidden);assert(engine.detect(back,{...player,y:4.5},()=>false,[]));assert(back.tiuChase.active);
  for(let i=0;i<125;i++)engine.update(hidden,.05,{ids:[],player});
  assert.equal(hidden.tiuHunt.focus,null);
  const data=save(s);data.state.tiuHunt.focus.x=Infinity;assert(!Saves.valid(data));

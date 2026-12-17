@@ -33,13 +33,13 @@ function onRoute(route,a,b){
 let cached=null;
 function draw(ctx,it,view,path){
   if(!it)return;
-  const {room,x,y,tp,ox,oy,W,H,t,reach,chase}=view;
+  const {room,x,y,tp,ox,oy,W,H,t,reach}=view;
   const gx=it.pos[0]+.5,gy=it.pos[1]+.5;
   const cx=ox+gx*tp,cy=oy+gy*tp;
   const key=[room,Math.floor(x),Math.floor(y),Math.floor(gx),Math.floor(gy)].join('/');
   if(cached?.key!==key)cached={key,steps:path(room,{x,y},{x:gx,y:gy},true)||[]};
   const near=Math.hypot(gx-x,gy-y)<=reach,edge=cx<12||cx>W-12||cy<12||cy>H-12;
-  const color=chase?'#78ffc9':'#ffda6c',dark='#20170d';
+  const color='#ffda6c',dark='#20170d';
   const size=Math.max(2,Math.min(4,Math.round(tp*.055)));
   ctx.save();ctx.lineJoin='miter';
   if(!near){

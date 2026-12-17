@@ -57,7 +57,7 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,finish
   await click('#pinnedTaskActions button');await footer('Tập trung');
   assert(await evaluate("JSON.parse(localStorage.getItem('uit_savegame_v2')).rpg.fighters.PLAYER.training==='focus'"));
   await key('Escape');
-  await evaluate("window.companion=RPG.aliveFighters().find(f=>!f.isPlayer&&f.id!=='TOBY');companion.inParty=true;RPG.player().quests[companion.id]={step:0};RPG.player().components.wire=2;RPG.player().components.tape=1;RPG.player().items.water=1;RPG.player().items.bimbim=1");
+  await evaluate("window.companion=RPG.aliveFighters().find(f=>!f.isPlayer&&f.id!=='TOBY');companion.inParty=true;RPG.player().quests={[companion.id]:{step:0,accepted:true}};RPG.player().components.wire=2;RPG.player().components.tape=1;RPG.player().items.water=1;RPG.player().items.bimbim=1");
   await waitFor("Array.from(document.querySelectorAll('#pinnedTaskActions button')).some(b=>b.textContent.includes('Báo cáo'))");
   await click('#pinnedTaskActions button:first-child');await footer('Báo cáo');
   assert(await evaluate('RPG.player().quests[companion.id].step===1'));
@@ -74,6 +74,7 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,finish
   const dog=structuredClone(base);
   Object.assign(dog.state,{tiuOn:false,opening:false,activeEvents:{},guardians:{FIELD:{kind:'guard',defeated:false}},nextEventAt:999,invulnUntil:999});
   dog.rpg.fighters.TOBY.trust=1;
+  dog.rpg.fighters.PLAYER.quests={TOBY:{step:0,accepted:true}};
   dog.rpg.fighters.PLAYER.mobKills=2;
   await evaluate("localStorage.setItem('tiu_tut_done',JSON.stringify({battle:true}))");
   await resume(dog);

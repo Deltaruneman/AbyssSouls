@@ -1,6 +1,5 @@
 /* Exploration prioritizes the room; secondary information lives in optional panels. */
 #miniMapSvgWrap,#mapSvgWrap{--guide:#ffda6c}
-#miniMapSvgWrap.escape-route,#mapSvgWrap.escape-route{--guide:#78ffc9}
 #miniMapSvgWrap.schematic .edge-line.guide-edge,#mapSvgWrap.schematic .edge-line.guide-edge{
  stroke:var(--guide);opacity:1;stroke-width:2.5;stroke-dasharray:5 3;
 }

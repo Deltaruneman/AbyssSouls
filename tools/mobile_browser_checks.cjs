@@ -235,6 +235,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep,output}){
   await send('Emulation.setDeviceMetricsOverride',{width:320,height:568,deviceScaleFactor:1,mobile:true});await sleep(100);await layout('small-phone');
   const partySave=structuredClone(walk);
   Object.assign(partySave.rpg.fighters.WIBU,{inParty:true,trust:2});
+  partySave.rpg.fighters.PLAYER.quests={WIBU:{step:0,accepted:true}};
   Object.assign(partySave.rpg.fighters.PLAYER.components,{wire:2,tape:1});
   await load(partySave);await shortcut('journal');
   await tapText('#mgFooter','Wibu');

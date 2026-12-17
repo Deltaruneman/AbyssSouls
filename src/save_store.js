@@ -46,7 +46,7 @@
       if(f.combatMemory!==undefined&&(!object(f.combatMemory)||!Number.isFinite(f.combatMemory.sp)||!Number.isFinite(f.combatMemory.rage)||!object(f.combatMemory.cds)||!Object.values(f.combatMemory.cds).every(n=>Number.isFinite(n)&&n>=0)||!object(f.combatMemory.statuses)))return false;
       if(f.talents && !object(f.talents))return false;
       if(f.equip && (!object(f.equip)||!Object.values(f.equip).every(k=>!k||Object.hasOwn(RPG.EQUIPMENT,k))))return false;
-      if(f.quests && (!object(f.quests)||!Object.values(f.quests).every(q=>object(q)&&Number.isInteger(q.step)&&q.step>=0)))return false;
+      if(f.quests && (!object(f.quests)||!Object.values(f.quests).every(q=>object(q)&&Number.isInteger(q.step)&&q.step>=0&&(q.accepted===undefined||typeof q.accepted==='boolean'))))return false;
     }
     for(const key of ['activeEvents','scavenge','npcRoom','talked','duelDone','scouted','traps','npcDebuff']) if(!object(s[key])) return false;
     if(!Object.keys(s.activeEvents).every(k=>rooms.includes(k) && object(s.activeEvents[k]) && Number.isFinite(s.activeEvents[k].deadline))) return false;
@@ -59,7 +59,8 @@
       if(!object(s.worldActors)||!Object.entries(s.worldActors).every(([id,a])=>
         ['TIU',...ids.filter(id=>id!=='PLAYER')].includes(id)&&object(a)&&rooms.includes(a.room)&&
         Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.y>=0&&a.x<100&&a.y<100&&
-        (a.prey==null||(a.prey!=='PLAYER'&&ids.includes(a.prey)&&Number.isFinite(a.preyUntil)))&&
+        (a.prey==null||(a.prey!=='PLAYER'&&ids.includes(a.prey)))&&
+        (a.preyUntil===undefined||Number.isFinite(a.preyUntil))&&
         (a.caughtUntil===undefined||Number.isFinite(a.caughtUntil))&&(a.panicking===undefined||typeof a.panicking==='boolean')&&
         (a.to==null||rooms.includes(a.to))&&['gx','gy','idle'].every(k=>a[k]===undefined||Number.isFinite(a[k]))&&
         ['faceX','faceY'].every(k=>a[k]===undefined||(Number.isFinite(a[k])&&Math.abs(a[k])<=1))))return false;
