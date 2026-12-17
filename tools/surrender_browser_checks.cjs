@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 module.exports=async function({evaluate,waitFor,key,click,send,screenshot,sleep,finishDialogue}){
   const main="!!document.querySelector('#pkMenu[data-mode=main] #pkSurrender')";
   const original=await evaluate("localStorage.getItem('uit_savegame_v2')");
-  await evaluate(`S.nextEventAt=S.nextMonsterMoveAt=S.nextNpcMoveAt=9999;
+  await evaluate(`S.firstSight='done';S.nextEventAt=S.nextMonsterMoveAt=S.nextNpcMoveAt=9999;
     S.activeEvents={};S.npcRoom={WIBU:'FIELD',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'};
     S.worldActors={TIU:{room:S.playerRoom,x:S.tdX,y:S.tdY,to:null}};
     S.tiuOn=true;S.monsterRoom=S.playerRoom;S.invulnUntil=0;
@@ -63,7 +63,7 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,sleep,
     await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(original)})`);
     await send('Page.reload');await waitFor("typeof TiuGame!=='undefined'");await click('#continueBtn');
     await waitFor('TiuGame.canExplore()');
-    await evaluate(`S.tiuOn=true;S.invulnUntil=0;S.monsterRoom=S.playerRoom;
+    await evaluate(`S.firstSight='done';S.tiuOn=true;S.invulnUntil=0;S.monsterRoom=S.playerRoom;
       S.npcRoom={WIBU:'FIELD',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'};
       S.worldActors={TIU:{room:S.playerRoom,x:S.tdX,y:S.tdY}};
       const create=RPGCombat.create;

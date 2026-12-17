@@ -50,6 +50,8 @@ Các nút hành động trên giao diện máy tính cũng có thể bấm trự
 
 Màn hình khám phá ưu tiên không gian phòng: HUD giữ giờ, ĐRL, HP, thể lực và dấu vết The TIU kèm số phút từ lần nhìn thấy. HP dưới hoặc bằng 25% được đánh dấu nguy cấp. Bấm **Nhiệm vụ** để ghim hoặc thu gọn tiến độ nhiệm vụ, thứ hạng, thời tiết, vị trí mini-boss, mảnh La Peace và các nhóm sinh viên. Có thể trả lời tin nhắn, luyện kỹ năng và báo cáo với đồng đội từ bảng này. Trong lúc bị truy đuổi, bảng tạm ẩn để bạn nhìn rõ đường chạy. Sơ đồ nhỏ và bản phóng to dùng chung các nút tòa nhà, đường nối và hướng xoay 90° theo chiều kim đồng hồ. Cổng của từng phòng nằm về phía khu đích trên sơ đồ; có thể đóng để mở rộng phòng. **Ca trực** mặc định đóng, chỉ mở một bảng phụ mỗi lần; thông báo quan trọng tự ẩn sau 4,5 giây. Nhãn tương tác nằm ở đáy phòng để không che NPC.
 
+**Theo dấu vàng** từ nhân vật đến NPC, vật phẩm hoặc cửa dẫn sang khu vực tiếp theo. Dấu **!** đánh dấu người cần gặp. Khi mục tiêu nằm ngoài màn hình, mũi tên ở rìa phòng chỉ hướng. Cả hai sơ đồ đều tô đường đi, cửa kế tiếp và điểm đến. Đến gần rồi nhấn **E** hoặc chạm **Tương tác**. Khi The TIU truy đuổi, dấu xanh thay cho dấu vàng và dẫn tới lối thoát.
+
 ## Vòng chơi
 
 ### Chapter 1 — Ba đêm loại trừ
@@ -84,6 +86,7 @@ Menu chính lưu kỷ lục, thành tựu, hồ sơ sinh viên, ký ức và cá
 - Player dùng ảnh `assets/images/icons/player.png` trong khung icon giống các NPC. NPC đi quanh phòng và tới cửa trước khi sang phòng khác; tương tác đi theo vị trí thực của họ. Vị trí nhân vật được giữ trong bản lưu.
 - Khi trăng máu, đổi phòng tốn 12 thể lực trước khi tính hồi phục.
 - **Đêm 1 – Tuần tra** giữ nhịp 34–48 phút game và 35% chọn đường về phía người chơi. Cắt đuôi sau hai lần đổi phòng.
+- **Lần đầu bị phát hiện** trong đêm 1 của lượt chơi mới ở Chapter 1, game tạm dừng để bạn đọc cảnh báo và xem lối thoát. Chọn **Chạy ngay** để có 2,5 giây chạy trước. Nếu bị bắt trong lần truy đuổi này, tiếng chuông cứu bạn, giữ nguyên HP và ĐRL, đồng thời cho bạn 15 phút trong game để rời đi. Nếu tự cắt đuôi, cơ hội được cứu cũng kết thúc. NG+ và bản lưu cũ không có cảnh này.
 - **Đêm 2 – Lắng nghe** giữ nhịp 20–32 phút. Chạy đủ hai ô tạo tiếng động trong phạm vi hai cửa, giao tranh thu hút trong phạm vi ba cửa. Đi bộ giúp giữ yên lặng. Dấu âm thanh tồn tại 35 phút, mỗi lần ghi nhận cách nhau ít nhất 12 phút. Cắt đuôi sau hai lần đổi phòng.
 - **Đêm 3 – Chặn đường** giữ nhịp 14–24 phút, nghe thêm tiếng cửa và ưu tiên mai phục trên đường bạn thường đi trong 12 lần đổi phòng gần nhất, kể cả từ đêm trước. HUD, Nhật ký và bản đồ cảnh báo trước ít nhất 12 phút game. The TIU phải tự đi đến cửa. Mai phục hết hạn sau 60 phút, hai kế hoạch cách nhau ít nhất 90 phút. Khi bước vào phòng mai phục, bạn có hai phút game để phản ứng. Cắt đuôi sau ba lần đổi phòng.
 - **Ẩn nấp**. Vùng tím trên sàn cho biết tầm nhìn của The TIU. Nó nhìn xa theo hướng mũi tên, thấy cả phía sau ở cự ly gần và nhìn xa hơn về mọi phía khi truy đuổi. Bàn ghế và tường che tầm nhìn. Khi bị đuổi, khuất tầm mắt liên tục 3 giây để cắt đuôi. The TIU sẽ lục tìm ở chỗ vừa thấy bạn thêm 6 giây. Từ đêm 2, chạy thêm 2 ô trong cùng phòng sẽ để lộ vị trí.
@@ -211,6 +214,7 @@ node tools/browser_smoke.cjs --performance-only
 node tools/browser_smoke.cjs --p2-only
 node tools/browser_smoke.cjs --direction-only
 node tools/browser_smoke.cjs --layout-only
+node tools/browser_smoke.cjs --guide-only
 node tools/combat_balance.cjs --trials 100
 ```
 

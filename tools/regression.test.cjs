@@ -29,6 +29,19 @@ test('old v2 saves remain readable; a damaged primary recovers the last valid sa
   const storage=memory(),store=Saves.create(storage),first=fixture(),second=clone(first);second.savedAt=2;
   assert(store.write(first));assert(store.write(second));storage.setItem(Saves.SAVE,'{broken');assert.deepEqual(store.read(),first);
 });
+test('first encounter saves retain remaining time and reject invalid stages or timers',()=>{
+  const save=fixture(),s=save.state;
+  assert(Saves.valid(save));
+  s.firstSight='warning';assert(Saves.valid(save));
+  s.firstSight='running';s.tiuChase={active:true,rooms:0,cooldownUntil:0,headStart:1.25};
+  assert.deepEqual(Saves.parse(JSON.stringify(save)),save);
+  for(const time of [-1,2.6,null,'2']){
+    s.tiuChase.headStart=time;assert(!Saves.valid(save));
+  }
+  delete s.tiuChase.headStart;
+  s.firstSight='fake';assert(!Saves.valid(save));
+  s.firstSight='done';assert(Saves.valid(save));
+});
 test('invalid saves never overwrite a working journey',()=>{
   const storage=memory(),store=Saves.create(storage),good=fixture();store.write(good);
   for(const mutate of [x=>x.state.playerRoom='nowhere',x=>x.rpg.fighters.PLAYER.classId='missing',x=>x.rpg.fighters.PLAYER.hp=null,x=>x.rpg.fighters.PLAYER.items.water=-1,x=>delete x.rpg.fighters.WIBU,x=>x.state.log=[null],x=>x.state.guardians={A:{kind:'unknown'}},x=>x.story.history=[null],x=>x.rpg.fighters.PLAYER.items.unknown=1,x=>x.state.scavenge={A:{}} ]){

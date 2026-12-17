@@ -10,6 +10,22 @@ function fixture(){
   const player={room:'A',x:18.5,y:4.5};engine.ensure(s,['WIBU']);
   return {engine,s,player};
 }
+test('the opening head start suspends movement and contact, including a nearby NPC',()=>{
+  const {s,engine,player}=fixture();
+  Object.assign(s,{firstSight:'armed',tiuOn:true,monsterRoom:'A'});
+  const hunter=s.worldActors.TIU;
+  Object.assign(hunter,{room:'A',x:18,y:4.5,faceX:1,faceY:0});
+  Object.assign(s.worldActors.WIBU,{x:18,y:4.5});
+  const tick=()=>engine.update(s,.05,{ids:['WIBU'],player,onNpcCaught:()=>assert.fail('caught a student during the head start')});
+  tick();assert(s.tiuChase.active);
+  s.firstSight='running';s.tiuChase.headStart=2.5;
+  for(let i=0;i<50;i++){
+    assert(!engine.touching(s,player));tick();assert.equal(hunter.x,18);
+  }
+  assert(s.tiuChase.headStart<1e-8);
+  engine.update(s,.05,{ids:[],player});
+  assert(engine.touching(s,player));
+});
 test('a follower takes the aisle, stops in talking range and enters the next room beside the player',()=>{
   const {engine,s,player}=fixture(),a=s.worldActors.WIBU;
   Object.assign(a,{x:5.5,y:4.5,to:'B',panicking:true});

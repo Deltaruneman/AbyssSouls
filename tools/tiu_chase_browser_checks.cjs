@@ -6,7 +6,8 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
       if(img.src?.endsWith('/tiu-wisps.png'))wispDraws++;
       return chaseDrawImage.call(this,img,...args);
     };
-    S.tiuOn=true;S.invulnUntil=0;S.nextMonsterMoveAt=99999;S.nextEventAt=99999;
+    S.firstSight='done';S.tiuOn=true;S.invulnUntil=0;S.nextMonsterMoveAt=99999;S.nextEventAt=99999;
+    S.npcRoom.TOBY='FIELD'; // Keep other prey out of this pursuit.
     S.tiuChase={active:false,rooms:0,cooldownUntil:0};S.monsterRoom=S.playerRoom;
     // The clear aisle in A is eight tiles long, just inside night-one vision.
     S.playerRoom=S.monsterRoom=S.tdRoom='A';S.tdX=9.5;S.tdY=4.5;
@@ -17,7 +18,9 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
     assert(await evaluate(`getComputedStyle(document.querySelector('#tdCanvas')).animationName==='tiuChaseShake'`));
     await send('Input.dispatchKeyEvent',{type:'keyDown',key:'d',code:'KeyD'});
     await waitFor('wispDraws>4&&S.worldActors.TIU.x>=6&&S.tdX>10');
+    await evaluate('S.paused=true');
     await screenshot('02-tiu-pursuit');
+    await evaluate('S.paused=false');
     await send('Input.dispatchKeyEvent',{type:'keyUp',key:'d',code:'KeyD'});
     // Movement preferences update during a live chase; the border remains readable.
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});

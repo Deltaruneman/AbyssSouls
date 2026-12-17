@@ -295,6 +295,7 @@ function freshState(night, chapter, opts){
   return {
     mod, guardians, tiuVariant, prevRoom:null, ng,
     chapter, night, standalone:false, introPending:true,
+    firstSight:chapter===1&&night===1&&!ng?'armed':'done',
     gameMinutes:0, nightStartClockMin:0, nightTotalMin:chapter===1 && RPG.player().curfew ? 360 : GAME_MINUTES_TOTAL,
     running:true, paused:false, lastTick:performance.now(),
     playerRoom:startRoom,
@@ -874,7 +875,12 @@ function buildMap(){
   buildMapInto('miniMapSvgWrap','mini');
 }
 
-function refreshMapInto(prefix){
+function refreshMapInto(prefix,route){
+  const wrap=$(prefix==='mini'?'miniMapSvgWrap':'mapSvgWrap');
+  wrap.querySelectorAll('.edge-line').forEach(line=>{
+    line.classList.toggle('guide-edge',FieldGuide.onRoute(route,line.dataset.from,line.dataset.to));
+  });
+  wrap.classList.toggle('escape-route',!!S.tiuChase?.active);
   const npcRooms = {};
   RPG.NPC_ROSTER.forEach(n=>{
     const f = RPG.get(n.id);
@@ -884,6 +890,8 @@ function refreshMapInto(prefix){
     const node = document.getElementById(prefix+'-node-'+k);
     if(!node) return;
     node.classList.remove('current-marker','reachable','tiu-alert');
+    node.classList.toggle('guide-next',k===route[1]);
+    node.classList.toggle('guide-end',route.length>1&&k===route.at(-1));
     const ambush=S.tiuHunt?.ambush,warning=ambush&&ambush.expires>S.gameMinutes&&ambush.room===k;
     node.classList.toggle('ambush-warning',!!warning);
     node.title=ROOM_DEF[k].name+(warning?' · Nghe tiếng cào cửa, có nguy cơ mai phục':'');
@@ -908,16 +916,18 @@ function refreshMapInto(prefix){
   });
 }
 let lastMapKey='',lastMapMini=null,lastMapModal=null;
+let fieldGoal=null;
 function refreshMap(){
-  const key=JSON.stringify([S.playerRoom,!!S.escapedRooftop,isRoomSafe('CANTEEN'),
+  const route=fieldGoal?.state===S&&fieldGoal.route[0]===S.playerRoom?fieldGoal.route:[];
+  const key=JSON.stringify([route,!!S.tiuChase?.active,S.playerRoom,!!S.escapedRooftop,isRoomSafe('CANTEEN'),
     S.tiuHunt?.ambush&&S.tiuHunt.ambush.expires>S.gameMinutes?[S.tiuHunt.ambush.room,S.gameMinutes>=S.tiuHunt.ambush.readyAt]:null,
     Object.keys(S.activeEvents).sort(),RPG.NPC_ROSTER.map(n=>{const f=RPG.get(n.id);return [n.id,f?.alive,f?.inParty,!!S.scouted[n.id],S.npcRoom[n.id]];})]);
   const mini=$('mini-node-A'),modal=$('modal-node-A');
   if(key===lastMapKey&&mini===lastMapMini&&modal===lastMapModal)return;
   lastMapKey=key;lastMapMini=mini;lastMapModal=modal;
   RENDER_METRICS.mapPaints++;
-  refreshMapInto('modal');
-  refreshMapInto('mini');
+  refreshMapInto('modal',route);
+  refreshMapInto('mini',route);
   const location=$('miniMapLocation');
   if(location) location.textContent='Bạn ở '+(S.escapedRooftop?'sân thượng E':ROOM_DEF[S.playerRoom].name);
   document.querySelectorAll('#miniMapSvgWrap .edge-line').forEach(line=>line.classList.toggle('near-edge',line.dataset.from===S.playerRoom||line.dataset.to===S.playerRoom));
@@ -1138,28 +1148,43 @@ function standingText(me){
 }
 
 function nextTask(me){
-  if(S.tiuChase?.active)return 'Thoát truy đuổi · Tìm cửa xanh';
-  if(S.chapter===2)return S.night===1?'Sẵn sàng? Chọn Kết thúc chuẩn bị':'Thắng trận cuối để tốt nghiệp';
+  if(S.escapedRooftop)return {text:'Gặp sinh viên bí ẩn'};
+  if(S.chapter===2)return {text:S.night===1?'Sẵn sàng? Chọn Kết thúc chuẩn bị':'Thắng trận cuối để tốt nghiệp'};
   const request=Journey.request();
-  if(request)return 'Tin nhắn từ '+request.name+' · Xem Nhiệm vụ';
-  if(me.level>=3&&!me.training)return 'Nhiệm vụ · Luyện kỹ năng';
-  const here=wanderingNPCs().find(f=>S.npcRoom[f.id]===S.playerRoom&&!S.talked[f.id]);
+  if(request)return {text:'Tin nhắn từ '+request.name+' · Xem Nhiệm vụ'};
+  if(me.level>=3&&!me.training)return {text:'Nhiệm vụ · Luyện kỹ năng'};
+  const here=wanderingNPCs().find(f=>S.npcRoom[f.id]===S.playerRoom&&!S.talked[f.id]&&!NPC_WORLD.fightFor(S,f.id));
+  const closest=rooms=>rooms.sort((a,b)=>roomDistance(S.playerRoom,a)-roomDistance(S.playerRoom,b))[0];
   const tasks=RPG.NPC_ROSTER.map(n=>RPG.get(n.id)).filter(f=>f.alive&&!me.bonds?.[f.id])
     .map(f=>({f,step:QUESTS[f.id]?.steps[me.quests?.[f.id]?.step]})).filter(t=>t.step);
   const jobs=tasks.map(({f,step})=>{
     const done=questStepDone(step);
-    const room=done?(canReportRemotely(f)?S.playerRoom:S.npcRoom[f.id]):step.room;
+    const remote=done&&canReportRemotely(f);
+    let room=done?(remote?S.playerRoom:S.npcRoom[f.id]):step.room;
+    let kind=done?(remote?null:'npc'):step.type==='findFriend'?'friend':null;
+    if(!done&&step.type==='mob'){
+      room=closest(Object.keys(S.guardians).filter(r=>!S.guardians[r].defeated));
+      kind='guardian';
+    }
+    if(!done&&(step.type==='item'||step.type==='comp')){
+      room=closest(Object.keys(S.scavenge).filter(r=>{
+        const id=S.scavenge[r];
+        return step.need[id]>(step.type==='item'?RPG.countItem(me,id):me.components[id]||0);
+      }));
+      kind='pickup';
+      if(!room&&step.type==='item'){room='CANTEEN';kind='shop';}
+    }
     const distance=room?roomDistance(S.playerRoom,room):Infinity;
-    const text=done?(canReportRemotely(f)?'Báo cáo qua Nhật ký':'Gặp '+f.name+' · '+ROOM_DEF[room].name):
+    const text=done?(remote?'Báo cáo qua Nhật ký':'Gặp '+f.name+' · '+(ROOM_DEF[room]?.name||'Báo cáo')):
       questProgressText(step);
-    return {text:text+(room&&distance?' · '+distance+' chặng':''),distance};
+    return {text,room,kind:room?kind:null,npc:f.id,distance};
   }).sort((a,b)=>a.distance-b.distance);
-  if(jobs.length)return jobs[0].text;
-  if(here)return 'Gặp '+here.name+' · Tìm hiểu đối thủ';
-  if(S.scavenge[S.playerRoom])return 'Nhặt '+scavengeName(S.scavenge[S.playerRoom]);
-  const target=Object.keys(S.scavenge).sort((a,b)=>roomDistance(S.playerRoom,a)-roomDistance(S.playerRoom,b))[0];
-  if(target)return 'Tìm đồ · '+ROOM_DEF[target].name+' · '+roomDistance(S.playerRoom,target)+' chặng';
-  return 'Kiếm ĐRL trước '+formatClock(S.nightTotalMin)+' · Xem Nhật ký';
+  if(jobs[0]?.room)return jobs[0];
+  if(here)return {text:'Đến gần '+here.name+' để trò chuyện',room:S.playerRoom,npc:here.id,kind:'npc'};
+  const target=closest(Object.keys(S.scavenge));
+  if(target)return {text:target===S.playerRoom?'Nhặt '+scavengeName(S.scavenge[target]):'Tìm đồ · '+ROOM_DEF[target].name,room:target,kind:'pickup'};
+  if(jobs.length)return jobs[0];
+  return {text:'Kiếm ĐRL trước '+formatClock(S.nightTotalMin)+' · Xem Nhật ký'};
 }
 
 function nearestIncident(){
@@ -1216,20 +1241,29 @@ function refreshNightBrief(){
   refreshPinnedTasks();
   const next=nearestIncident();
   const ambush=S.tiuHunt?.ambush&&S.tiuHunt.ambush.expires>S.gameMinutes?S.tiuHunt.ambush:null;
-  let goal=ambush?'Tránh lối có mai phục':next?'Xử lý sự cố · '+ROOM_DEF[next.room].name:nextTask(me);
+  let goal=ambush?{text:'Tránh lối có mai phục'}:next?{text:'Xử lý sự cố · '+ROOM_DEF[next.room].name,kind:'event',room:next.room}:nextTask(me);
   // Promote nearby hand-ins without displacing timed events or ambushes.
   const ready=!ambush&&!next&&!S.escapedRooftop&&RPG.NPC_ROSTER.map(n=>RPG.get(n.id)).find(f=>{
     if(!f?.alive||me.bonds?.[f.id]||(!canReportRemotely(f)&&S.npcRoom[f.id]!==S.playerRoom))return false;
     const step=QUESTS[f.id]?.steps[me.quests?.[f.id]?.step];
     return step&&questStepDone(step);
   });
-  if(ready&&!S.tiuChase?.active)goal=canReportRemotely(ready)?'Báo cáo cho '+ready.name+' · Nhiệm vụ':'Gặp '+ready.name+' để báo cáo';
-  if(S.friendHunter&&!S.tiuChase?.active)goal='Bảo vệ Iggy · Đánh bại Lao công bóng đêm';
-  el.classList.toggle('quest-ready',!!ready);
-  const detail=ambush?'Cảnh giác tại '+ROOM_DEF[ambush.room].name+' · Q xem cách thoát':next?(next.worker?'Còn khoảng ':'Còn ')+next.left+' phút · '+(next.distance===0?'Ngay tại khu vực này':'Cách '+next.distance+' chặng'):standingText(me);
+  if(ready)goal=canReportRemotely(ready)?{text:'Báo cáo cho '+ready.name+' · Nhiệm vụ'}:
+    {text:'Gặp '+ready.name+' để báo cáo',kind:'npc',npc:ready.id,room:S.playerRoom};
+  if(S.friendHunter)goal={text:'Bảo vệ Iggy · Đánh bại Lao công bóng đêm',room:'FIELD',kind:'friendBoss'};
+  if(S.tiuChase?.active)goal={text:'Thoát truy đuổi',room:escapeRoute(),kind:'escape'};
+  const route=goal.room?bfsPath(S.playerRoom,goal.room,false)||[]:[];
+  fieldGoal={...goal,route,state:S};
+  refreshMap();
+  el.classList.toggle('quest-ready',!!ready&&!S.friendHunter&&!S.tiuChase?.active);
+  const key=document.body.classList.contains('touch-ui')?'Chạm Tương tác':'Nhấn E';
+  const hint=route[1]?'Qua cửa '+ROOM_DEF[route[1]].name+' · '+(route.length-1)+' chặng':
+    goal.kind&&goal.room?key+' khi đến gần':standingText(me);
+  const detail=ambush?'Cảnh giác tại '+ROOM_DEF[ambush.room].name+' · Q xem cách thoát':goal.kind==='event'?(next.worker?'Còn khoảng ':'Còn ')+next.left+' phút · '+hint:
+    goal.room?hint+' · '+standingText(me):hint;
   const rank=RPG.standing(me);
   el.classList.toggle('urgent',(!!next&&next.left<=10)||(S.chapter===1&&rank.atRisk&&rank.tied<rank.total));
-  const html='<div class="briefCopy"><strong>'+escapeTutorialHtml(goal)+'</strong><span>'+escapeTutorialHtml(detail)+'</span></div><button type="button" title="Nhật ký [Q]" aria-label="Mở nhật ký">Q</button>';
+  const html='<div class="briefCopy"><strong>'+escapeTutorialHtml(goal.text)+'</strong><span>'+escapeTutorialHtml(detail)+'</span></div><button type="button" title="Nhật ký [Q]" aria-label="Mở nhật ký">Q</button>';
   if(el.innerHTML!==html)el.innerHTML=html;
 }
 function nightBriefDetails(){
@@ -1904,12 +1938,66 @@ function moveMonster(){
   } else next = pick(opts);
   WORLD_ACTORS.patrol(S,next,{player:{room:S.playerRoom,x:TD.x,y:TD.y},safe:isRoomSafe,onRoomChange:actorEnteredRoom});
 }
+function escapeRoute(){
+  return FieldGuide.escapeDoor(S,tdMap(S.playerRoom),TD,WORLD_ACTORS.path,
+    room=>isRoomSafe(room,S.gameMinutes+BASE_MOVE_COST_MIN));
+}
+function firstSight(){
+  const exit=escapeRoute();
+  const toby=RPG.get('TOBY');
+  const here=toby?.alive&&(toby.inParty||S.npcRoom.TOBY===S.playerRoom);
+  TD.touch={x:0,y:0};TD.keys={};TD.touchSprint=false;TD.drawDirty=true;
+  S.firstSight='warning';
+  const call=here?'Toby hét lên. “Nó thấy mày rồi! Chạy mau, đừng quay lại!”':'Loa trường rè lên. “Chạy đi. Đừng quay đầu lại.”';
+  const sprint='<span class="sightKeys">Giữ <b>Shift</b></span><span class="sightTouch">Chạm nút <b>Chạy</b></span>';
+  const use='<span class="sightKeys">nhấn <b>E</b></span><span class="sightTouch">chạm <b>Tương tác</b></span>';
+  const room=exit?ROOM_DEF[exit].name:'CỬA XANH';
+  showModal('THE TIU ĐÃ NHÌN THẤY BẠN',
+    '<section class="firstSight"><div class="sightArt"><span>'+ROOM_DEF[S.playerRoom].name+'  /  '+formatClock(S.gameMinutes)+'</span></div>'+
+    '<p>Đèn vụt tắt. Tiếng bước chân dừng ngay sau lưng bạn.</p><strong>'+call+'</strong>'+
+    '<div class="sightRoute">➜ &nbsp; HƯỚNG THOÁT &nbsp;·&nbsp; '+room+'</div>'+
+    '<p>'+sprint+' rồi theo dấu xanh. Đến gần cửa và '+use+'. Qua <b>2 cửa khác nhau</b> hoặc khuất tầm nhìn <b>3 giây</b> để cắt đuôi.</p>'+
+    '<small>Bạn có 2,5 giây chạy trước. Đồng hồ đang tạm dừng.</small></section>',
+    [{label:'CHẠY NGAY',primary:true,onClick:()=>{
+      S.firstSight='running';
+      S.tiuChase.headStart=2.5;
+      closeModal();refreshNightBrief();persistSave();
+    }}]);
+  window.CombatAudio?.play({type:'footsteps'});
+}
+function finishFirstSight(caught){
+  S.firstSight='done';
+  delete S.tiuChase.headStart;
+  if(caught){
+    S.tiuChase.active=false;
+    window.TiuHunt.lost(S);
+    S.invulnUntil=S.gameMinutes+15;
+    const hunter=S.worldActors.TIU;
+    const exit=ROOM_DEF[S.playerRoom].connects.find(r=>!isRoomSafe(r));
+    if(exit&&hunter)WORLD_ACTORS.plan(S,'TIU',exit);
+    showModal('ĐÈN BẬT SÁNG', '<p>Tiếng chuông vang lên. The TIU khựng lại, vừa đủ để bạn thoát thân.</p>'+
+      '<p>Lần này bạn không mất HP hay ĐRL. Hãy rời phòng ngay. Lần sau nếu bị bắt, bạn sẽ phải chiến đấu.</p>',
+      [{label:'Tiếp tục',primary:true,onClick:()=>closeModal()}]);
+  }else{
+    window.ExplorationUI?.notify('Đã cắt đuôi The TIU. Theo dấu vàng để tiếp tục nhiệm vụ.','good');
+  }
+  refreshNightBrief();
+  scheduleAutoSave();
+}
 function checkEncounter(){
   if(S.paused || S.escapedRooftop || (S.playerRoom==='E' && RPG.canMeetEscapedOne(RPG.player()))) return;
   if(!S.tiuOn || S.gameMinutes < S.invulnUntil) return;
   if(isRoomSafe(S.playerRoom)) return;
-  WORLD_ACTORS.detect(S,{room:S.playerRoom,x:TD.x,y:TD.y},isRoomSafe);
-  if(TD.room===S.playerRoom && WORLD_ACTORS.touching(S,{room:S.playerRoom,x:TD.x,y:TD.y},isRoomSafe)) caughtByTIU();
+  const player={room:S.playerRoom,x:TD.x,y:TD.y};
+  const seen=WORLD_ACTORS.detect(S,player,isRoomSafe);
+  if(seen&&S.chapter===1&&S.night===1&&!S.ng&&(S.firstSight==='armed'||S.firstSight==='warning')){
+    if(tdCanControl())firstSight();
+    return;
+  }
+  if(TD.room===S.playerRoom&&WORLD_ACTORS.touching(S,player,isRoomSafe)){
+    if(S.firstSight==='running')finishFirstSight(true);
+    else caughtByTIU();
+  }
 }
 let captureTimer=null;
 function clearTiuCapture(){
@@ -5138,6 +5226,11 @@ function tdInteractables(m){
   return list;
 }
 function tdNearest(m,list=tdInteractables(m)){
+  // Don't open a conversation by accident when someone runs across the escape door.
+  if(S.tiuChase?.active&&fieldGoal?.state===S&&fieldGoal.kind==='escape'){
+    const door=FieldGuide.target(fieldGoal,list);
+    if(door?.act&&Math.hypot(TD.x-door.pos[0]-.5,TD.y-door.pos[1]-.5)<=TD_REACH)return door;
+  }
   let best=null, ally=null, bd=1e9;
   list.forEach(it=>{
     if(!it.act) return;
@@ -5422,6 +5515,8 @@ function tdDraw(m, ts){
   atmosphere?.tiuWake(ctx,trail?hunter:null,trail?iconImg(TIU_WISPS):null,tp,ox,oy,t,!!(S.tiuChase?.active||hunter?.prey));
   const C = (p)=>[ox+(p[0]+0.5)*tp, oy+(p[1]+0.5)*tp];
   const list = tdInteractables(m);
+  const guide=FieldGuide.target(fieldGoal?.state===S?fieldGoal:null,list);
+  const guideColor=S.tiuChase?.active?'#78ffc9':'#ffda6c';
   const near = tdNearest(m,list); TD.near = near;
 
   const drawLayer={exit:0,event:1,shop:1,bench:1,amp:1,pickup:2,guardian:2,friend:2,npcBattle:3,npc:4,friendBoss:5};
@@ -5456,11 +5551,11 @@ function tdDraw(m, ts){
       ctx.font='bold 11px Roboto,sans-serif';ctx.textAlign='center';ctx.fillText('ĐANG GIAO CHIẾN',cx,cy-tp*.95);
       ctx.fillStyle='#d8cbb9';ctx.font='10px Roboto,sans-serif';ctx.fillText(it.fight.ids.map(id=>RPG.get(id).name).join(' ↔ '),cx,cy-tp*.65);
     }else if(it.kind==='exit'){
-      ctx.strokeStyle = it.locked ? '#e6293f' : '#3ddc84'; ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.55+0.35*Math.sin(t*3);
+      ctx.strokeStyle = it.locked ? '#e6293f' : it===guide?guideColor:'#3ddc84'; ctx.lineWidth = 2;
+      ctx.globalAlpha = it===guide?1:0.55+0.35*Math.sin(t*3);
       ctx.strokeRect(cx-tp/2+2, cy-tp/2+2, tp-4, tp-4);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = it.locked ? '#e6293f' : '#3ddc84';
+      ctx.fillStyle = it.locked ? '#e6293f' : it===guide?guideColor:'#3ddc84';
       if(it.locked)tdIcon(ctx,'🔒',cx,cy,tp*.45);
       else{
         const facing=window.RoomTiles?.doorFacing(m,it.pos[0],it.pos[1])||'south';
@@ -5477,8 +5572,8 @@ function tdDraw(m, ts){
           const x=Math.max(2,Math.min(W-width-2,cx-width/2+dx*(tp*.55+width/2)));
           const y=Math.max(2,Math.min(H-height-2,cy-height/2+dy*(tp*.55+height/2)));
           if(cx>=0&&cx<W&&cy>=0&&cy<H){
-            ctx.fillStyle=selected?'#b8ffda':'#071610d9';ctx.fillRect(x,y,width,height);
-            ctx.fillStyle=selected?'#0b221c':'#a8f2cc';ctx.textAlign='center';ctx.textBaseline='middle';
+            ctx.fillStyle=it===guide?guideColor:selected?'#b8ffda':'#071610d9';ctx.fillRect(x,y,width,height);
+            ctx.fillStyle=selected||it===guide?'#0b221c':'#a8f2cc';ctx.textAlign='center';ctx.textBaseline='middle';
             ctx.fillText(label,x+width/2,y+height/2);
           }
           ctx.restore();
@@ -5534,6 +5629,7 @@ function tdDraw(m, ts){
   ctx.lineTo(fx+TD.face.y*tp*.08,fy-TD.face.x*tp*.08);ctx.stroke();ctx.restore();
   if(!TD.testColors&&atmosphere)atmosphere.foreground(ctx,m,skin,tp,ox,oy,ambience);
 
+  if(guide&&!TD.testColors)FieldGuide.draw(ctx,guide,{room:S.playerRoom,x:TD.x,y:TD.y,tp,ox,oy,W,H,t,reach:TD_REACH,chase:S.tiuChase?.active},WORLD_ACTORS.path);
   // Highlight the target; its action label is shown in the fixed interaction dock.
   if(near){
     const [cx,cy] = C(near.pos);
@@ -5542,11 +5638,12 @@ function tdDraw(m, ts){
 }
 function syncTiuChaseFx(){
   const remaining=S?.tiuChase?.active?Math.max(0,window.TiuHunt.escapeRooms(S)-S.tiuChase.rooms):0;
-  const key=JSON.stringify([!!S?.running,!!S?.tiuOn,!!S?.tiuChase?.active,remaining,!!S?.escapedRooftop,!!S?.paused,isBattleActive(),shakeFxAllowed(),SETTINGS.flash,reducedMotion()]);
+  const ahead=Math.ceil((S?.tiuChase?.headStart||0)*2)/2;
+  const key=JSON.stringify([!!S?.running,!!S?.tiuOn,!!S?.tiuChase?.active,remaining,ahead,!!S?.escapedRooftop,!!S?.paused,isBattleActive(),shakeFxAllowed(),SETTINGS.flash,reducedMotion()]);
   if(syncTiuChaseFx.key===key)return;syncTiuChaseFx.key=key;
   const active=!!(S&&S.running&&S.tiuOn&&S.tiuChase?.active&&!S.escapedRooftop&&!isBattleActive());
   document.body.classList.toggle('tiu-chase-active',active);
-  $('chaseStatus').textContent=active?'Nấp hoặc qua cửa '+remaining+' lần nữa':'';
+  $('chaseStatus').textContent=active?(ahead?'Chạy trước '+String(ahead).replace('.',',')+'s · ':'')+'Nấp hoặc qua cửa '+remaining+' lần nữa':'';
   document.body.classList.toggle('tiu-chase-shake',active&&!S.paused&&shakeFxAllowed());
   document.body.classList.toggle('tiu-chase-glitch',active&&!S.paused&&SETTINGS.flash&&!reducedMotion());
 }
@@ -5592,6 +5689,13 @@ function tdLoop(ts){
   }else{ TD.keys = {}; TD.touch = {x:0,y:0}; TD.touchSprint=false; TD.moving = false; TD.sprinting=false; }
   // Refresh after actor updates, including arrivals, departures and captures.
   TD.npcMetas = getRoomNPCs(S.playerRoom); TD.npcMeta = TD.npcMetas[0] || null;
+  if(S.firstSight==='running'&&!S.tiuChase?.active)finishFirstSight(false);
+  const chasing=!!S.tiuChase?.active;
+  const routeKey=chasing?[S.playerRoom,Math.floor(TD.x),Math.floor(TD.y),S.tiuChase.rooms,S.prevRoom].join('/'):'';
+  if(TD.routeKey!==routeKey){
+    TD.routeKey=routeKey;
+    refreshNightBrief();
+  }
   syncTiuChaseFx();
   S.tdX = Math.round(TD.x*100)/100; S.tdY = Math.round(TD.y*100)/100; S.tdRoom = S.playerRoom;
   tdResize();

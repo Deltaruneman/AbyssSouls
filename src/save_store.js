@@ -67,6 +67,9 @@
     if(s.tiuHunt!==undefined&&(!Hunt||!Hunt.valid(s.tiuHunt,rooms)))return false;
     if(s.tiuLureRoom !== undefined && !rooms.includes(s.tiuLureRoom))return false;
     if(s.tiuChase!==undefined&&(!object(s.tiuChase)||typeof s.tiuChase.active!=='boolean'||!Number.isInteger(s.tiuChase.rooms)||s.tiuChase.rooms<0||s.tiuChase.rooms>3||!Number.isFinite(s.tiuChase.cooldownUntil)))return false;
+    if(s.firstSight!==undefined&&!['armed','warning','running','done'].includes(s.firstSight))return false;
+    const ahead=s.tiuChase?.headStart;
+    if(ahead!==undefined&&(!Number.isFinite(ahead)||ahead<0||ahead>2.5||s.firstSight!=='running'))return false;
     if(s.npcWorld!==undefined&&(!NPCWorld||!NPCWorld.valid(s.npcWorld,ids.filter(id=>id!=='PLAYER'),rooms)))return false;
     if(s.npcApproach !== undefined && (!object(s.npcApproach)||!ids.filter(id=>id!=='PLAYER').includes(s.npcApproach.id)||
       typeof s.npcApproach.exhausted!=='boolean'||typeof s.npcApproach.betrayal!=='boolean'))return false;

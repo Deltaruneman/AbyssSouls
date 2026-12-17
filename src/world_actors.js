@@ -211,6 +211,9 @@
       }
       const seen=detect(s,player,safe);
       const hunter=actors.TIU;
+      const headStart=s.firstSight==='running'&&s.tiuChase?.active&&s.tiuChase.headStart>0;
+      const holdHunter=headStart||(seen&&(s.firstSight==='armed'||s.firstSight==='warning'));
+      if(headStart)s.tiuChase.headStart=Math.max(0,s.tiuChase.headStart-dt);
       // Older saves didn't record a last seen point. Start at the hunter's
       // position if the player is now hidden, never at the hidden player's feet.
       if(hunter&&s.tiuChase?.active&&!s.tiuHunt?.focus&&hunter.room===player.room){
@@ -263,6 +266,7 @@
         const a=actors[id];if(!a)continue;
         a.moving=false;
         const tiu=id==='TIU';
+        if(tiu&&holdHunter)continue;
         const focus=tiu&&h?.focus;
         const quarry=tiu?(prey||focus||player):player;
         const panic=!tiu&&s.tiuOn&&!safe(a.room)&&(hunter?.room===a.room||hunter?.prey===id);
@@ -346,7 +350,7 @@
           }else{delete a.gx;delete a.gy;a.idle=1.5+rng()*3;}
         }
       }
-      if(s.tiuOn&&hunter&&!safe(hunter.room)){
+      if(s.tiuOn&&hunter&&!holdHunter&&!safe(hunter.room)){
         for(const id of ids){
           const a=actors[id];
           if(!a||a.room!==hunter.room||a.caughtUntil>s.gameMinutes||Math.hypot(a.x-hunter.x,a.y-hunter.y)>=.75)continue;
@@ -383,6 +387,7 @@
       return true;
     }
     function touching(s,player,safe=()=>false){
+      if(s.firstSight==='running'&&s.tiuChase?.headStart>0)return false;
       const a=s.worldActors?.TIU;
       return !!(s.tiuOn&&Hunt.canDetect(s)&&s.tiuChase?.active&&a&&a.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&Math.hypot(a.x-player.x,a.y-player.y)<.7);
     }

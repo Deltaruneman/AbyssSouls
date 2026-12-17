@@ -79,6 +79,10 @@ async function run(){
   assert(await evaluate(`!document.querySelector('#talentBtn,#talentBadge,[data-mobile-action="talent"]')`));
   await key('t','KeyT');assert(await evaluate(`TiuGame.canExplore()`),'Removed T shortcut still opens a menu');
   await screenshot('02-exploration');
+  if(process.argv.includes('--guide-only')){
+    await require('./field_guide_browser_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep,click});
+    assert.equal(errors.length,0,errors.join('\n'));console.log('Screenshots: '+output);return;
+  }
   if(process.argv.includes('--combat-only')||process.argv.includes('--summoner-only')){
     await key('Escape');await click('#pauseSaveBtn');await key('Escape');await waitFor('TiuGame.canExplore()');
     await require('./hp_talk_checks.cjs')({evaluate,key,waitFor,screenshot,send,sleep,finishDialogue});

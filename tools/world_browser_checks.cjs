@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 module.exports=async function({evaluate,key,waitFor,screenshot,send,sleep}){
   const saved=await evaluate(`localStorage.getItem('uit_savegame_v2')`),base=JSON.parse(saved),fixture=structuredClone(base);
   Object.assign(fixture.state,{playerRoom:'A',tdRoom:'A',tdX:1.5,tdY:4.5,introPending:false,escapedRooftop:false,tiuOn:false,monsterRoom:'A',invulnUntil:0,guardians:{},guardianPending:null,activeEvents:{},scavenge:{},gameMinutes:20,stamina:100,nextNpcMoveAt:1000,nextMonsterMoveAt:1000,npcRoom:{WIBU:'A',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'},worldActors:{WIBU:{room:'A',x:12.5,y:4.5,to:null,idle:100},TIU:{room:'A',x:18.5,y:4.5,to:null,idle:0}}});
+  fixture.state.firstSight='done'; // Exercise normal contact and combat after the opening chase.
   async function load(data){
     await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(JSON.stringify(data))})`);
     await send('Page.reload');await waitFor(`typeof TiuGame!=='undefined'`);
