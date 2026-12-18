@@ -4,7 +4,7 @@ module.exports=async function({evaluate,waitFor,send,sleep,screenshot,key}){
  const clone=x=>JSON.parse(JSON.stringify(x));
  function fixture(night=1){
   const d=clone(base);Object.assign(d.state,{chapter:1,night,playerRoom:'A',tdRoom:'A',tdX:6.5,tdY:4.5,gameMinutes:20,introPending:false,escapedRooftop:false,tiuOn:false,monsterRoom:'E',invulnUntil:0,
-   activeEvents:{},guardians:{},guardianPending:null,scavenge:{},npcApproach:undefined,tiuHunt:undefined,firstSight:'done',tiuChase:{active:false,rooms:0,cooldownUntil:0},
+   activeEvents:{},guardians:{},guardianPending:null,scavenge:{},npcApproach:undefined,tiuHunt:undefined,tiuChase:{active:false,rooms:0,cooldownUntil:0},
    nextMonsterMoveAt:9999,nextEventAt:9999,npcRoom:{WIBU:'FIELD',LINH:'A',TRONG:'FIELD',TOBY:'FIELD'},
    worldActors:{LINH:{room:'A',x:5.5,y:4.5,to:null,idle:99}},
    npcWorld:{v:1,nextId:1,nextThink:9999,battles:[],tasks:{},cooldowns:{WIBU:9999,LINH:9999,TRONG:9999,TOBY:9999},pairs:{},history:[]}});
@@ -24,8 +24,9 @@ module.exports=async function({evaluate,waitFor,send,sleep,screenshot,key}){
  await screenshot('p2-npc-personality');await key('Escape');
  await key('q','KeyQ');assert(await evaluate("document.querySelector('.npcActivity').textContent.includes('Hiếu chiến')&&document.querySelector('.huntGuide').textContent.includes('Đêm 1')"));
  await screenshot('p2-journal');await key('Escape');
- // The actual Shift movement path must emit a nearby noise clue.
+ // Sprinting can draw the hunter to the room without starting a chase.
  const hearing=fixture(2);hearing.state.tiuOn=true;hearing.state.monsterRoom='B';hearing.rpg.fighters.PLAYER.hp=hearing.rpg.fighters.PLAYER.maxHp;
+ hearing.state.worldActors.TIU={room:'B',x:9.5,y:4.5,to:null,idle:0};
  await load(hearing);
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Shift',code:'ShiftLeft',modifiers:8});
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'d',code:'KeyD',modifiers:8});
@@ -33,20 +34,19 @@ module.exports=async function({evaluate,waitFor,send,sleep,screenshot,key}){
  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'d',code:'KeyD',modifiers:8});
  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Shift',code:'ShiftLeft'});
  await waitFor("S.tiuHunt?.heard?.kind==='sprint'&&document.querySelector('#tiuLastSeen').textContent.includes('điều tra')");
+ assert(await evaluate("S.worldActors.TIU.to==='A'&&!S.tiuChase.active"));
  await screenshot('p2-night2-hearing');
  const heard=await evaluate('JSON.parse(JSON.stringify(S.tiuHunt.heard))');
  await send('Page.reload');await waitFor("typeof TiuGame!=='undefined'&&!document.querySelector('#titleScreen').classList.contains('hidden')");
  await evaluate("document.querySelector('#continueBtn').click()");await waitFor('TiuGame.canExplore()');
  assert.deepEqual(await evaluate('S.tiuHunt.heard'),heard,'Reload discarded a heard clue');
- // The third night announces an interception on a reachable exit.
- const ambush=fixture(3);ambush.state.tiuOn=true;ambush.state.nextMonsterMoveAt=.1;
- ambush.state.tiuHunt={v:1,heard:{room:'A',kind:'door',at:20,expires:55},ambush:null,trail:[{from:'B',to:'A',at:19}],nextAmbushAt:0,noiseAt:20,sprintDistance:0,arrivalUntil:0};
- await load(ambush);
- await waitFor("!!S.tiuHunt.ambush&&document.querySelector('#nightBrief').textContent.includes('mai phục')");
- const interception=await evaluate("({room:S.tiuHunt.ambush.room,readyAt:S.tiuHunt.ambush.readyAt,now:S.gameMinutes})");
- assert(interception.readyAt>interception.now+9,'No reaction window before ambush');
- assert(await evaluate("document.querySelector('#mini-node-'+S.tiuHunt.ambush.room).classList.contains('ambush-warning')"));
- await screenshot('p2-night3-ambush');
+ // An obsolete ambush must give way to normal patrol after the sound expires.
+ const roam=fixture(3);roam.state.tiuOn=true;roam.state.nextMonsterMoveAt=.1;
+ roam.state.worldActors.TIU={room:'E',x:9.5,y:5.5,to:null,idle:0};
+ roam.state.tiuHunt={v:1,heard:{room:'A',kind:'door',at:0,expires:20},ambush:{room:'E',from:'A',readyAt:32,expires:80},trail:[],nextAmbushAt:0,noiseAt:20,sprintDistance:0,arrivalUntil:0};
+ await load(roam);
+ await waitFor("S.worldActors.TIU.to&&S.worldActors.TIU.moving");
+ assert(await evaluate("S.monsterRoom==='E'&&!S.tiuHunt.ambush&&!S.tiuHunt.heard&&!S.tiuChase.active"));
  await key('q','KeyQ');assert(await evaluate("document.querySelector('.huntGuide').textContent.includes('ba lần')"));await key('Escape');
  // Hide behind the row of seats, leaving the hunter a last seen point.
  const hiding=fixture(2);
@@ -80,5 +80,5 @@ module.exports=async function({evaluate,waitFor,send,sleep,screenshot,key}){
  }
  assert(await evaluate("!S.tiuChase.active&&S.log.some(l=>l.msg.includes('3 lần đổi phòng'))"));
  await screenshot('p2-night3-escaped');
- console.log('PASS P2: NPC aid, journal, sprint/reload, ambush, cover, remote map travel blocked, three nearby doors.');
+ console.log('PASS P2: NPC aid, journal, sprint and reload, random patrol, cover, remote map travel blocked, three nearby doors.');
 };

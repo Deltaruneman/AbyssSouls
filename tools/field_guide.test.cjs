@@ -17,7 +17,7 @@ test('a remote quest highlights its next door on both map directions, then the r
   assert(!Guide.target(null,list));
 });
 test('only an active personal quest can supply a route, independently of the first encounter',()=>{
-  const s={playerRoom:'A',firstSight:'armed'},me={quests:{TOBY:{step:0}}};
+  const s={playerRoom:'A'},me={quests:{TOBY:{step:0}}};
   const goal={questId:'TOBY',kind:'friend',room:'FIELD'};
   const route=(g=goal)=>Guide.questRoute(s,me,g,(from,to)=>[from,'E',to]);
   assert.deepEqual(route(),[]);
@@ -25,7 +25,7 @@ test('only an active personal quest can supply a route, independently of the fir
   for(const kind of ['event','pickup','npc'])assert.deepEqual(route({kind,room:'C'}),[]);
   assert.deepEqual(route(),['A','E','FIELD']);
   s.tiuChase={active:true};assert.deepEqual(route(),[]);
-  s.firstSight='done';s.tiuChase.active=false;
+  s.tiuChase.active=false;
   assert.deepEqual(route(),['A','E','FIELD']);
   me.bonds={TOBY:true};assert.deepEqual(route(),[]);
 });

@@ -54,7 +54,7 @@
     if(!Object.entries(s.scavenge).every(([room,k])=>rooms.includes(room)&&typeof k==='string'&&(Object.hasOwn(RPG.ITEMS,k)||Object.hasOwn(RPG.COMPONENTS,k)||(k.startsWith('lapeace:')&&RPG.LAPEACE_ORDER.includes(k.slice(8))))))return false;
     if(s.monsterRoom && !rooms.includes(s.monsterRoom)) return false;
     if(s.tiuRespawnAt!==undefined&&(!Number.isFinite(s.tiuRespawnAt)||s.tiuRespawnAt<0||
-       s.tiuRespawnAt>s.gameMinutes+Hunt.respawnMinutes+.001||s.tiuOn||s.monsterRoom||s.worldActors?.TIU||s.tiuChase?.active||s.final))return false;
+       s.tiuRespawnAt>s.gameMinutes+Hunt.savedRespawnMinutes(s)+.001||s.tiuOn||s.monsterRoom||s.worldActors?.TIU||s.tiuChase?.active||s.final))return false;
     if(s.worldActors !== undefined){
       if(!object(s.worldActors)||!Object.entries(s.worldActors).every(([id,a])=>
         ['TIU',...ids.filter(id=>id!=='PLAYER')].includes(id)&&object(a)&&rooms.includes(a.room)&&
@@ -68,6 +68,7 @@
     if(s.tiuHunt!==undefined&&(!Hunt||!Hunt.valid(s.tiuHunt,rooms)))return false;
     if(s.tiuLureRoom !== undefined && !rooms.includes(s.tiuLureRoom))return false;
     if(s.tiuChase!==undefined&&(!object(s.tiuChase)||typeof s.tiuChase.active!=='boolean'||!Number.isInteger(s.tiuChase.rooms)||s.tiuChase.rooms<0||s.tiuChase.rooms>3||!Number.isFinite(s.tiuChase.cooldownUntil)))return false;
+    if(s.hasMetTiu!==undefined&&typeof s.hasMetTiu!=='boolean')return false;
     if(s.firstSight!==undefined&&!['armed','warning','running','done'].includes(s.firstSight))return false;
     const ahead=s.tiuChase?.headStart;
     if(ahead!==undefined&&(!Number.isFinite(ahead)||ahead<0||ahead>2.5||s.firstSight!=='running'))return false;

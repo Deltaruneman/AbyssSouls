@@ -211,7 +211,7 @@
       stats(f)[won?'wins':'losses']++;
       const text=won?f.name+' hạ The TIU · +'+duel.tainted+' ĐRL vấy bẩn.':
         'The TIU hạ '+f.name+' · −'+duel.lost+' ĐRL.';
-      addHistory(s,{kind:'result',ids:[id],room:s.npcRoom[id],text:text+' The TIU tan biến trong 2 giờ.'},log);
+      addHistory(s,{kind:'result',ids:[id],room:s.npcRoom[id],text:text+' The TIU tan biến trong 1 giờ.'},log);
     }
     function goal(s,id){
       const task=ensure(s).tasks[id];

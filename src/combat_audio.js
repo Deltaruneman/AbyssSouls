@@ -31,7 +31,6 @@
     root.document.addEventListener('keydown', unlock, true);
   }
   function cue(event) {
-    if (event.type === 'footsteps') return 'footsteps';
     if (event.type === 'heartbeat') return 'heartbeat';
     if (event.type === 'damage' && event.amount > 0) return event.critical ? 'critical' : event.resisted ? 'block' : 'hit';
     if ((event.type === 'heal' || event.type === 'revive') && event.amount > 0) return 'heal';
@@ -74,12 +73,7 @@
       source.start(start); source.stop(end);
     }
     try {
-      if (kind === 'footsteps') {
-        for(const [i,at] of [0,.46,.84].entries()){
-          note('sine',117,41,at,.23,.21+i*.07);
-          note('noise',0,0,at+.018,.11,.048+i*.02);
-        }
-      } else if (kind === 'heartbeat') {
+      if (kind === 'heartbeat') {
         const level = .10 + .16 * event.danger;
         note('sine', 108, 48, 0, .15, level);
         note('sine', 92, 43, .18, .18, level * .72);

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 module.exports=async function({evaluate,waitFor,key,click,send,screenshot,sleep,finishDialogue}){
   const main="!!document.querySelector('#pkMenu[data-mode=main] #pkSurrender')";
   const original=await evaluate("localStorage.getItem('uit_savegame_v2')");
-  await evaluate(`S.firstSight='done';S.nextEventAt=S.nextMonsterMoveAt=S.nextNpcMoveAt=9999;
+  await evaluate(`S.nextEventAt=S.nextMonsterMoveAt=S.nextNpcMoveAt=9999;
     S.activeEvents={};S.npcRoom={WIBU:'FIELD',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'};
     S.worldActors={TIU:{room:S.playerRoom,x:S.tdX,y:S.tdY,to:null}};
     S.tiuOn=true;S.monsterRoom=S.playerRoom;S.invulnUntil=0;
@@ -43,7 +43,7 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,sleep,
   await screenshot('combat-result');
   await click('#mgFooter button');await finishDialogue();await waitFor('TiuGame.canExplore()');
   const saved=await evaluate("JSON.parse(localStorage.getItem('uit_savegame_v2')).state");
-  assert(Math.abs(saved.tiuRespawnAt-saved.gameMinutes-120)<.01);
+  assert(Math.abs(saved.tiuRespawnAt-saved.gameMinutes-60)<.01);
   assert(Math.abs(saved.gameMinutes-before.time-60)<.01);
   await send('Page.reload');await waitFor("typeof TiuGame!=='undefined'");await click('#continueBtn');
   await waitFor("TiuGame.canExplore()&&document.querySelector('#tiuLastSeen').textContent.includes('Hồi sinh')");
@@ -56,14 +56,14 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,sleep,
     S.worldActors.TIU={room:'A',x:5.5,y:4.5,faceX:1,faceY:0};
     S.worldActors.WIBU={room:'A',x:5.6,y:4.5};`);
   await waitFor('!S.tiuOn&&!!S.tiuRespawnAt');
-  assert(await evaluate('!S.worldActors.TIU&&S.tiuRespawnAt-S.gameMinutes>119&&S.npcWorld.history.some(e=>e.text.includes("tan biến"))'));
+  assert(await evaluate('!S.worldActors.TIU&&S.tiuRespawnAt-S.gameMinutes>59&&S.npcWorld.history.some(e=>e.text.includes("tan biến"))'));
   assert.equal(await evaluate('RPG.player().drl'),points);
   // Play a one-round encounter for each ordinary outcome, without going through surrender.
   for(const winner of ['A','E']){
     await evaluate(`S.running=false;localStorage.setItem('uit_savegame_v2',${JSON.stringify(original)})`);
     await send('Page.reload');await waitFor("typeof TiuGame!=='undefined'");await click('#continueBtn');
     await waitFor('TiuGame.canExplore()');
-    await evaluate(`S.firstSight='done';S.tiuOn=true;S.invulnUntil=0;S.monsterRoom=S.playerRoom;
+    await evaluate(`S.tiuOn=true;S.invulnUntil=0;S.monsterRoom=S.playerRoom;
       S.npcRoom={WIBU:'FIELD',LINH:'FIELD',TRONG:'FIELD',TOBY:'FIELD'};
       S.worldActors={TIU:{room:S.playerRoom,x:S.tdX,y:S.tdY}};
       const create=RPGCombat.create;
@@ -79,7 +79,7 @@ module.exports=async function({evaluate,waitFor,key,click,send,screenshot,sleep,
     assert.equal(await evaluate('duel.winner'),winner);
     assert(await evaluate("!duel.surrendered&&!S.tiuOn&&!S.worldActors.TIU&&!S.tiuChase.active"));
     await click('#mgFooter button');await finishDialogue();await waitFor('TiuGame.canExplore()');
-    assert(await evaluate('S.tiuRespawnAt-S.gameMinutes>119&&S.tiuRespawnAt-S.gameMinutes<=120'));
+    assert(await evaluate('S.tiuRespawnAt-S.gameMinutes>59&&S.tiuRespawnAt-S.gameMinutes<=60'));
   }
   console.log('PASS: five combat layouts, Auto cancellation, surrender, saved cooldown, respawn, NPC capture, player victory and defeat.');
 };

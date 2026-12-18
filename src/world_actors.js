@@ -131,20 +131,30 @@
       }
       return null;
     }
-    // Outside the player's room patrols advance on the world clock, as before.
-    // A visible departure still walks to its door; arrivals spawn at the entry.
-    function patrol(s,to,{player,ids,safe=()=>false,onRoomChange=()=>{}}){
+    function patrol(s,safe=()=>false){
       const a=s.worldActors?.TIU;
-      if(!s.tiuOn||!a||s.tiuChase?.active||a.prey||a.to||!rooms[a.room]?.connects.includes(to))return false;
-      if(a.room===player.room)return plan(s,'TIU',to);
-      const from=a.room;
-      Object.assign(a,spawn(to,'TIU',from),{moving:false});delete a.gx;delete a.gy;cache.delete(a);
-      s.monsterRoom=to;
-      if(player.room===to){s.lastSeenRoom=to;s.lastSeenAt=s.gameMinutes;}
-      if(to===s.tiuLureRoom)delete s.tiuLureRoom;
-      detect(s,player,safe,ids);
-      onRoomChange('TIU',from,to);
-      return true;
+      if(!s.tiuOn||!a||s.tiuChase?.active||a.prey||a.to||s.tiuHunt?.heard||s.tiuHunt?.focus?.kind==='search')return false;
+      const choices=rooms[a.room].connects.filter(r=>!safe(r));
+      return choices.length>0&&plan(s,'TIU',choices[Math.floor(rng()*choices.length)]);
+    }
+    function investigate(s,hunter,safe){
+      const h=s.tiuHunt,clue=h.heard;
+      if(hunter.room!==clue.room){
+        if(!hunter.to){
+          const next=roomStep(hunter.room,clue.room,safe);
+          if(next)plan(s,'TIU',next);
+          else h.heard=null;
+        }
+        return;
+      }
+      // Check the origin of the sound, even if the player has already left.
+      const m=map(hunter.room);
+      const door=clue.kind==='door'&&m.exits.find(e=>e.to===clue.from);
+      const spot=clue.point||(door&&{x:door.x+.5,y:door.y+.5});
+      h.heard=null;
+      if(!spot||!floor(m,Math.floor(spot.x),Math.floor(spot.y)))return;
+      hunter.to=null;cache.delete(hunter);
+      h.focus={room:hunter.room,x:spot.x,y:spot.y,kind:'search',left:8};
     }
     function move(a,target,distance){
       let moved=false;
@@ -211,9 +221,6 @@
       }
       const seen=detect(s,player,safe,ids);
       const hunter=actors.TIU;
-      const headStart=s.firstSight==='running'&&s.tiuChase?.active&&s.tiuChase.headStart>0;
-      const holdHunter=headStart||(seen&&(s.firstSight==='armed'||s.firstSight==='warning'));
-      if(headStart)s.tiuChase.headStart=Math.max(0,s.tiuChase.headStart-dt);
       // Older saves didn't record a last seen point. Start at the hunter's
       // position if the player is now hidden, never at the hidden player's feet.
       if(hunter&&s.tiuChase?.active&&!s.tiuHunt?.focus&&hunter.room===player.room){
@@ -221,6 +228,7 @@
       }
       const h=s.tiuHunt;
       if(s.tiuOn&&hunter&&h){
+        if(h.heard&&!s.tiuChase?.active&&!hunter.prey)investigate(s,hunter,safe);
         const f=h.focus;
         if(!seen&&f&&(!s.tiuChase?.active||hunter.room===f.room)){
           f.left-=Math.min(.05,dt);
@@ -232,22 +240,13 @@
             }else h.focus=null;
           }
         }
-        if(!s.tiuChase?.active&&!h.ambush&&h.heard?.room===hunter.room&&!safe(hunter.room)){
-          const clue=h.heard;
-          const door=map(hunter.room).exits.find(e=>clue.kind==='door'&&e.to===(clue.from||h.trail.at(-1)?.from));
-          const spot=clue.point||(door&&{x:door.x+.5,y:door.y+.5});
-          if(spot&&floor(map(hunter.room),Math.floor(spot.x),Math.floor(spot.y))){
-            h.focus={room:hunter.room,x:spot.x,y:spot.y,kind:'search',left:8};
-            h.heard=null;
-          }
-        }
-        if(h.ambush)h.ambush.inPosition=false;
       }
       for(const id of [...ids,...(s.tiuOn?['TIU']:[])]){
         const a=actors[id];if(!a)continue;
         a.moving=false;
         const tiu=id==='TIU';
-        if(tiu&&holdHunter)continue;
+        // The canteen may have opened while the hunter was walking to its door.
+        if(tiu&&a.to&&safe(a.to)){a.to=null;cache.delete(a);}
         // A fleeing student can round a corner or leave before the hunter moves.
         if(tiu&&a.prey)detect(s,player,safe,ids);
         const prey=tiu&&actors[a.prey];
@@ -267,20 +266,14 @@
         }else if(!tiu)a.panicking=false;
         const hunting=tiu?!!prey||(!!s.tiuChase?.active&&s.gameMinutes>=s.invulnUntil&&!safe(player.room)):!panic&&s.npcApproach?.id===id;
         const searching=focus&&focus.kind==='search'&&focus.room===a.room&&!safe(a.room);
-        if(tiu&&!hunting&&!searching&&a.room!==player.room&&!(s.tiuHunt?.ambush?.room===a.room&&s.tiuHunt.ambush.expires>s.gameMinutes))continue;
         if(!tiu&&!panic&&s.npcWorld?.battles?.some(b=>b.ids.includes(id)))continue;
         if(hunting&&a.room===quarry.room){a.to=null;delete a.gx;delete a.gy;}
         else if(hunting){
           const next=roomStep(a.room,quarry.room,tiu?safe:()=>false);if(next)plan(s,id,next);
         }
         let target;
-        const ambush=tiu&&!hunting&&s.tiuHunt?.ambush;
-        if(ambush&&ambush.room===a.room&&ambush.expires>s.gameMinutes){
-          const door=map(a.room)?.exits?.find(e=>e.to===ambush.from);
-          if(door){a.to=null;target={x:door.x+.5,y:door.y+.5};}
-        }
         if(hunting&&a.room===quarry.room)target=quarry;
-        if(!hunting&&searching&&!target){
+        if(!hunting&&searching){
           a.to=null;
           if(Math.hypot(a.x-focus.x,a.y-focus.y)<.1){
             a.faceX=Math.cos(focus.left*2);a.faceY=Math.sin(focus.left*2);
@@ -308,16 +301,10 @@
         }
         // Faster than the player's 7.26 tile/s sprint. Cover and doors still break pursuit.
         const chaseSpeed=8.6+Math.max(0,(s.night||1)-1)*.45;
-        const speed=tiu?(hunting?chaseSpeed:searching?3.6:2.4)*(s.mod==='blackout'?1.3:1):panic?4.4:hunting?2.3:1.35;
-        if(tiu&&ambush&&ambush.room===a.room&&Math.hypot(a.x-target.x,a.y-target.y)<.02){
-          ambush.inPosition=true;
-          const entry=map(a.room).exits.find(e=>e.to===ambush.from);
-          if(entry){
-            a.faceX=entry.x===0?1:entry.x===map(a.room).tiles[0].length-1?-1:0;
-            a.faceY=a.faceX?0:entry.y===0?1:-1;
-          }
-          continue;
-        }
+        const walkSpeed=1.35;
+        const speed=tiu
+          ? (hunting?chaseSpeed:searching||h?.heard?3.6:walkSpeed)*(s.mod==='blackout'?1.3:1)
+          : panic?4.4:hunting?2.3:walkSpeed;
         a.moving=move(a,target,Math.min(.05,dt)*speed);
         if(Math.hypot(a.x-target.x,a.y-target.y)<.02){
           if(a.to){
@@ -326,7 +313,6 @@
             if(tiu){
               s.monsterRoom=to;
               if(player.room===from||player.room===to){s.lastSeenRoom=player.room;s.lastSeenAt=s.gameMinutes;}
-              if(to===s.tiuLureRoom)delete s.tiuLureRoom;
             }
             else s.npcRoom[id]=to;
             onRoomChange(id,from,to);
@@ -334,7 +320,7 @@
           }else{delete a.gx;delete a.gy;a.idle=1.5+rng()*3;}
         }
       }
-      if(s.tiuOn&&hunter&&!holdHunter&&!safe(hunter.room)){
+      if(s.tiuOn&&hunter&&!safe(hunter.room)){
         const id=nearestVisible(s,player,safe,ids);
         const a=id&&id!=='PLAYER'&&actors[id];
         if(a&&Math.hypot(a.x-hunter.x,a.y-hunter.y)<.75){
@@ -356,7 +342,7 @@
         if(d>distance||(d===distance&&id!==a.prey)||!visible(s,a,p))return;
         best=id;distance=d;
       }
-      if(Hunt.canDetect(s)&&s.gameMinutes>=s.invulnUntil)consider('PLAYER',player);
+      if(s.gameMinutes>=s.invulnUntil)consider('PLAYER',player);
       for(const id of ids){
         const npc=s.worldActors[id];
         // A save or a room transfer can update ownership before the next actor sync.
@@ -368,9 +354,7 @@
     function detect(s,player,safe=()=>false,ids=Object.keys(s.npcRoom||{})){
       const a=s.worldActors?.TIU;
       if(!a)return false;
-      // No new pursuit starts during the scripted freeze. Re-evaluate everyone on release.
-      const frozen=s.firstSight==='running'&&s.tiuChase?.active&&s.tiuChase.headStart>0;
-      const target=nearestVisible(s,player,safe,frozen?[]:ids);
+      const target=nearestVisible(s,player,safe,ids);
       const prey=target==='PLAYER'?null:target;
       if((a.prey||null)!==prey){
         a.prey=prey;
@@ -378,19 +362,18 @@
         cache.delete(a);
       }
       if(prey){
-        if(s.tiuChase?.active){
-          s.tiuChase.active=false;
-          Hunt.lost(s);
-        }
+        if(s.tiuChase?.active)s.tiuChase.active=false;
+        Hunt.lost(s);
         return false;
       }
       if(!target)return false;
       if(!s.tiuChase?.active){
         cache.delete(a);
         s.tiuChase={active:true,rooms:0,cooldownUntil:0};
-        Hunt.detected(s);
+        s.hasMetTiu=true;
       }
       const h=Hunt.ensure(s);
+      h.heard=null;
       if(h.focus?.kind!=='track')h.focus={kind:'track'};
       h.focus.room=player.room;h.focus.x=player.x;h.focus.y=player.y;h.focus.left=3;
       return true;
@@ -406,9 +389,8 @@
       return true;
     }
     function touching(s,player,safe=()=>false){
-      if(s.firstSight==='running'&&s.tiuChase?.headStart>0)return false;
       const a=s.worldActors?.TIU;
-      return !!(s.tiuOn&&Hunt.canDetect(s)&&s.tiuChase?.active&&a&&!a.prey&&a.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&Math.hypot(a.x-player.x,a.y-player.y)<.7&&visible(s,a,player));
+      return !!(s.tiuOn&&s.tiuChase?.active&&a&&!a.prey&&a.room===player.room&&!safe(player.room)&&s.gameMinutes>=s.invulnUntil&&Math.hypot(a.x-player.x,a.y-player.y)<.7&&visible(s,a,player));
     }
     return {ensure,plan,patrol,update,follow,move,touching,path,roomStep,detect,playerMoved,visible,sightOutline,sightRadius};
   }

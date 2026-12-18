@@ -66,7 +66,7 @@ function createJourney({$,saveStorage,escapeTutorialHtml,ENDINGS,NPC_WORLD,showM
     const headline=standing?(standing.tied>1?'Đồng hạng ':'Hạng ')+standing.rank+'/'+standing.total+' trước khi loại':'Chuẩn bị hoàn tất';
     const next=S.chapter===2?'Đại chiến bắt đầu.':[
       '', 'Đêm tới, The TIU nghe thấy tiếng chạy và giao tranh.',
-      'Đêm tới, The TIU sẽ đoán lối ra của bạn. Hãy để ý cảnh báo mai phục.',
+      'Đêm tới, The TIU nghe cả tiếng mở cửa. Đổi phòng ba lần để cắt đuôi.',
       'Chỉ còn hai người. Hãy chuẩn bị cho trận cuối.'
     ][S.night];
     const lost=out?.playerEliminated;

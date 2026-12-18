@@ -6,7 +6,7 @@ module.exports=async function({evaluate,waitFor,screenshot,send,sleep}){
       if(img.src?.endsWith('/tiu-wisps.png'))wispDraws++;
       return chaseDrawImage.call(this,img,...args);
     };
-    S.firstSight='done';S.tiuOn=true;S.invulnUntil=0;S.nextMonsterMoveAt=99999;S.nextEventAt=99999;
+    S.tiuOn=true;S.invulnUntil=0;S.nextMonsterMoveAt=99999;S.nextEventAt=99999;
     S.npcRoom.TOBY='FIELD'; // Keep other prey out of this pursuit.
     S.tiuChase={active:false,rooms:0,cooldownUntil:0};S.monsterRoom=S.playerRoom;
     // The clear aisle in A is eight tiles long, just inside night-one vision.

@@ -11,8 +11,8 @@ module.exports=async function({evaluate,sleep,send}) {
   // Verify the browser actually synthesizes each cue, with a real offline audio graph.
   const cues=await evaluate(`(async()=>{
     const source=${JSON.stringify(require('node:fs').readFileSync(require.resolve('../src/combat_audio.js'),'utf8'))},out=[];
-    for(const event of [{type:'damage',amount:5},{type:'damage',amount:5,critical:true},{type:'parry'},{type:'heal',amount:5},{type:'heartbeat',danger:1},{type:'footsteps'}]){
-      const offline=new OfflineAudioContext(1,event.type==='footsteps'?57600:24000,48000);
+    for(const event of [{type:'damage',amount:5},{type:'damage',amount:5,critical:true},{type:'parry'},{type:'heal',amount:5},{type:'heartbeat',danger:1}]){
+      const offline=new OfflineAudioContext(1,24000,48000);
       const root={document:{addEventListener(){}},AudioContext:function(){
         return new Proxy(offline,{get(target,key){
           if(key==='state')return 'running';
@@ -29,10 +29,9 @@ module.exports=async function({evaluate,sleep,send}) {
   })()`);
   for(const cue of cues){
     assert(cue.peak>.01&&cue.peak<.9,JSON.stringify(cue));
-    if(cue.type==='footsteps')assert(cue.duration>.9&&cue.duration<1.1);
-    else assert(cue.duration>0&&cue.duration<.4);
+    assert(cue.duration>0&&cue.duration<.4);
   }
-  console.log('PASS: visible flash layer, combat cues, heartbeat and footsteps without clipping.',cues);
+  console.log('PASS: visible flash layer, combat cues and heartbeat without clipping.',cues);
   // Noise must fade out fully instead of leaving its overlay visible between bursts.
   await evaluate(`window.staticProbe=document.createElement('div');staticProbe.id='mgStaticOverlay';staticProbe.className='show';document.body.appendChild(staticProbe)`);
   await sleep(450);

@@ -40,17 +40,18 @@
       { sel: "#mapToggleBtn", title: "Lập lộ trình", text: "Di chuyển qua các phòng liền kề. Hãy ghé phòng có nhặt đồ, NPC, sự cố hoặc mini-boss nếu còn thời gian; đường đi xa sẽ tiêu thể lực và làm The TIU tiếp tục tuần tra." },
       { sel: "#nightBrief", title: "Căn tin và giờ an toàn", text: "Căn tin mở quầy suốt đêm. Trong Chapter 1, nơi này an toàn từ <b>01:00–02:00</b> và <b>04:00–05:00</b>; nghỉ tốn một giờ, hồi HP cho bạn/đồng đội và hồi thể lực. Sang Chapter 2, hãy kiểm tra nút Nghỉ vì nơi an toàn không còn áp dụng." },
       { title: "Tầm nhìn của The TIU", text: "Tránh <b>vùng tím</b> trên sàn. The TIU nhìn theo hướng mũi tên và phát hiện cả người đứng sát phía sau. Khi truy đuổi, nó nhìn xa hơn về mọi phía. Hãy vòng ra sau tường hoặc bàn ghế và <b>khuất tầm mắt 3 giây</b> để cắt đuôi." },
-      { title: "The TIU truy đuổi", text: "The TIU đuổi người <b>gần nhất trong tầm nhìn</b>. Nếu một NPC ở gần nó hơn bạn, nó sẽ đổi mục tiêu. Sau trận, nó tan biến trong <b>2 giờ game</b>. Bạn có thể cắt đuôi qua <b>2 cửa ở đêm 1–2, 3 cửa ở đêm 3</b>. Khi bị đuổi phải đến gần cửa, kể cả khi dùng bản đồ. Quay lại ngay không tính. Từ đêm 2 nó nghe tiếng chạy và giao tranh. Đêm 3 nó nghe cả tiếng cửa và nhớ lộ trình quen. Mai phục báo trước <b>12 phút game</b>. Bạn có 2 phút game để phản ứng khi vào phòng mai phục." },
+      { title: "Tiếng động", text: "Từ <b>đêm 2</b>, The TIU nghe thấy tiếng chạy nước rút sau 2 ô trong phạm vi 2 cửa và tiếng giao tranh trong phạm vi 3 cửa. <b>Đêm 3</b>, nó còn nghe tiếng mở cửa. Hãy đi bộ sau vật cản để tránh lộ vị trí." },
+      { title: "The TIU truy đuổi", text: "The TIU đi ngẫu nhiên và chạy đuổi người <b>gần nhất trong tầm nhìn</b>. Nếu một NPC ở gần nó hơn bạn, nó sẽ đổi mục tiêu. Sau trận, nó tan biến trong <b>1 giờ game</b>. Bạn có thể cắt đuôi qua <b>2 cửa ở đêm 1–2, 3 cửa ở đêm 3</b>. Khi bị đuổi phải đến gần cửa, kể cả khi dùng bản đồ. Quay lại ngay không tính." },
       { title: "Tạm dừng và lưu", text: "Chạm <b>⏸ Tạm dừng</b> hoặc bấm <b>Esc</b> để lưu thủ công, mở cài đặt hoặc về menu. Trong Cài đặt có <b>Xuất / Nhập bản lưu</b> để chuyển thiết bị. Tiến trình tự lưu; đầu đêm mới tạo checkpoint để thử lại. Ở menu chính, chọn <b>Tiếp tục</b> để tải bản lưu." },
       { title: "Đêm và thứ hạng", text: "Chapter 1 có ba đêm loại trừ: kiếm ĐRL, sống sót và tránh đứng cuối bảng. Mua đồ sẽ tiêu ĐRL nhưng phần đã tiêu không bị tính là mất điểm khi đồng đội xét lòng trung thành." }
     ] },
     events: { name: "Sự cố & mini-game", icon: "⚠️", steps: [
-      { sel: "#explorationBar", title: "Sự cố do The TIU gây ra", text: "Vị trí sự cố gần nhất hiện cạnh nút <b>Nhiệm vụ</b>. Mũi tên đỏ chỉ cửa cần đi qua hoặc nơi sửa trong phòng. Bỏ lỡ có thể khiến sự cố lan hoặc kéo The TIU đến gần." },
-      { sel: "#roomBanner", title: "Bắt đầu xử lý", text: "Đến gần biểu tượng sự cố trong phòng rồi bấm <b>E</b> hoặc <b>Tương tác</b>. Hoàn thành mini-game nhận ĐRL; thất bại mất cơ hội nhận thưởng và có thể làm The TIU áp sát." },
+      { sel: "#explorationBar", title: "Sự cố do The TIU gây ra", text: "Vị trí sự cố gần nhất hiện cạnh nút <b>Nhiệm vụ</b>. Mũi tên đỏ chỉ cửa cần đi qua hoặc nơi sửa trong phòng. Từ đêm 2, sự cố có thể lan sang phòng bên cạnh." },
+      { sel: "#roomBanner", title: "Bắt đầu xử lý", text: "Đến gần biểu tượng sự cố trong phòng rồi bấm <b>E</b> hoặc <b>Tương tác</b>. Hoàn thành mini-game nhận ĐRL; thất bại mất cơ hội nhận thưởng." },
       { title: "Các dạng thử thách", text: "Tìm biểu tượng khác lạ hoặc quả bóng thật; đảo đèn cho khớp mẫu; nối hai đầu dây cùng màu; trả lời câu hỏi; gõ lại chuỗi mũi tên; hoặc sắp số theo thứ tự. Màn hình của từng thử thách luôn ghi luật và thời gian còn lại. Làm sai có thể kết thúc ngay." },
       { title: "Ưu tiên theo khoảng cách", text: "Phần thưởng sự cố tăng theo đêm. Ưu tiên sự cố gần, còn nhiều thời gian và đường đi an toàn; đừng cố chạy vòng xa khi thể lực thấp hoặc The TIU đang sát bên." },
       { title: "Mini-boss sau màn sương", text: "Xem bảng Nhiệm vụ để tìm điểm thử thách. Đến gần cổng Màn sương, nhấn E hoặc nút tương tác rồi chọn Bước vào màn sương. Mỗi trận có một mini-boss. Bạn có thể bỏ qua và quay lại sau. Thắng nhận ĐRL, EXP và linh kiện." },
-      { title: "Bẫy và phục kích", text: "Bẫy gài đặt tại phòng hiện tại, tồn tại giới hạn thời gian và làm đối thủ bước vào mất HP, mất lượt đầu ở trận kế tiếp. Đổi lại, hoạt động gây tiếng động có thể khiến The TIU nhảy đến gần." }
+      { title: "Bẫy và phục kích", text: "Bẫy gài đặt tại phòng hiện tại, tồn tại giới hạn thời gian và làm đối thủ bước vào mất HP, mất lượt đầu ở trận kế tiếp." }
     ] },
     social: { name: "NPC, đồng đội & nhiệm vụ", icon: "🤝", steps: [
       { sel: "#actionPane", title: "Gặp NPC", text: "<b>Wibu</b> ưu tiên đồ nhặt và né nguy hiểm. <b>Lính</b> dùng Bim bim của mình cứu người. <b>Trọng</b> tìm đối thủ mạnh. <b>Toby</b> chớp cơ hội khi đối phương yếu máu. NPC nhớ những lần bạn hợp tác hoặc đánh lén. Cá tính, ký ức và hoạt động hiện trong menu NPC và Nhật ký. Đến gần bấm <b>E</b> để tương tác. Khiêu chiến thường chỉ một lần mỗi đêm. Nếu NPC đang sửa sự cố, menu có nút riêng <b>Đánh lén</b>, kể cả bạn đã khiêu chiến họ trước đó." },
@@ -227,7 +228,7 @@
   }
   function poll() {
     if (active) { if (layer && !layerWorks()) finish("snooze"); return; }
-    if (typeof S === "undefined" || S?.firstSight !== "armed") return;
+    if (typeof S === "undefined" || !S || S.chapter !== 1 || S.night !== 1 || S.ng || S.hasMetTiu || S.tiuChase?.active) return;
     const d = done();
     if(document.hidden)return;
     const calm = Date.now() - lastInputAt > 5000;
